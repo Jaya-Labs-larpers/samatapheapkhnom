@@ -393,12 +393,16 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
     color: var(--hdr-ink);
     background: rgb(14 21 51 / 0);
     visibility: hidden;
-    transition: background-color 240ms var(--ease-out-soft), visibility 0s linear 240ms;
+    transition:
+      background-color 240ms var(--ease-out-soft),
+      visibility 0s linear 240ms;
   }
   .mmenu[data-state='open'] {
     background: rgb(14 21 51 / 0.4);
     visibility: visible;
-    transition: background-color 480ms var(--ease-out-soft), visibility 0s;
+    transition:
+      background-color 480ms var(--ease-out-soft),
+      visibility 0s;
   }
   .mmenu__sheet {
     display: grid;
@@ -422,12 +426,16 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
     padding: 0.5rem var(--gutter-right) calc(2rem + var(--safe-bottom)) var(--gutter-left);
     opacity: 0;
     transform: translateY(-6px);
-    transition: opacity 200ms var(--ease-out-soft), transform 200ms var(--ease-out-soft);
+    transition:
+      opacity 200ms var(--ease-out-soft),
+      transform 200ms var(--ease-out-soft);
   }
   .mmenu[data-state='open'] .mmenu__body {
     opacity: 1;
     transform: none;
-    transition: opacity 420ms var(--ease-out-soft) 90ms, transform 460ms var(--ease-out-soft) 60ms;
+    transition:
+      opacity 420ms var(--ease-out-soft) 90ms,
+      transform 460ms var(--ease-out-soft) 60ms;
   }
   .mmenu__list {
     margin: 0;

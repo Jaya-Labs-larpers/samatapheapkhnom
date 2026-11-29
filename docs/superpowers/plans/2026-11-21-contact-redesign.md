@@ -34,10 +34,12 @@
 ### Task 1: `TopicCards` component
 
 **Files:**
+
 - Create: `src/components/forms/TopicCards.astro`
 - Create: `tests/topic-cards.test.mjs`
 
 **Interfaces:**
+
 - Consumes: same props shape as `TopicPicker`: `{ lang: Locale; id: string; name: string; labelId: string; topics: readonly Topic[] }`, `Topic = { value: string; label: UIKey; hint: UIKey; tone?: 'danger' }`.
 - Produces: root `<div class="topic-cards" data-topic-cards>` containing `<select class="field field--select topic-cards__native" name={name} id={id}>` and `<div role="radiogroup" aria-labelledby={labelId} class="topic-cards__grid">` of `<button type="button" role="radio" class="topic-card" data-value data-tone aria-checked>`; script sets `data-enhanced` on the root.
 
@@ -56,12 +58,14 @@
 ### Task 2: Swap cards into the form and restyle
 
 **Files:**
+
 - Modify: `src/components/forms/ContactForm.astro` (import and `<TopicPicker …/>` → `<TopicCards …/>`, same props)
 - Modify: `src/styles/forms.css` (delete `.topic-picker*` rules, lines ~331–505; add `.topic-cards*`, `.topic-card*`)
 - Delete: `src/components/forms/TopicPicker.astro` (only `ContactForm` uses it — re-verify with `grep -rl TopicPicker src tests scripts`)
 - Modify: `tests/performance.test.mjs` (regex `\.topic-picker` → `\.topic-cards|\.topic-card`)
 
 **Interfaces:**
+
 - Consumes: Task 1 component.
 - Produces: CSS classes `.topic-cards`, `.topic-cards__native`, `.topic-cards__grid`, `.topic-card`, `.topic-card__label`, `.topic-card__hint`, `.topic-card[aria-checked='true']`, `.topic-card[data-tone='danger']`.
 
@@ -74,15 +78,18 @@
 ### Task 3: Page layout
 
 **Files:**
+
 - Modify: `src/page-templates/sko/Contact.astro`
 - Modify: `src/styles/forms.css` (replace `.contact-layout*`, `.contact-info*`, `.safeguarding-panel` placement rules, ~674–760)
 - Modify: `tests/topic-cards.test.mjs` (page assertions) — name it kept for brevity; or add `tests/contact-page.test.mjs`
 
 **Interfaces:**
+
 - Consumes: `TopicCards` (via `ContactForm`), `getSiteSettings()` fields `phone, email, address, officeHours, mapUrl, safeguardingContact, safeguardingEmail`, `donateHref(lang)` and `donatePageLive` from `~/config/donation`.
 - Produces: page structure below.
 
 Structure (all text from existing keys, same as today's template):
+
 1. `<h1 class="sk-h1">` `formPanelTitleGeneral` + `<p>` `introContact` (passed through `withContact`, rendered with `InlineLinks` as elsewhere).
 2. `.contact-desk` wrapper holding: topic cards + form (left column) and `<aside class="reach-card">` (right column, `position: sticky` ≥64rem) containing the existing `contact-info` list (email, phone + hours, address + maps link).
 3. Safeguarding strip **outside** the form column, full width, always rendered: title, body, policy link, tap-to-call and mailto buttons (existing markup, moved). The existing rule hiding `.safeguarding-panel` unless topic = safeguarding is removed; with safeguarding selected the strip gets stronger emphasis (thicker danger border) via the same `:has()` selector.

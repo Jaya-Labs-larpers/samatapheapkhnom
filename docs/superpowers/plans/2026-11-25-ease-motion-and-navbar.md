@@ -27,6 +27,7 @@
 Stack: Webflow export served by Next. GSAP+ScrollTrigger loaded but the motion is custom vanilla JS in `/assets/js/eh-webflow-replace.js` plus inline scripts. Desktop-only (≥992px) for most motion.
 
 **Navbar**
+
 - `position: fixed; top: 0`, solid page-background colour, min-height 6rem, side padding 2.5rem (1.5rem tablet, 1rem phone).
 - Grid `0.5fr 1fr 0.5fr`: logo left, links centred, CTA right. Max-width 103rem.
 - Link: padding `.5rem .75rem`, hover `opacity: .6` over `.3s cubic-bezier(.215,.61,.355,1)`. No underline.
@@ -47,11 +48,13 @@ Stack: Webflow export served by Next. GSAP+ScrollTrigger loaded but the motion i
   - Accordions open instantly. Touch targets are at least 44px.
 
 **CTA**
+
 - `.button`: 1px border in the bg colour, radius 1rem (rounded rectangle, not a pill), `padding 1rem 1.5rem`, `line-height 1`, nowrap. bg and border transition `.3s cubic-bezier(.215,.61,.355,1)`, hover → darker shade.
 - Secondary: transparent bg, light-grey border, hover fills with the border tint.
 - Hero "grid-button" tile: radius 1rem, `padding 3rem` (2rem phone), flex space-between, large label left, arrow icon right (larger on desktop). Hover → darker bg. It enters with the clip reveal.
 
 **Scroll / animation**
+
 - Smooth scroll: Locomotive v5 (a Lenis wrapper), `lerp 0.1`. Desktop ≥992 only, wheel only (`smoothWheel: !isTouch`, no touch smoothing).
 - `[data-reveal]` clip reveal (media, tiles, CTA). The element is wrapped in `.reveal-wrap` and animated with WAAPI:
   - clip-path `inset(0 10% 10% 0 round R)` → `inset(0 round R)`, 1500ms `cubic-bezier(.2,0,.2,1)`
@@ -89,12 +92,14 @@ Stack: Webflow export served by Next. GSAP+ScrollTrigger loaded but the motion i
 ### Task 1: CTA buttons → Ease shape, SKO colours
 
 **Files:**
+
 - Modify: `src/styles/global.css:441-500` (`.btn*`)
 - Modify: `src/components/layout/Header.astro` (`.hdr__pill`, `.mega__pill`)
 - Modify: `src/components/home/Hero.astro` (`.hero__btn*`)
 - Modify: `src/styles/theme.css` (add tokens)
 
 **Interfaces:**
+
 - Produces:
   - tokens `--radius-cta: 1rem` and `--ease-ui: cubic-bezier(0.215, 0.61, 0.355, 1)`
   - class `.btn-tile` (large CTA tile) with child `.btn-tile__arrow`
@@ -118,12 +123,14 @@ Stack: Webflow export served by Next. GSAP+ScrollTrigger loaded but the motion i
 ### Task 2: Header motion — intro slide + lerp scroll hide/show
 
 **Files:**
+
 - Create: `src/lib/header-motion.ts`
 - Create: `tests/header-motion.test.mjs` (same harness as `tests/reveal.test.mjs`)
 - Delete: `src/lib/header-scroll.ts` (decision 1)
 - Modify: `src/components/layout/Header.astro` script block
 
 **Interfaces:**
+
 - Produces:
   - `alphaFromLerp(lerp: number, dtMs: number): number`
   - `nextTarget(state: { lastY: number; target: number }, y: number, barH: number, locked: boolean): { lastY: number; target: number }`
@@ -159,10 +166,12 @@ Stack: Webflow export served by Next. GSAP+ScrollTrigger loaded but the motion i
 ### Task 3: Navbar redesign — bar, links, dropdown mega panel, phone menu
 
 **Files:**
+
 - Modify: `src/components/layout/Header.astro` (markup + `<style>`)
 - Modify: `src/lib/menu.ts` (timings, hamburger state)
 
 **Interfaces:**
+
 - Consumes: `.btn` shape from Task 1, `data-loaded` / `data-hidden` from Task 2
 - Produces: per-column markup `.dd__col > .dd__top(.dd__icon, .dd__line) + .dd__title + .dd__links`, and `.dd__media` (image slot for Task 4)
 
@@ -200,11 +209,13 @@ Stack: Webflow export served by Next. GSAP+ScrollTrigger loaded but the motion i
 ### Task 4: Work dropdown image crossfade
 
 **Files:**
+
 - Create: `src/lib/nav-image-swap.ts`
 - Create: `tests/nav-image-swap.test.mjs`
 - Modify: `src/components/layout/Header.astro` (Work `.dd__media` with two stacked `<img>`, `data-swap-src` on each column)
 
 **Interfaces:**
+
 - Consumes: `.dd__col[data-swap-src]` and `.dd__media` from Task 3; `ResponsiveImage` / Sanity image URL helper already used by program cards
 - Produces: `createSwapQueue(run: (src: string) => Promise<void>): (src: string) => void` (latest request wins, nothing runs in parallel) and `initNavImageSwap(): void`
 
@@ -223,12 +234,14 @@ Stack: Webflow export served by Next. GSAP+ScrollTrigger loaded but the motion i
 ### Task 5: Reveal systems — clip reveal + text rise
 
 **Files:**
+
 - Create: `src/lib/clip-reveal.ts`
 - Create: `tests/clip-reveal.test.mjs`
 - Modify: `src/lib/reveal.ts`, `tests/reveal.test.mjs`, `src/styles/global.css:190-260`
 - Modify: `src/layouts/BaseLayout.astro` (start `clipReveal()`)
 
 **Interfaces:**
+
 - Produces:
   - `clipReveal(opts?: { root?: ParentNode; reducedMotion?: boolean; phone?: boolean }): void` for `[data-clip-reveal]` (`data-clip-delay`, `data-clip-mobile`) and parents `[data-clip-parent]`
   - `.reveal` keeps its class name and `data-reveal-delay`/`data-reveal-ms`, and gains `data-reveal-mobile`
@@ -257,9 +270,11 @@ Stack: Webflow export served by Next. GSAP+ScrollTrigger loaded but the motion i
 ### Task 6: Smooth scroll gating
 
 **Files:**
+
 - Modify: `src/lib/smooth-scroll.ts`, `tests/smooth-scroll.test.mjs`
 
 **Interfaces:**
+
 - Changes `smoothScrollWanted()` to also require `(min-width: 62rem)` and `not ((hover: none) and (pointer: coarse))`. Lenis options are unchanged: `lerp: 0.1`.
 
 - [ ] **Step 1:** Failing tests `off on touch-only devices` and `off below 62rem`.
@@ -270,6 +285,7 @@ Stack: Webflow export served by Next. GSAP+ScrollTrigger loaded but the motion i
 ### Task 7: Apply motion to pages
 
 **Files:**
+
 - Modify: `src/components/home/Hero.astro`, `src/components/home/*.astro`, `src/components/page/PageHero.astro`, `src/components/content/*Card.astro`, `src/components/content/CtaBand.astro`, `src/components/home/ClosingCta.astro`
 
 - [ ] **Step 1: Home hero.**

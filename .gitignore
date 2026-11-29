@@ -37,6 +37,10 @@ SKO-website-preview.zip
 # graphify knowledge graph, regenerated locally
 graphify-out/
 
+# Temporary local design/brainstorm artifacts
+.superpowers/
+redesign-handoff/
+
 # Internal to SKO and its developers; kept out of the public repository
 PRODUCT.md
 DESIGN.md

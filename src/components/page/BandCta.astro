@@ -20,10 +20,7 @@ const { heading, body, actions } = Astro.props;
       <div class="pg-band__actions">
         {
           actions.map((action, index) => (
-            <a
-              class:list={['pg-btn', index > 0 && 'pg-btn--outline']}
-              href={action.href}
-            >
+            <a class:list={['pg-btn', index > 0 && 'pg-btn--outline']} href={action.href}>
               {action.label}
             </a>
           ))

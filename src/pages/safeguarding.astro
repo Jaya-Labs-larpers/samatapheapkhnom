@@ -12,7 +12,9 @@ const policies = (await getReports()).filter((report) => report.type === 'policy
   {
     policies.length > 0 && (
       <>
-        <h2 class="pg-h2" style="margin:2rem 0 1rem">{tStrict(lang, 'navSafeguarding')}</h2>
+        <h2 class="pg-h2" style="margin:2rem 0 1rem">
+          {tStrict(lang, 'navSafeguarding')}
+        </h2>
         <DocumentList lang={lang} reports={policies} />
       </>
     )

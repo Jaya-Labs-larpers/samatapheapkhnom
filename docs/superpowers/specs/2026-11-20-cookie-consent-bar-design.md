@@ -17,15 +17,18 @@ Before launch, replace the plain Accept/Decline bar with a standard three-button
 ## Design
 
 **Bar** (first visit, fixed to bottom, white, same as today):
+
 - Message + "Privacy" link to `/privacy`.
 - Buttons: **Preferences** (outline), **Reject optional**, **Accept all**. Reject and Accept get identical styling (solid brand blue) so neither is favoured.
 
 **Preferences panel** (expands inside the bar; footer "Cookie settings" opens it directly):
-- Necessary — "Remembers your cookie choice." — shown as *Always on*, not switchable.
+
+- Necessary — "Remembers your cookie choice." — shown as _Always on_, not switchable.
 - Analytics — "Google Analytics: which pages people visit and what they click." — switch, reflects saved choice, off by default.
 - **Save choices** button.
 
 **Behaviour:**
+
 - Storage unchanged: `localStorage['sko-analytics-choice']` = `accepted` | `declined`. Existing visitors keep their choice; no migration.
 - Accept all / Save with Analytics on → `accepted`, GTM loads (existing lazy loader).
 - Reject optional / Save with Analytics off → `declined`.
@@ -35,15 +38,15 @@ Before launch, replace the plain Accept/Decline bar with a standard three-button
 
 **Copy (needs owner sign-off):**
 
-| | English | Khmer (draft, needs native review) |
-|---|---|---|
-| Message | We use optional cookies to see which pages help people most, so we can improve this site. The site works fully either way. | យើងប្រើខូគីជាជម្រើស ដើម្បីដឹងថាទំព័រណាមានប្រយោជន៍បំផុតសម្រាប់អ្នកអាន ដើម្បីកែលម្អគេហទំព័រនេះ។ គេហទំព័រដំណើរការពេញលេញទោះបីអ្នកជ្រើសរើសបែបណាក៏ដោយ។ |
-| Accept all | Accept all | យល់ព្រមទាំងអស់ |
-| Reject optional | Reject optional | បដិសេធខូគីជាជម្រើស |
-| Preferences | Preferences | ការកំណត់ |
-| Necessary | Necessary — remembers your cookie choice. Always on. | ចាំបាច់ — ចងចាំជម្រើសខូគីរបស់អ្នក។ បើកជានិច្ច។ |
-| Analytics | Analytics — Google Analytics: which pages people visit and what they click. | ការវិភាគ — Google Analytics៖ ទំព័រណាដែលអ្នកអានចូលមើល និងអ្វីដែលពួកគេចុច។ |
-| Save | Save choices | រក្សាទុកជម្រើស |
+|                 | English                                                                                                                    | Khmer (draft, needs native review)                                                                                                               |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Message         | We use optional cookies to see which pages help people most, so we can improve this site. The site works fully either way. | យើងប្រើខូគីជាជម្រើស ដើម្បីដឹងថាទំព័រណាមានប្រយោជន៍បំផុតសម្រាប់អ្នកអាន ដើម្បីកែលម្អគេហទំព័រនេះ។ គេហទំព័រដំណើរការពេញលេញទោះបីអ្នកជ្រើសរើសបែបណាក៏ដោយ។ |
+| Accept all      | Accept all                                                                                                                 | យល់ព្រមទាំងអស់                                                                                                                                   |
+| Reject optional | Reject optional                                                                                                            | បដិសេធខូគីជាជម្រើស                                                                                                                               |
+| Preferences     | Preferences                                                                                                                | ការកំណត់                                                                                                                                         |
+| Necessary       | Necessary — remembers your cookie choice. Always on.                                                                       | ចាំបាច់ — ចងចាំជម្រើសខូគីរបស់អ្នក។ បើកជានិច្ច។                                                                                                   |
+| Analytics       | Analytics — Google Analytics: which pages people visit and what they click.                                                | ការវិភាគ — Google Analytics៖ ទំព័រណាដែលអ្នកអានចូលមើល និងអ្វីដែលពួកគេចុច។                                                                         |
+| Save            | Save choices                                                                                                               | រក្សាទុកជម្រើស                                                                                                                                   |
 
 ## Left to the builder
 

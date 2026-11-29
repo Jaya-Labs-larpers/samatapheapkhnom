@@ -33,33 +33,51 @@
 ### Task 1: Detect the pairable shape
 
 **Files:**
+
 - Modify: `src/lib/content/sections.ts` (add after `splitBody`)
 - Test: `tests/sections.test.mjs`
 
 **Interfaces:**
+
 - Produces: `export function pairLeadWithImages(split: SplitBody, hasAsset: (block: PortableBlock) => boolean): { heading: string; images: PortableBlock[] } | null`. It returns the first section's heading and its image blocks when `split.lead` is non-empty and `split.sections[0]` contains only `_type === 'image'` blocks, at least one of which passes `hasAsset`. Otherwise it returns `null`. `hasAsset` is injected so the vm-loaded test needs no Sanity import; the real caller passes `hasImage` from `~/lib/sanity/image`.
 
 - [ ] **Step 1: Write the failing tests** in `tests/sections.test.mjs`, using the file's `blocks()` helper plus a local `img = (key) => ({ _type: "image", _key: key, asset: { _ref: key } })`:
 
 ```js
-test("a lead followed by a photo-only section pairs with those photos", () => {
-  const body = [...blocks(["Para one.", "Para two.", "## Our family support programme"]), img("p1"), img("p2")];
+test('a lead followed by a photo-only section pairs with those photos', () => {
+  const body = [
+    ...blocks(['Para one.', 'Para two.', '## Our family support programme']),
+    img('p1'),
+    img('p2'),
+  ];
   const pair = sections.pairLeadWithImages(sections.splitBody(body), (b) => Boolean(b.asset));
-  assert.equal(pair.heading, "Our family support programme");
-  assert.deepEqual(plain(pair.images.map((b) => b._key)), ["p1", "p2"]);
+  assert.equal(pair.heading, 'Our family support programme');
+  assert.deepEqual(plain(pair.images.map((b) => b._key)), ['p1', 'p2']);
 });
 
-test("no pairing when the section after the lead also has text", () => {
-  const body = [...blocks(["Para one.", "## Heading", "Some text."]), img("p1")];
-  assert.equal(sections.pairLeadWithImages(sections.splitBody(body), () => true), null);
+test('no pairing when the section after the lead also has text', () => {
+  const body = [...blocks(['Para one.', '## Heading', 'Some text.']), img('p1')];
+  assert.equal(
+    sections.pairLeadWithImages(sections.splitBody(body), () => true),
+    null,
+  );
 });
 
-test("no pairing without a lead, without sections, or without an uploaded photo", () => {
-  const noLead = [...blocks(["## Heading"]), img("p1")];
-  assert.equal(sections.pairLeadWithImages(sections.splitBody(noLead), () => true), null);
-  assert.equal(sections.pairLeadWithImages(sections.splitBody(blocks(["Para."])), () => true), null);
-  const noAsset = [...blocks(["Para.", "## Heading"]), img("p1")];
-  assert.equal(sections.pairLeadWithImages(sections.splitBody(noAsset), () => false), null);
+test('no pairing without a lead, without sections, or without an uploaded photo', () => {
+  const noLead = [...blocks(['## Heading']), img('p1')];
+  assert.equal(
+    sections.pairLeadWithImages(sections.splitBody(noLead), () => true),
+    null,
+  );
+  assert.equal(
+    sections.pairLeadWithImages(sections.splitBody(blocks(['Para.'])), () => true),
+    null,
+  );
+  const noAsset = [...blocks(['Para.', '## Heading']), img('p1')];
+  assert.equal(
+    sections.pairLeadWithImages(sections.splitBody(noAsset), () => false),
+    null,
+  );
 });
 ```
 
@@ -85,11 +103,13 @@ git commit -m "Detect a lead followed by a photo-only section"
 ### Task 2: Render the pair in SectionedBody and opt Impact in
 
 **Files:**
+
 - Modify: `src/components/content/SectionedBody.astro` (props, lead block at lines ~84-92, sections map, `<style>`)
 - Modify: `src/page-templates/sko/Impact.astro` (`<SectionedBody … />` line)
 - Test: `tests/impact-page.test.mjs`
 
 **Interfaces:**
+
 - Consumes: `pairLeadWithImages(split, hasImage)` from Task 1.
 - Produces: `SectionedBody` prop `pairLeadWithPhotos?: boolean` (default `false`). Markup classes: `.about-pair` (section), `.about-pair__text`, `.about-pair__photos`.
 
@@ -104,7 +124,10 @@ test('impact pairs the intro text with the family-support photos', () => {
 
 test('the paired spread is two columns from 64rem and never an accordion', () => {
   const pairCss = body.slice(body.indexOf('.about-pair'));
-  assert.match(pairCss, /@media \(min-width: 64rem\)[\s\S]*grid-template-columns:\s*minmax\(0,\s*7fr\)\s+minmax\(0,\s*5fr\)/);
+  assert.match(
+    pairCss,
+    /@media \(min-width: 64rem\)[\s\S]*grid-template-columns:\s*minmax\(0,\s*7fr\)\s+minmax\(0,\s*5fr\)/,
+  );
   assert.doesNotMatch(body, /class="about-pair[^"]*"[^>]*data-mobile-accordion/);
 });
 ```
@@ -143,20 +166,23 @@ git commit -m "Pair the impact intro with its family-support photos"
 ### Task 3: One left edge and one heading size for Results
 
 **Files:**
+
 - Modify: `src/styles/pages.css:1184-1193` (`.pg-section--results .pg-wrap` and `.pg-h2` overrides), and the matching override near line 1455
 - Test: `tests/impact-page.test.mjs` (the "Cambodia map" test currently asserts the 1.6× size)
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: nothing new.
 
 - [ ] **Step 1: Update the test.** In "the Cambodia map sits outside any box…", replace the `calc(var(--text-h2) * 1.6)` assertion with:
 
 ```js
-  assert.doesNotMatch(block, /font-size:\s*calc\(var\(--text-h2\)\s*\*\s*1\.6\)/);
-  assert.doesNotMatch(block, /\.pg-section--results \.pg-wrap \{\s*max-width:\s*82rem/);
+assert.doesNotMatch(block, /font-size:\s*calc\(var\(--text-h2\)\s*\*\s*1\.6\)/);
+assert.doesNotMatch(block, /\.pg-section--results \.pg-wrap \{\s*max-width:\s*82rem/);
 ```
-  Re-point the `block` slice start, since `.pg-section--results .pg-wrap {` is being removed: use `css.indexOf('.pg-section--results .pg-head {')`.
+
+Re-point the `block` slice start, since `.pg-section--results .pg-wrap {` is being removed: use `css.indexOf('.pg-section--results .pg-head {')`.
 
 - [ ] **Step 2: Run to verify it fails**
 
@@ -171,7 +197,7 @@ Run: `npm run check`
 Expected: tests, typecheck and build all pass
 
 - [ ] **Step 5: Visual check.** Run `node <scratchpad>/measure.mjs impact/` and screenshot `/impact/` and `/km/impact/` at 1440px and 390px against the dev server on `localhost:4321`.
-  Expected:
+      Expected:
   - The `h1`, `#results .pg-h2`, the pair heading and `.about-section__title` all start at the same x.
   - `#results .pg-h2` is 44px.
   - At 1440px the photos sit to the right of the paragraphs.

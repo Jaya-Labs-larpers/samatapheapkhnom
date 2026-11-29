@@ -21,11 +21,7 @@ const label = (locale: Locale) =>
     locales.map((locale) => {
       const current = locale === lang;
       return current ? (
-        <span
-          lang={htmlLang[locale]}
-          aria-current="true"
-          class="lang-toggle__link is-current"
-        >
+        <span lang={htmlLang[locale]} aria-current="true" class="lang-toggle__link is-current">
           {localeShort[locale]}
         </span>
       ) : (

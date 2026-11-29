@@ -429,7 +429,8 @@ const photoSizes = zoom
       border-radius: 0;
       clip-path: inset(
         calc(var(--story-top) * var(--remaining)) calc(var(--story-gutter) * var(--remaining))
-          calc(var(--story-bottom) * var(--remaining)) round calc(var(--radius-2xl) * var(--remaining))
+          calc(var(--story-bottom) * var(--remaining)) round
+          calc(var(--radius-2xl) * var(--remaining))
       );
     }
     .slider__track[data-scrub-ready] .slider__card :global(.blur-up) {

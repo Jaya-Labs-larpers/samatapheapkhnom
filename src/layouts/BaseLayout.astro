@@ -77,10 +77,7 @@ const speculationRules = JSON.stringify({
     },
   ],
 });
-const baseFonts =
-  lang === 'km'
-    ? ['noto-sans-khmer', 'noto-sans-latin']
-    : ['noto-sans-latin'];
+const baseFonts = lang === 'km' ? ['noto-sans-khmer', 'noto-sans-latin'] : ['noto-sans-latin'];
 const preloadFonts = serifAboveFold ? [...baseFonts, 'source-serif-4-latin'] : baseFonts;
 const preloadLogo =
   darkHero && !minimal ? '/logo/sko-logo-reversed.svg' : '/logo/sko-logo-full-colour.svg';

@@ -103,7 +103,10 @@
 /* The sticky header is lifted into its own transition layer, exposing body
    behind it in the root snapshot. Matching the dark hero's colour prevents a
    white strip from flashing behind the transparent home header on switch. */
-body:has(#main > [data-hero-dark]:first-child, #main > :first-child > [data-hero-dark]:first-child) {
+body:has(
+  #main > [data-hero-dark]:first-child,
+  #main > :first-child > [data-hero-dark]:first-child
+) {
   background: linear-gradient(
     var(--color-blue-900) var(--header-h),
     var(--color-canvas) var(--header-h)

@@ -7,9 +7,4 @@ const all = await getActivities();
 const totalPages = Math.max(1, Math.ceil(all.length / PER_PAGE));
 ---
 
-<Activities
-  lang="en"
-  activities={all.slice(0, PER_PAGE)}
-  currentPage={1}
-  totalPages={totalPages}
-/>
+<Activities lang="en" activities={all.slice(0, PER_PAGE)} currentPage={1} totalPages={totalPages} />

@@ -24,6 +24,7 @@ Full layout redesign of `/contact` (and `/km/contact`). Wireframe confirmed by o
 ## Design
 
 **Desktop**
+
 1. Hero: H1 (`formPanelTitleGeneral`) + existing `introContact` line.
 2. Topic cards, one row of five: General, Partner, Volunteer, Media, Safeguarding (red accent). Label + hint from existing strings. Selected card highlighted.
 3. Two columns: form (name, email/phone, preferred contact, topic-specific group, message, Send) | sticky "Reach us" card (phone + hours, email, address + "View on Google Maps" link, social links if present in settings).

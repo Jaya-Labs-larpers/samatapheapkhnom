@@ -41,12 +41,7 @@ const contactPage = contactPageJsonLd({ pathname: Astro.url.pathname, name: titl
   jsonLd={contactPage}
   orgJsonLd={{ openingHoursSpecification: officeOpeningHours }}
 >
-  <PageHero
-    lang={lang}
-    title={heading}
-    intro={intro}
-    trail={[{ label: heading }]}
-  />
+  <PageHero lang={lang} title={heading} intro={intro} trail={[{ label: heading }]} />
 
   <section class="section pb-0">
     <div class="wrap">

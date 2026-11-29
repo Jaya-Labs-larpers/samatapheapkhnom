@@ -32,10 +32,12 @@
 ### Task 1: Consent logic module
 
 **Files:**
+
 - Create: `src/lib/consent.ts`
 - Test: `tests/consent.test.mjs` (copy the transpile + `vm` loader from `tests/lazy.test.mjs`)
 
 **Interfaces:**
+
 - Produces:
   - `export const CONSENT_KEY = 'sko-analytics-choice'`
   - `export type Choice = 'accepted' | 'declined'`
@@ -59,11 +61,13 @@
 ### Task 2: Upgraded bar and Preferences panel
 
 **Files:**
+
 - Modify: `src/components/layout/CookieSettings.astro` (markup, labels, script, styles)
 - Modify: `src/components/layout/Footer.astro:103` → render `<CookieSettings lang={lang} containerId={gtmId} />` unconditionally
 - Test: `tests/performance.test.mjs` existing GTM test must still pass
 
 **Interfaces:**
+
 - Consumes: everything from Task 1; `whenSettled` from `~/lib/lazy`.
 
 - [ ] **Step 1: Markup**
