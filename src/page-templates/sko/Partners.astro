@@ -2,6 +2,7 @@
 import type { Locale } from '~/lib/i18n/config';
 import { getPartners } from '~/lib/content';
 import { stripInlineLinks } from '~/lib/inline-links';
+import { safeHref } from '~/lib/safe-href';
 import { partnersJsonLd } from '~/lib/seo/page-schema';
 import { ctaActions, tStrict } from '~/lib/skeleton-content';
 import BaseLayout from '~/layouts/BaseLayout.astro';
@@ -35,7 +36,7 @@ const description =
 const partnerList = partnersJsonLd({ name: title, partners });
 ---
 
-<BaseLayout lang={lang} title={title} description={description} noindex darkHero jsonLd={partnerList}>
+<BaseLayout lang={lang} title={title} description={description} darkHero jsonLd={partnerList}>
   <PageSolo
     full
     lang={lang}
@@ -60,14 +61,13 @@ const partnerList = partnersJsonLd({ name: title, partners });
               {partners
                 .filter((partner) => (partner.category ?? 'other') === group)
                 .map((partner) => {
-                  const Tag = partner.url ? 'a' : 'div';
+                  const href = safeHref(partner.url);
+                  const Tag = href ? 'a' : 'div';
                   return (
                     <li>
                       <Tag
                         class="pg-logo"
-                        {...(partner.url
-                          ? { href: partner.url, rel: 'noopener noreferrer', target: '_blank' }
-                          : {})}
+                        {...(href ? { href, rel: 'noopener noreferrer', target: '_blank' } : {})}
                       >
                         {hasImage(partner.logo) ? (
                           <>

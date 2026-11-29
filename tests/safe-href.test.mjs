@@ -80,3 +80,20 @@ test("Portable Text keeps safe links, marking only http(s) ones as external", ()
     '<a href="mailto:info@example.org">Read more</a>',
   );
 });
+
+test("redesigned templates sanitize CMS URLs with safeHref", async () => {
+  const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+
+  const contact = await read("src/page-templates/sko/Contact.astro");
+  assert.doesNotMatch(contact, /href=\{settings\.mapUrl\}/);
+  assert.match(contact, /const mapHref = safeHref\(settings\.mapUrl\)/);
+
+  const partners = await read("src/page-templates/sko/Partners.astro");
+  assert.match(partners, /safeHref\(partner\.url\)/);
+  assert.doesNotMatch(partners, /href:\s*partner\.url\b/);
+
+  const marquee = await read("src/components/skeleton/SkPartnerMarquee.astro");
+  assert.match(marquee, /safeHref\(partner\.url\)/);
+  assert.doesNotMatch(marquee, /href=\{partner\.url/);
+  assert.match(marquee, /rel=\{[^}]*noopener noreferrer/);
+});

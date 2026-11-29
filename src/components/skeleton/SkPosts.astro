@@ -3,13 +3,10 @@ import type { Locale } from '~/lib/i18n/config';
 import type { SkAction, SkPostItem } from '~/lib/skeleton-content';
 import ResponsiveImage from '~/components/media/ResponsiveImage.astro';
 import SkSection from './SkSection.astro';
-import SkLines from './SkLines.astro';
 
 interface Props {
   heading: string;
-  /** Slots the design shows; real posts fill the first ones, grey cards the rest. */
   n?: number;
-  link?: string;
   lang?: Locale;
   readMore?: string;
   items?: SkPostItem[];
@@ -20,8 +17,6 @@ interface Props {
 
 const {
   heading,
-  n = 3,
-  link,
   lang = 'en',
   readMore,
   items = [],
@@ -29,7 +24,6 @@ const {
   tone = 'default',
   moreInHeader = false,
 } = Astro.props;
-const placeholders = Math.max(0, n - items.length);
 ---
 
 <SkSection tone={tone}>
@@ -81,37 +75,15 @@ const placeholders = Math.max(0, n - items.length);
         </article>
       ))
     }
-    {
-      Array.from({ length: placeholders }, (_, i) => (
-        <a
-          href={`/blog/post-${((items.length + i) % 6) + 1}`}
-          class="sk-card"
-          style="text-decoration:none"
-        >
-          <div class="sk-meta">
-            <div class="sk-bar" />
-            <div class="sk-bar" />
-          </div>
-          <h3 class="sk-h3">Post title {items.length + i + 1}</h3>
-          <SkLines n={3} />
-        </a>
-      ))
-    }
   </div>
   {
-    more
-      ? !moreInHeader && (
-          <div class="posts-more">
-            <a href={more.href} class="sk-btn">
-              {more.label}
-            </a>
-          </div>
-        )
-      : link && (
-          <a href="/blog" class="sk-link">
-            {link} →
-          </a>
-        )
+    more && !moreInHeader && (
+      <div class="posts-more">
+        <a href={more.href} class="sk-btn">
+          {more.label}
+        </a>
+      </div>
+    )
   }
 </SkSection>
 

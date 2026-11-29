@@ -35,7 +35,6 @@ const contactPage = contactPageJsonLd({ pathname: Astro.url.pathname, name: titl
   lang={lang}
   title={title}
   description={description}
-  noindex
   jsonLd={contactPage}
   orgJsonLd={{ openingHoursSpecification: officeOpeningHours }}
 >
@@ -62,13 +61,8 @@ const contactPage = contactPageJsonLd({ pathname: Astro.url.pathname, name: titl
         )
       }
       {
-        settings.mapUrl && (
-          <a
-            href={settings.mapUrl}
-            class="contact-quick__chip"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
+        mapHref && (
+          <a href={mapHref} class="contact-quick__chip" rel="noopener noreferrer" target="_blank">
             <Icon name="map-pin" size={16} />
             <span>{tStrict(lang, 'contactVisit')}</span>
           </a>

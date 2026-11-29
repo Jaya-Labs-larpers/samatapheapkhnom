@@ -42,7 +42,14 @@ const collection = collectionPageJsonLd({
 });
 ---
 
-<BaseLayout lang={lang} title={title} description={description} noindex darkHero jsonLd={collection}>
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={description}
+  noindex={currentPage > 1}
+  darkHero
+  jsonLd={collection}
+>
   <PageSolo
     full
     lang={lang}

@@ -140,7 +140,7 @@ const optionalText = (max: number) => z.string().trim().max(max).optional().defa
 
 const schema = z
   .object({
-    formType: z.enum(['general', 'partner', 'volunteer', 'media']).default('general'),
+    formType: z.enum(['general', 'partner', 'volunteer', 'media', 'donate']).default('general'),
     name: z.string().trim().min(2).max(120),
     /** Required only when the visitor picks email as the way to reach them. */
     email: z

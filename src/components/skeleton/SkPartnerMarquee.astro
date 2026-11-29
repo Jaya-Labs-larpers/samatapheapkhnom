@@ -2,6 +2,7 @@
 import type { Locale } from '~/lib/i18n/config';
 import type { Partner } from '~/lib/content/types';
 import { hasImage, imageDimensions } from '~/lib/sanity/image';
+import { safeHref } from '~/lib/safe-href';
 import ResponsiveImage from '~/components/media/ResponsiveImage.astro';
 
 interface Props {
@@ -37,7 +38,8 @@ function logoScale(partner: Partner): number {
         <ul class="sk-marquee__group" aria-hidden={pass === 1 ? 'true' : undefined}>
           {loop.map(({ partner, copy }) => {
             const duplicate = pass > 0 || copy > 0;
-            const Logo = partner.url ? 'a' : 'span';
+            const href = safeHref(partner.url);
+            const Logo = href ? 'a' : 'span';
             return (
               <li
                 class="sk-marquee__item"
@@ -47,10 +49,10 @@ function logoScale(partner: Partner): number {
                 <Logo
                   class="sk-marquee__logo"
                   style={`--logo-scale:${logoScale(partner).toFixed(3)}`}
-                  href={partner.url || undefined}
-                  target={partner.url ? '_blank' : undefined}
-                  rel={partner.url ? 'noopener' : undefined}
-                  tabindex={partner.url && duplicate ? -1 : undefined}
+                  href={href ?? undefined}
+                  target={href ? '_blank' : undefined}
+                  rel={href ? 'noopener noreferrer' : undefined}
+                  tabindex={href && duplicate ? -1 : undefined}
                 >
                   {hasImage(partner.logo) ? (
                     <ResponsiveImage
