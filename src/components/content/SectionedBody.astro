@@ -15,6 +15,7 @@ import {
   blockText,
   blockAfterLeadIn,
   hasLinkMarks,
+  pairLeadWithImages,
   splitBody,
   splitChapters,
   splitLeadIn,
@@ -37,6 +38,8 @@ interface Props {
   only?: number[];
   /** Force the lead on or off; by default it shows with the whole body or with section 0. */
   showLead?: boolean;
+  /** Pair lead paragraphs beside section 0 when section 0 holds only photos. */
+  pairLeadWithPhotos?: boolean;
 }
 
 const {
@@ -47,6 +50,7 @@ const {
   leadProse = false,
   only,
   showLead,
+  pairLeadWithPhotos = false,
 } = Astro.props;
 
 const picked = pick(body, lang);
@@ -57,6 +61,8 @@ const lead = (showLead ?? (!only || only.includes(0))) ? split.lead : [];
 const sections = only
   ? only.flatMap((position) => (split.sections[position] ? [split.sections[position]] : []))
   : split.sections;
+const pair =
+  pairLeadWithPhotos && lead.length > 0 && !only ? pairLeadWithImages(split, hasImage) : null;
 
 /** RichText picks by locale, so each slice goes back in under the body's own language. */
 const asBlocks = (blocks: typeof lead): LocaleBlocks => ({
@@ -82,17 +88,41 @@ function mentioned(text: string): Partner[] {
 ---
 
 {
-  lead.length > 0 && (
-    <section class="section pb-0">
+  pair ? (
+    <section class="about-section about-pair" lang={fallbackLang}>
       <div class="wrap">
-        <RichText blocks={asBlocks(lead)} lang={lang} class="about-lead" />
+        <h2
+          class:list={[
+            'about-section__title',
+            pair.heading.length > 48 && 'about-section__title--long',
+          ]}
+        >
+          {pair.heading}
+        </h2>
+        <div class="about-pair__grid">
+          <div class="about-pair__text">
+            <RichText blocks={asBlocks(lead)} lang={lang} class="about-lead" />
+          </div>
+          <div class="about-pair__photos">
+            <RichText blocks={asBlocks(pair.images)} lang={lang} />
+          </div>
+        </div>
       </div>
     </section>
+  ) : (
+    lead.length > 0 && (
+      <section class="section pb-0">
+        <div class="wrap">
+          <RichText blocks={asBlocks(lead)} lang={lang} class="about-lead" />
+        </div>
+      </section>
+    )
   )
 }
 
 {
   sections.map((section, index) => {
+    if (pair && index === 0) return null;
     const logos =
       section.layout === 'statement' ? mentioned(section.blocks.map(blockText).join(' ')) : [];
     const { intro, chapters } =
@@ -126,94 +156,97 @@ function mentioned(text: string): Partner[] {
                 data-accordion-toggle
               >
                 <span>{section.heading}</span>
-                <span class="about-section__icon" aria-hidden="true"></span>
+                <span class="about-section__icon" aria-hidden="true" />
               </button>
             </h2>
           </div>
 
           <div class="about-section__panel" id={`about-panel-${index}`}>
             <div class="about-section__body">
-            {section.layout === 'statement' && (
-              <>
-                <RichText blocks={asBlocks(section.blocks)} lang={lang} class="about-statement" />
-                {logos.length > 0 && (
-                  <ul class="statement-logos reveal reveal-cascade list-none p-0">
-                    {logos.map((partner, logoIndex) => (
-                      <li class="statement-logo [&_img]:object-contain" style={`--i:${logoIndex}`}>
-                        {hasImage(partner.logo) ? (
-                          <ResponsiveImage
-                            image={partner.logo}
-                            lang={lang}
-                            alt={partner.name}
-                            aspect="5/3"
-                            sizes="160px"
-                            blurUp={false}
-                          />
+              {section.layout === 'statement' && (
+                <>
+                  <RichText blocks={asBlocks(section.blocks)} lang={lang} class="about-statement" />
+                  {logos.length > 0 && (
+                    <ul class="statement-logos reveal reveal-cascade list-none p-0">
+                      {logos.map((partner, logoIndex) => (
+                        <li
+                          class="statement-logo [&_img]:object-contain"
+                          style={`--i:${logoIndex}`}
+                        >
+                          {hasImage(partner.logo) ? (
+                            <ResponsiveImage
+                              image={partner.logo}
+                              lang={lang}
+                              alt={partner.name}
+                              aspect="5/3"
+                              sizes="160px"
+                              blurUp={false}
+                            />
+                          ) : (
+                            <span>{partner.name}</span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              )}
+
+              {(section.layout === 'terms' || section.layout === 'points') && (
+                <ul
+                  class:list={[
+                    'about-terms reveal reveal-cascade list-none p-0',
+                    section.layout === 'points' && 'reveal-cascade--slow',
+                  ]}
+                  data-reveal-ms={section.layout === 'points' ? '2400' : undefined}
+                >
+                  {section.blocks.map((block, termIndex) => {
+                    const split =
+                      section.layout === 'terms'
+                        ? splitLeadIn(blockText(block), limits)!
+                        : splitPoint(blockText(block))!;
+                    const html = restHtml(block, split.rest);
+                    return (
+                      <li class="about-term" style={`--i:${termIndex}`}>
+                        {section.layout === 'terms' && (
+                          <span class="about-term__index" aria-hidden="true">
+                            {String(termIndex + 1).padStart(2, '0')}
+                          </span>
+                        )}
+                        <span class="about-term__name">{split.term}</span>
+                        {html ? (
+                          <span class="about-term__text" set:html={html} />
                         ) : (
-                          <span>{partner.name}</span>
+                          <span class="about-term__text">{split.rest}</span>
                         )}
                       </li>
-                    ))}
-                  </ul>
-                )}
-              </>
-            )}
+                    );
+                  })}
+                </ul>
+              )}
 
-            {(section.layout === 'terms' || section.layout === 'points') && (
-              <ul
-                class:list={[
-                  'about-terms reveal reveal-cascade list-none p-0',
-                  section.layout === 'points' && 'reveal-cascade--slow',
-                ]}
-                data-reveal-ms={section.layout === 'points' ? '2400' : undefined}
-              >
-                {section.blocks.map((block, termIndex) => {
-                  const split =
-                    section.layout === 'terms'
-                      ? splitLeadIn(blockText(block), limits)!
-                      : splitPoint(blockText(block))!;
-                  const html = restHtml(block, split.rest);
-                  return (
-                    <li class="about-term" style={`--i:${termIndex}`}>
-                      {section.layout === 'terms' && (
-                        <span class="about-term__index" aria-hidden="true">
-                          {String(termIndex + 1).padStart(2, '0')}
-                        </span>
-                      )}
-                      <span class="about-term__name">{split.term}</span>
-                      {html ? (
-                        <span class="about-term__text" set:html={html} />
-                      ) : (
-                        <span class="about-term__text">{split.rest}</span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+              {section.layout === 'facts' && (
+                <RichText blocks={asBlocks(section.blocks)} lang={lang} class="about-facts" />
+              )}
 
-            {section.layout === 'facts' && (
-              <RichText blocks={asBlocks(section.blocks)} lang={lang} class="about-facts" />
-            )}
+              {section.layout === 'prose' && intro.length > 0 && (
+                <RichText
+                  blocks={asBlocks(intro)}
+                  lang={lang}
+                  class={leadProse ? 'about-prose about-prose--lead' : 'about-prose'}
+                />
+              )}
 
-            {section.layout === 'prose' && intro.length > 0 && (
-              <RichText
-                blocks={asBlocks(intro)}
-                lang={lang}
-                class={leadProse ? 'about-prose about-prose--lead' : 'about-prose'}
-              />
-            )}
-
-            {chapters.length > 0 && (
-              <div class="about-chapters">
-                {chapters.map((chapter) => (
-                  <div class="about-chapter">
-                    <h3 class="about-chapter__title">{chapter.heading}</h3>
-                    <RichText blocks={asBlocks(chapter.blocks)} lang={lang} class="about-prose" />
-                  </div>
-                ))}
-              </div>
-            )}
+              {chapters.length > 0 && (
+                <div class="about-chapters">
+                  {chapters.map((chapter) => (
+                    <div class="about-chapter">
+                      <h3 class="about-chapter__title">{chapter.heading}</h3>
+                      <RichText blocks={asBlocks(chapter.blocks)} lang={lang} class="about-prose" />
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -429,6 +462,40 @@ function mentioned(text: string): Partner[] {
     }
     .statement-logo img {
       max-height: 100%;
+    }
+
+    .about-pair__grid {
+      display: grid;
+      gap: clamp(2rem, 1.5rem + 2vw, 4rem);
+      margin-top: clamp(1.75rem, 1.25rem + 1.5vw, 3rem);
+    }
+    .about-pair__photos .prose {
+      display: grid;
+      gap: 1rem;
+      max-width: none;
+    }
+    .about-pair__photos figure {
+      margin: 0;
+    }
+    .about-pair .about-lead p {
+      font-size: var(--text-body);
+    }
+    .about-pair .about-lead p:first-child {
+      font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+    }
+    .about-pair .about-lead:lang(km) p {
+      line-height: 1.9;
+    }
+    @media (min-width: 30rem) and (max-width: 63.999rem) {
+      .about-pair__photos .prose {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 64rem) {
+      .about-pair__grid {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        align-items: start;
+      }
     }
   }
 </style>

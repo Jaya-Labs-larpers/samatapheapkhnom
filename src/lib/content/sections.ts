@@ -7,7 +7,7 @@
  * heading. Nothing here writes or rewrites copy: every word shown still comes
  * from the CMS block it was typed into.
  */
-import type { PortableBlock, PortableTextBlock } from './types';
+import type { PortableBlock, PortableImageBlock, PortableTextBlock } from './types';
 
 /**
  * - statement: one short paragraph, set large beside its heading
@@ -202,4 +202,21 @@ export function splitBody(
         layout: layoutFor(section.blocks, limits),
       })),
   };
+}
+
+export function pairLeadWithImages(
+  split: SplitBody,
+  hasAsset: (block: PortableImageBlock) => boolean,
+): { heading: string; images: PortableImageBlock[] } | null {
+  if (split.lead.length === 0 || split.sections.length === 0) return null;
+  const first = split.sections[0]!;
+  if (
+    first.blocks.length === 0 ||
+    !first.blocks.every((block): block is PortableImageBlock => block._type === 'image')
+  ) {
+    return null;
+  }
+  const images = first.blocks.filter(hasAsset);
+  if (images.length === 0) return null;
+  return { heading: first.heading, images };
 }

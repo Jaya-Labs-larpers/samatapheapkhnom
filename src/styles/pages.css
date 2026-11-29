@@ -247,7 +247,8 @@
     margin-top: calc(-1 * var(--header-h));
   }
   .pg-solo {
-    padding-block: calc(var(--header-h) + clamp(2.75rem, 4.5vw, 4.5rem)) clamp(2.75rem, 4.5vw, 4.5rem);
+    padding-block: calc(var(--header-h) + clamp(2.75rem, 4.5vw, 4.5rem))
+      clamp(2.75rem, 4.5vw, 4.5rem);
     background:
       radial-gradient(
         75% 130% at 88% 0%,
@@ -1182,14 +1183,8 @@
     margin-bottom: 0;
   }
 
-  .pg-section--results .pg-wrap {
-    max-width: 82rem;
-  }
   .pg-section--results .pg-head {
     margin-block-end: clamp(1.5rem, 2.5vw, 2.25rem);
-  }
-  .pg-section--results .pg-h2 {
-    font-size: calc(var(--text-h2) * 1.6);
   }
   .pg-results {
     display: grid;
@@ -1451,9 +1446,6 @@
     }
     .pg-hero__panel {
       padding-block: calc(var(--header-h) + 1.5rem) 1.75rem;
-    }
-    .pg-section--results .pg-h2 {
-      font-size: var(--text-h2);
     }
     .pg-card {
       border-radius: var(--radius-lg);

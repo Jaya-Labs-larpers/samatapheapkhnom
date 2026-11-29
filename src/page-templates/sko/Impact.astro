@@ -49,7 +49,7 @@ const programItems = programs.map((program, index) => programRow(program, index,
   title={seo.title}
   description={seo.description}
   ogImage={seo.ogImage}
-  noindex
+  noindex={seo.noindex}
   darkHero
 >
   <PageSolo
@@ -115,7 +115,7 @@ const programItems = programs.map((program, index) => programRow(program, index,
     )
   }
 
-  <SectionedBody lang={lang} body={page?.body} />
+  <SectionedBody lang={lang} body={page?.body} pairLeadWithPhotos />
 
   {
     programItems.length > 0 && (
