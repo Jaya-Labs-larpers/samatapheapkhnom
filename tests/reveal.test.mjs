@@ -162,21 +162,17 @@ test("on phones only boxes that opt in are animated", () => {
   assert.equal(opted.dataset.reveal, "pending");
 });
 
-test("section headings rise too, unless a revealing box already carries them", () => {
+test("section headings stay still", () => {
   const { reveal } = load();
   let selector = "";
-  const lone = box(1200);
-  const carried = box(1200, { insideReveal: true });
   const root = {
     querySelectorAll: (query) => {
       selector = query;
-      return [lone, carried];
+      return [];
     },
   };
   reveal.revealOnEntry({ root, viewportHeight: 800, reducedMotion: false });
-  assert.match(selector, /main h2/);
-  assert.equal(lone.dataset.reveal, "pending");
-  assert.equal(carried.dataset.reveal, undefined);
+  assert.doesNotMatch(selector, /h2/);
 });
 
 test("reduced motion, or no IntersectionObserver, leaves every box alone", () => {

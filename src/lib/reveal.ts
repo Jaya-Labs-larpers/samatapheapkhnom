@@ -1,6 +1,6 @@
 /**
  * Content rises into place as it comes into view, once. Two looks share this
- * lifecycle: `.reveal` boxes and section headings rise 30px and fade in;
+ * lifecycle: `.reveal` boxes rise 30px and fade in;
  * `.clip-reveal` media unfold from their top-left corner (clip, scale and
  * fade, see global.css).
  *
@@ -19,8 +19,7 @@ export const CLIP_MS = 1500;
 export const STAGGER_MS = 90;
 const STAGGER_CAP = 4;
 const PHONE = '(width < 62rem)';
-/** Section headings rise on their own unless a revealing box already carries them. */
-const TARGETS = '.reveal, .clip-reveal, main h2:not(.sr-only)';
+const TARGETS = '.reveal, .clip-reveal';
 
 interface Options {
   root?: ParentNode;

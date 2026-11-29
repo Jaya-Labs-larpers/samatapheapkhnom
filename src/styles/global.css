@@ -32,7 +32,7 @@
    Every animation here is a *continuity transition* or *feedback* — it orients
    the visitor or confirms their action. Nothing decorates.
 
-   Deliberately still absent: parallax. Content boxes and section headings rise
+   Deliberately still absent: parallax and heading reveals. Content boxes rise
    into place as they come into view (.reveal), photos unfold (.clip-reveal),
    and chosen impact figures count up (~/lib/count-up). None of them ever hides
    something already on screen.
