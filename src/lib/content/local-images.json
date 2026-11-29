@@ -11,6 +11,12 @@
     "widths": [400, 640, 828, 1200, 1280],
     "lqip": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAQAgCdASoQAAwAA4BaJbACdAYubsIgJ8KAAPqfFfO14x28i0vc+7Xh7NQJ/+vD+8XtwWzVvtq/tXgBIRVOEMFACX/G7izx1TGag0yIHNgWU+tNNg9/EiZlbHjmyZqWQLvxMj0KqcYP5+Z6ZLl9MshxANv+PVLgAAA="
   },
+  "home-hero-community": {
+    "width": 2000,
+    "height": 1500,
+    "widths": [400, 640, 828, 1200, 1600],
+    "lqip": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAwAgCdASoQAAwAA4BaJbACdAYtfkm3godEAADh3AQ256ZqKu1Bo1Z/twHgbjHNhrR7S//3RCW1ko4I8VW1w5GZmpGJ9Y/armBLliGa2hB5iwbEYogk19bx2iDidE3FEAA="
+  },
   "home-hero": {
     "width": 1430,
     "height": 1081,
@@ -76,5 +82,11 @@
     "height": 960,
     "widths": [400, 640, 828, 1200, 1280],
     "lqip": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADQAQCdASoQAAwAA4BaJQBOgCIbYvCqgAD8tITFL8akMnoWeWQctMye2KBc1ycmoPwhrtGRonrkVQ3DA5m0c5LZVjh3xOjV2NfS8DY0j7EE/2dc1a5rd48jff+SvTx7LaArNRFpCogUsAAA"
+  },
+  "website-live": {
+    "width": 2400,
+    "height": 1600,
+    "widths": [400, 640, 828, 1200, 1600],
+    "lqip": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADwAQCdASoQAAsAA4BaJQBOgCG6QRydAAAA/vQMTVnYCMTbmkfHtGqv3ztfervJCTDhD43rx+rKRUSiSLjzZm1TaYX1ce3IT2Sq+Uk0AAA="
   }
 }
