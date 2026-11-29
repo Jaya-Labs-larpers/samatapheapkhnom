@@ -31,10 +31,10 @@
 # Paths from the pre-2019 WordPress site, so old links and search results still land somewhere.
 /our-story                  /about/ 301
 /our-story/                 /about/ 301
-/our-team                   /team/ 301
-/our-team/                  /team/ 301
-/our-board                  /about/leadership/ 301
-/our-board/                 /about/leadership/ 301
+/our-team                   /about/ 301
+/our-team/                  /about/ 301
+/our-board                  /about/ 301
+/our-board/                 /about/ 301
 /our-partners               /partners/ 301
 /our-partners/              /partners/ 301
 /what-we-do                 /programs/ 301
