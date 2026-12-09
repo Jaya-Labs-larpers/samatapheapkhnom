@@ -1,6 +1,6 @@
 import { loadDeferredImage, whenSettled } from './lazy';
 
-const DEFAULT_INTERVAL_MS = 3000;
+const DEFAULT_INTERVAL_MS = 5000;
 const FADE_MS = 1000;
 
 function slideImage(slide: HTMLElement | undefined): HTMLImageElement | null {

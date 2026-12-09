@@ -249,7 +249,7 @@ test('pauses when the tab is hidden and resumes when visible again', async (t) =
   controller.abort();
 });
 
-test('home page wires all three hero photos into the 3s slideshow', async () => {
+test('home page wires all three hero photos into the 5s slideshow', async () => {
   const home = await readFile(
     new URL('../src/page-templates/skeleton/SkeletonHome.astro', import.meta.url),
     'utf8',
@@ -261,6 +261,6 @@ test('home page wires all three hero photos into the 3s slideshow', async () => 
   for (const id of ['home-hero-community', 'home-hero-drawings', 'home-hero-supplies']) {
     assert.ok(home.includes(`'${id}'`), `${id} missing from SkeletonHome.astro`);
   }
-  assert.match(hero, /intervalMs = 3000/);
+  assert.match(hero, /intervalMs = 5000/);
   assert.match(hero, /data-hero-slideshow/);
 });
