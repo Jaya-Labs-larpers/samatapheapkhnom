@@ -74,6 +74,7 @@ export interface SkFaqItem {
   questionLang?: string;
   answer: string;
   answerLang?: string;
+  actions?: SkAction[];
 }
 
 export function donateHref(lang: Locale): string {

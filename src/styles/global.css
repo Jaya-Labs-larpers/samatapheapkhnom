@@ -16,7 +16,10 @@
    guarantees the first screen is filled.
    ========================================================================= */
 @layer base {
-  html {
+  html,
+  body {
+    overflow-x: clip;
+    overscroll-behavior-x: none;
     overscroll-behavior-y: none;
   }
 

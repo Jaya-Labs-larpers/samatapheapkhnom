@@ -34,6 +34,18 @@ const jsonLd = faqJsonLd(items);
               <p class="inline-links" lang={item.answerLang}>
                 <InlineLinks text={item.answer} />
               </p>
+              {item.actions && item.actions.length > 0 && (
+                <div class="pg-acc__actions">
+                  {item.actions.map((action) => (
+                    <a
+                      href={action.href}
+                      class:list={['pg-acc__cta', action.outline && 'pg-acc__cta--outline']}
+                    >
+                      {action.label}
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>

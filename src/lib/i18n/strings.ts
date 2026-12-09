@@ -56,6 +56,8 @@ const en = {
 
   // --- Section headings -----------------------------------------------------
   faqHeading: 'Questions and answers',
+  faqCtaEmail: 'Email',
+  faqCtaEnquiry: 'Enquiry',
   faqMore: 'More common questions about SKO',
   latestActivities: 'Latest activities',
   whatWeDo: 'What we do',
@@ -348,6 +350,8 @@ const km: Record<keyof typeof en, string> = {
   tapToEnlarge: 'ចុចដើម្បីពង្រីក',
 
   faqHeading: 'សំណួរដែលសួរញឹកញាប់',
+  faqCtaEmail: 'អ៊ីមែល',
+  faqCtaEnquiry: 'ផ្ញើសំណួរ',
   faqMore: 'សំណួរទូទៅបន្ថែមអំពី SKO',
   latestActivities: 'សកម្មភាពថ្មីៗ',
   whatWeDo: 'អ្វីដែលយើងធ្វើ',

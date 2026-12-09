@@ -220,7 +220,7 @@ const preloadLogo =
       !minimal && !noFooter && (
         <div class="closing">
           <slot name="closing" />
-          <Footer lang={lang} settings={settings} about={parsePath(pathname).path === '/'} />
+          <Footer lang={lang} settings={settings} about />
         </div>
       )
     }
