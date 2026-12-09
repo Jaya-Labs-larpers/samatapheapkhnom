@@ -140,14 +140,6 @@ test("an explicit data-reveal-delay replaces the row stagger", () => {
   assert.equal(second.props["--reveal-delay"], "90ms");
 });
 
-test("a clip reveal holds its transition for the 1500ms unfold", () => {
-  const { reveal, observers, delays } = load();
-  const media = box(1200, { classes: ["clip-reveal"] });
-  reveal.revealOnEntry({ root: rootOf(media), viewportHeight: 800, reducedMotion: false });
-  observers[0].enter(media);
-  assert.equal(delays.at(-1), 1500 + 50);
-});
-
 test("on phones only boxes that opt in are animated", () => {
   const { reveal } = load();
   const plain = box(1200);

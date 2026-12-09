@@ -55,7 +55,6 @@ const programTitle = pick(activity.program?.title, lang);
   description={seo.description}
   ogImage={seo.ogImage}
   noindex={seo.noindex}
-  darkHero
   publishedAt={activity.publishedAt}
   jsonLd={articleJsonLd}
 >
@@ -90,7 +89,7 @@ const programTitle = pick(activity.program?.title, lang);
       <div class="pg-article">
         {
           hasImage(activity.coverImage) && (
-            <div class="pg-article__media clip-reveal">
+            <div class="pg-article__media">
               <ResponsiveImage
                 image={activity.coverImage}
                 lang={lang}
@@ -120,14 +119,14 @@ const programTitle = pick(activity.program?.title, lang);
                   class="pg-link"
                   rel="prev"
                 >
-                  <span aria-hidden="true">←</span> {tStrict(lang, 'previous')}
+                  {tStrict(lang, 'previous')}
                 </a>
               ) : (
                 <span />
               )}
               {next && (
                 <a href={localizePath(`/activities/${next.slug}`, lang)} class="pg-link" rel="next">
-                  {tStrict(lang, 'next')} <span aria-hidden="true">→</span>
+                  {tStrict(lang, 'next')}
                 </a>
               )}
             </nav>

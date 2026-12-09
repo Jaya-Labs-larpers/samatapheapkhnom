@@ -62,7 +62,6 @@ const faqMore = tStrict(lang, 'faqMore');
   description={seo.description}
   ogImage={seo.ogImage}
   noindex={seo.noindex}
-  darkHero
   jsonLd={aboutPage}
 >
   <PageSolo
@@ -113,7 +112,7 @@ const faqMore = tStrict(lang, 'faqMore');
           <Accordion items={faqs} />
           {faqMore && (
             <a href={localizePath('/faq', lang)} class="pg-link" style="margin-top:1.5rem">
-              {faqMore} <span aria-hidden="true">→</span>
+              {faqMore}
             </a>
           )}
         </div>

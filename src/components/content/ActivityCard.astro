@@ -24,7 +24,7 @@ const categoryLabels: Record<string, Record<Locale, string>> = {
 const category = activity.category ? categoryLabels[activity.category]?.[lang] : null;
 ---
 
-<article class="card reveal group relative">
+<article class="card group relative">
   <div class="flex flex-1 flex-col gap-2.5 p-5.5 pb-6">
     {
       category && (
@@ -75,11 +75,6 @@ const category = activity.category ? categoryLabels[activity.category]?.[lang] :
     }
     <span class="link-arrow mt-auto border-0 pt-2.5 text-[14.5px]">
       {t(lang, 'readMore')}
-      <span class="arrow" aria-hidden="true">→</span>
     </span>
   </div>
 </article>
-
-<script>
-  import '~/lib/card-morph';
-</script>

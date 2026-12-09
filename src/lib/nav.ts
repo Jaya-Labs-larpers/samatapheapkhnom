@@ -15,7 +15,6 @@ export const mainNav: NavItem[] = [
   { key: 'navWork', path: '/programs' },
   { key: 'navImpact', path: '/impact' },
   { key: 'navActivities', path: '/activities' },
-  { key: 'navGetInvolved', path: '/contact' },
 ];
 
 export const mobileNav: NavItem[] = [
@@ -56,6 +55,15 @@ export const footerColumns: FooterColumn[] = [
       { key: 'navImpact', path: '/impact' },
       { key: 'navActivities', path: '/activities' },
       { key: 'navReports', path: '/reports' },
+    ],
+  },
+  {
+    id: 'involved',
+    headingKey: 'footerGetInvolved',
+    links: [
+      { key: 'contactUs', path: '/contact' },
+      { key: 'navVolunteer', path: '/contact?topic=volunteer' },
+      { key: 'volunteerTypeIntern', path: '/contact?topic=volunteer' },
     ],
   },
 ];

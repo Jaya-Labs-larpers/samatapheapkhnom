@@ -92,7 +92,6 @@ const service = serviceJsonLd({
   description={seo.description}
   ogImage={seo.ogImage}
   noindex={seo.noindex}
-  darkHero
   jsonLd={service}
 >
   <PageHero
@@ -104,7 +103,15 @@ const service = serviceJsonLd({
     trail={[{ label: tStrict(lang, 'pagePrograms'), path: '/programs' }, { label: heading }]}
     image={program.image}
     caption={pick(program.image?.caption ?? program.image?.alt, lang).value}
-  />
+  >
+    {
+      summary.value && (
+        <p class="pg-hero__lead" lang={langAttr(summary)}>
+          {summary.value}
+        </p>
+      )
+    }
+  </PageHero>
 
   {
     statCards.length > 0 && (
@@ -130,7 +137,7 @@ const service = serviceJsonLd({
               </div>
             )}
             {program.cardImage && (
-              <div class="pg-bento__photo clip-reveal">
+              <div class="pg-bento__photo">
                 <ResponsiveImage
                   image={program.cardImage}
                   lang={lang}
@@ -202,7 +209,7 @@ const service = serviceJsonLd({
               const card = programCard(entry, lang, tStrict(lang, 'learnMore'));
               return (
                 <article class="pg-card">
-                  <div class="pg-card__media clip-reveal">
+                  <div class="pg-card__media">
                     {card.image && (
                       <ResponsiveImage
                         image={card.image}
@@ -246,7 +253,7 @@ const service = serviceJsonLd({
       <section class="pg-section pg-section--tight">
         <div class="pg-wrap">
           <a href={localizePath('/activities', lang)} class="pg-link">
-            {activitiesLink} <span aria-hidden="true">→</span>
+            {activitiesLink}
           </a>
         </div>
       </section>

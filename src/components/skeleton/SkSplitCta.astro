@@ -19,7 +19,7 @@ const { lang, heading, body, actions, image, card = false } = Astro.props;
 <section class:list={['sk-cta-split', card && 'sk-cta-split--card']}>
   {
     image && (
-      <div class="sk-cta-split__media clip-reveal">
+      <div class="sk-cta-split__media">
         <ResponsiveImage
           image={image}
           lang={lang}
@@ -58,22 +58,13 @@ const { lang, heading, body, actions, image, card = false } = Astro.props;
     isolation: isolate;
     display: block;
     box-sizing: border-box;
-    width: min(
-      calc(100% - var(--gutter-left) - var(--gutter-right)),
-      calc(var(--container-page) - var(--gutter-left) - var(--gutter-right))
-    );
+    width: 100%;
     min-height: 0;
-    margin: clamp(32px, 5vw, 72px) auto;
-    border-radius: var(--radius-2xl);
+    margin: clamp(32px, 5vw, 64px) 0 0;
+    border-radius: 0;
     overflow: hidden;
-    background:
-      radial-gradient(
-        85% 130% at 92% 0%,
-        color-mix(in srgb, var(--color-blue-700) 28%, transparent),
-        transparent 62%
-      ),
-      var(--color-blue-900);
-    box-shadow: var(--shadow-lg);
+    background: var(--gradient-horizon);
+    box-shadow: none;
   }
   .sk-cta-split--card .sk-cta-split__media {
     position: absolute;
@@ -85,26 +76,118 @@ const { lang, heading, body, actions, image, card = false } = Astro.props;
     content: '';
     position: absolute;
     inset: 0;
-    background: rgb(14 21 51 / 0.55);
+    background: rgb(6 16 31 / 0.58);
   }
   .sk-cta-split--card .sk-cta-split__panel {
-    align-items: flex-start;
-    padding: clamp(40px, 6vw, 80px) clamp(24px, 5vw, 72px);
+    align-items: center;
+    text-align: center;
+    max-width: var(--container-page);
+    margin-inline: auto;
+    padding: clamp(64px, 10vw, 136px) var(--gutter-right) clamp(56px, 8vw, 104px) var(--gutter-left);
   }
   .sk-cta-split--card .sk-h2 {
-    max-width: 22ch;
+    max-width: 18ch;
+    margin-inline: auto;
+    font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4.25rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    font-weight: 500;
+  }
+  .sk-cta-split--card .sk-lead {
+    max-width: 48ch;
+    margin-inline: auto;
   }
   .sk-cta-split__copy {
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 24px;
   }
-  /* Equal columns on one line, scaling cleanly to fill available width. */
   .sk-cta-split--card .sk-actions {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-    gap: clamp(0.5rem, 2vw, 0.625rem);
-    width: min(100%, 24rem);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    width: auto;
+  }
+  /* Sharing the last screen with the footer: it takes the room left. */
+  .closing > .sk-cta-split--card {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    margin-top: 0;
+  }
+  .closing > .sk-cta-split--card {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-blue-200) 80%, #fff) 0%,
+      var(--color-footer) 100%
+    );
+    color: var(--color-ink-700);
+  }
+  .closing > .sk-cta-split--card .sk-h2 {
+    color: var(--color-ink-900);
+  }
+  .closing > .sk-cta-split--card .sk-btn--ghost {
+    border-color: rgb(14 21 51 / 0.22);
+    background: rgb(255 255 255 / 0.6);
+    color: var(--color-ink-900);
+  }
+  .closing > .sk-cta-split--card .sk-btn--ghost:hover {
+    border-color: var(--color-ink-900);
+    background: #fff;
+    color: var(--color-ink-900);
+  }
+  .closing > .sk-cta-split--card .sk-cta-split__panel {
+    padding-block: clamp(24px, 8svh, 176px) clamp(20px, 4svh, 56px);
+  }
+  .closing > .sk-cta-split--card .sk-cta-split__copy {
+    gap: clamp(32px, 4vw, 56px);
+  }
+  .closing > .sk-cta-split--card .sk-h2 {
+    max-width: 28ch;
+  }
+  .closing > .sk-cta-split--card .sk-lead {
+    max-width: 64ch;
+  }
+  /* Heading left and buttons right, on the same edges as the footer below. */
+  @media (min-width: 56rem) {
+    .closing > .sk-cta-split--card .sk-cta-split__panel {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: none;
+      padding-inline: var(--gutter-left) var(--gutter-right);
+      align-items: stretch;
+      text-align: left;
+    }
+    .closing > .sk-cta-split--card .sk-cta-split__copy {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      column-gap: 48px;
+    }
+    .closing > .sk-cta-split--card .sk-h2 {
+      max-width: 14em;
+      margin: 0;
+      font-weight: 600;
+    }
+    .closing > .sk-cta-split--card .sk-lead {
+      grid-row: 2;
+      margin: 0;
+    }
+    .closing > .sk-cta-split--card .sk-actions {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+  @media (width < 40rem) {
+    .closing > .sk-cta-split--card .sk-cta-split__panel {
+      padding-block: clamp(24px, 4svh, 40px);
+    }
+    .closing > .sk-cta-split--card .sk-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   @media (width < 40rem) {
     .sk-cta-split--card .sk-actions {
@@ -112,9 +195,6 @@ const { lang, heading, body, actions, image, card = false } = Astro.props;
     }
     .sk-cta-split--card .sk-btn {
       width: 100%;
-      padding: clamp(0.625rem, 2.4vw, 0.75rem) clamp(0.5rem, 2.2vw, 1.25rem);
-      font-size: clamp(0.75rem, 3.2vw, 0.9375rem);
-      white-space: nowrap;
     }
   }
 </style>

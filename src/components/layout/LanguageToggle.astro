@@ -7,7 +7,7 @@ interface Props {
   /** Current pathname, so each link lands on the same page in its language. */
   pathname: string;
   /** `header` (S02), `phone` (S02m, 44px tap target) or `footer` (S12.6). */
-  variant?: 'header' | 'phone' | 'footer';
+  variant?: 'header' | 'phone';
 }
 
 const { lang, pathname, variant = 'header' } = Astro.props;
@@ -16,25 +16,59 @@ const label = (locale: Locale) =>
   locale === 'km' ? t(lang, 'switchToKhmer') : t(lang, 'switchToEnglish');
 ---
 
-<span class:list={['lang-toggle', `lang-toggle--${variant}`]}>
+<span
+  class:list={['lang-toggle', `lang-toggle--${variant}`]}
+  role="group"
+  aria-label={t(lang, 'language')}
+>
   {
-    locales.map((locale) => {
+    variant === 'header' && (
+      <svg
+        class="lang-toggle__icon"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M2.5 12h19" />
+        <path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19Z" />
+      </svg>
+    )
+  }
+  {
+    locales.map((locale, index) => {
       const current = locale === lang;
-      return current ? (
-        <span lang={htmlLang[locale]} aria-current="true" class="lang-toggle__link is-current">
-          {localeShort[locale]}
-        </span>
-      ) : (
-        <a
-          href={alternatePath(pathname, locale)}
-          hreflang={htmlLang[locale]}
-          lang={htmlLang[locale]}
-          aria-label={label(locale)}
-          data-lang-link=""
-          class="lang-toggle__link"
-        >
-          {localeShort[locale]}
-        </a>
+      return (
+        <>
+          {variant === 'header' && index > 0 && (
+            <span class="lang-toggle__sep" aria-hidden="true">
+              /
+            </span>
+          )}
+          {current ? (
+            <span lang={htmlLang[locale]} aria-current="true" class="lang-toggle__link is-current">
+              {localeShort[locale]}
+            </span>
+          ) : (
+            <a
+              href={alternatePath(pathname, locale)}
+              hreflang={htmlLang[locale]}
+              lang={htmlLang[locale]}
+              aria-label={label(locale)}
+              title={label(locale)}
+              data-lang-link=""
+              class="lang-toggle__link"
+            >
+              {localeShort[locale]}
+            </a>
+          )}
+        </>
       );
     })
   }
@@ -43,59 +77,119 @@ const label = (locale: Locale) =>
 <style>
   .lang-toggle {
     display: inline-flex;
-    border: 1px solid var(--color-line-strong);
-    border-radius: 999px;
-    overflow: hidden;
-    font-size: 14px;
+    align-items: center;
+    box-sizing: border-box;
     flex-shrink: 0;
+  }
+  .lang-toggle__icon {
+    flex-shrink: 0;
+    opacity: 0.72;
+    margin-inline-end: 0.45rem;
+  }
+  .lang-toggle__sep {
+    opacity: 0.32;
+    font-size: 12px;
+    user-select: none;
+    pointer-events: none;
   }
   .lang-toggle__link {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-inline-size: 2.875rem;
     box-sizing: border-box;
-    padding: 8px 12px;
-    color: var(--color-ink-700);
     text-decoration: none;
-    line-height: normal;
+    white-space: nowrap;
+    line-height: 1;
     transition:
-      background-color var(--duration-fast) var(--ease-out-soft),
-      color var(--duration-fast) var(--ease-out-soft);
+      background-color var(--duration-fast) var(--ease-premium),
+      color var(--duration-fast) var(--ease-premium),
+      opacity var(--duration-fast) var(--ease-premium);
   }
-  .lang-toggle__link:not(.is-current):hover {
-    background: var(--color-blue-50);
-    color: var(--color-ink-900);
+  /* Overrides [lang|='km'] { line-height: 1.9 } so both scripts centre evenly. */
+  .lang-toggle__link:lang(km) {
+    line-height: 1.35;
   }
   .lang-toggle__link.is-current {
-    background: var(--color-blue-700);
-    color: #fff;
     font-weight: 600;
+    cursor: default;
+    user-select: none;
+  }
+  .lang-toggle--header {
+    gap: 0.25rem;
+    font-size: 14.5px;
+  }
+  .lang-toggle--header .lang-toggle__link {
+    position: relative;
+    min-height: 36px;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    color: var(--hdr-ink, inherit);
+    font-weight: 500;
+    opacity: 0.62;
+  }
+  .lang-toggle--header .lang-toggle__link:not(.is-current):hover {
+    opacity: 1;
+    color: var(--hdr-ink-hover, inherit);
+    background-color: var(--hdr-hover-bg, rgb(9 98 183 / 0.09));
+  }
+  .lang-toggle--header .lang-toggle__link.is-current {
+    opacity: 1;
+  }
+  .lang-toggle--header .lang-toggle__link.is-current::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.45rem;
+    bottom: 5px;
+    height: 1.5px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.85;
   }
   .lang-toggle--phone {
-    font-size: 13px;
+    display: inline-grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 2px;
+    height: 42px;
+    min-inline-size: 7.25rem;
+    padding: 3px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-cta);
+    background: var(--color-surface-subtle);
+    font-size: 14px;
   }
   .lang-toggle--phone .lang-toggle__link {
-    padding: 10px;
+    min-inline-size: 0;
+    height: 100%;
+    padding: 0 0.75rem;
+    border-radius: calc(var(--radius-cta) - 4px);
+    color: var(--color-ink-700);
+    font-weight: 500;
   }
-  .lang-toggle--footer {
-    background: #fff;
-    border-radius: 999px;
+  .lang-toggle--phone .lang-toggle__link:lang(km) {
+    font-size: 13.5px;
   }
-  .lang-toggle--footer .lang-toggle__link {
-    min-inline-size: 3.25rem;
-    padding: 8px 16px;
+  .lang-toggle--phone .lang-toggle__link:not(.is-current):hover {
+    background: rgb(255 255 255 / 0.8);
+    color: var(--color-ink-900);
+  }
+  .lang-toggle--phone .lang-toggle__link.is-current {
+    background: var(--color-blue-700);
+    color: #fff;
   }
   .lang-toggle__link:focus-visible {
-    outline-offset: -3px;
+    outline-offset: 2px;
   }
 </style>
 
 <script>
-  import { initLanguageMemory } from '~/lib/lang-choice';
+  import { initLanguageMemory, syncLanguageLinks } from '~/lib/lang-choice';
   import { initLanguagePrefetch } from '~/lib/lang-prefetch';
   import { onPageLoad } from '~/lib/page-load';
 
   initLanguageMemory();
-  onPageLoad(() => initLanguagePrefetch());
+  onPageLoad(() => {
+    syncLanguageLinks();
+    initLanguagePrefetch();
+  });
 </script>

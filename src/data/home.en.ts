@@ -15,8 +15,6 @@ export const homeEn: HomeData = {
       summary: 'Financial literacy, vocational training, legal and public services.',
     },
   },
-  stories: {
-    'story-1': { linkLabel: 'Read her story' },
-  },
+  stories: {},
   explainers: [],
 };

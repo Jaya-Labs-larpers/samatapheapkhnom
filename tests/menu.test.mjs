@@ -65,10 +65,12 @@ class El {
 
 let context;
 
-function load({ desktop = false } = {}) {
+function load({ desktop = false, reduced = false, pathname = '/', search = '' } = {}) {
   const timers = [];
+  const store = new Map();
   const html = new El('html');
   const doc = new El('document');
+  const header = new El('header');
   const burger = new El('burger');
   burger.dataset = { labelOpen: 'Open menu', labelClose: 'Close menu' };
   burger.setAttribute('aria-expanded', 'false');
@@ -79,24 +81,34 @@ function load({ desktop = false } = {}) {
   panel.foundAll['a[href], button:not([disabled])'] = [link];
 
   doc.documentElement = html;
+  doc.found['[data-header]'] = header;
   doc.found['[data-mobile-open]'] = burger;
   doc.found['[data-mobile-panel]'] = panel;
 
+  const winListeners = {};
   context = {
     exports: {},
     document: doc,
+    sessionStorage: {
+      getItem: (k) => store.get(k) ?? null,
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k),
+    },
     window: {
-      addEventListener() {},
+      location: { origin: 'https://sko.test', pathname, search },
+      addEventListener: (type, fn) => (winListeners[type] ??= []).push(fn),
       matchMedia: (query) => ({
-        matches: query.includes('reduce') ? false : desktop,
+        matches: query.includes('reduce') ? reduced : desktop,
         addEventListener() {},
       }),
+      scrollTo: (options) => (context.scrolledTo = options.top),
       setTimeout: (fn, ms) => timers.push({ fn, ms }),
       clearTimeout() {},
     },
   };
   vm.runInNewContext(compiled, context);
-  return { menu: context.exports, burger, panel, html, doc, timers };
+  const fireWindow = (type, event = {}) => (winListeners[type] ?? []).forEach((fn) => fn(event));
+  return { menu: context.exports, header, burger, panel, html, doc, timers, store, fireWindow };
 }
 
 test("the bar's menu button opens the phone menu and turns into its close button", () => {
@@ -110,7 +122,7 @@ test("the bar's menu button opens the phone menu and turns into its close button
   assert.ok(html.hasAttribute('data-menu-open'));
 });
 
-test('pressing the menu button again closes the menu after the 240ms collapse', () => {
+test('pressing the menu button again closes the menu after the 500ms collapse', () => {
   const { menu, burger, panel, html, timers } = load();
   menu.initMenus();
   burger.fire('click');
@@ -119,7 +131,7 @@ test('pressing the menu button again closes the menu after the 240ms collapse', 
   assert.equal(burger.getAttribute('aria-label'), 'Open menu');
   assert.equal(html.hasAttribute('data-menu-open'), false);
   const close = timers.at(-1);
-  assert.equal(close.ms, 240);
+  assert.equal(close.ms, 500);
   close.fn();
   assert.equal(panel.hidden, true);
 });
@@ -129,5 +141,74 @@ test('Escape closes the phone menu', () => {
   menu.initMenus();
   burger.fire('click');
   doc.fire('keydown', { key: 'Escape' });
+  assert.equal(burger.getAttribute('aria-expanded'), 'false');
+});
+
+test('clicking a link to another page keeps the full-screen menu up for the curtain-up transition', () => {
+  const { menu, burger, panel, store } = load({ pathname: '/' });
+  menu.initMenus();
+  burger.fire('click');
+  const anchor = {
+    origin: 'https://sko.test',
+    pathname: '/about/',
+    search: '',
+    target: '',
+    hasAttribute: () => false,
+    closest: () => anchor,
+  };
+  panel.fire('click', { button: 0, target: anchor });
+  assert.equal(burger.getAttribute('aria-expanded'), 'true');
+  assert.equal(panel.hidden, false);
+  assert.ok(store.has(menu.MENU_RETURN_KEY));
+});
+
+test('clicking a link to the current page closes the menu smoothly', () => {
+  const { menu, burger, panel, store } = load({ pathname: '/about/' });
+  menu.initMenus();
+  burger.fire('click');
+  const anchor = {
+    origin: 'https://sko.test',
+    pathname: '/about/',
+    search: '',
+    target: '',
+    hasAttribute: () => false,
+    closest: () => anchor,
+  };
+  let prevented = false;
+  panel.fire('click', { button: 0, target: anchor, preventDefault: () => (prevented = true) });
+  assert.equal(burger.getAttribute('aria-expanded'), 'false');
+  assert.equal(store.has(menu.MENU_RETURN_KEY), false);
+  assert.equal(prevented, true);
+  assert.equal(context.scrolledTo, 0);
+});
+
+test('pageswap with a view transition marks the open menu as the rising curtain', () => {
+  const { menu, burger, panel, store, fireWindow } = load();
+  menu.initMenus();
+  burger.fire('click');
+  fireWindow('pageswap', { viewTransition: {} });
+  assert.equal(panel.hidden, false);
+  assert.equal(panel.dataset.transitionCurtain, '');
+  assert.ok(store.has(menu.MENU_RETURN_KEY));
+});
+
+test('pageswap closes the menu immediately when reduced motion is preferred', () => {
+  const { menu, burger, panel, html, store, fireWindow } = load({ reduced: true });
+  menu.initMenus();
+  burger.fire('click');
+  fireWindow('pageswap', { viewTransition: {} });
+  assert.equal(panel.hidden, true);
+  assert.equal(html.hasAttribute('data-menu-open'), false);
+  assert.equal(burger.getAttribute('aria-expanded'), 'false');
+  assert.equal(store.has(menu.MENU_RETURN_KEY), false);
+});
+
+test('restoring from bfcache closes the menu immediately', () => {
+  const { menu, burger, panel, html, fireWindow } = load();
+  menu.initMenus();
+  burger.fire('click');
+  fireWindow('pageshow', { persisted: true });
+  assert.equal(panel.hidden, true);
+  assert.equal(html.hasAttribute('data-menu-open'), false);
   assert.equal(burger.getAttribute('aria-expanded'), 'false');
 });

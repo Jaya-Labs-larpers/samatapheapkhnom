@@ -1,8 +1,5 @@
 /**
- * Content rises into place as it comes into view, once. Two looks share this
- * lifecycle: `.reveal` boxes rise 30px and fade in;
- * `.clip-reveal` media unfold from their top-left corner (clip, scale and
- * fade, see global.css).
+ * Content rises into place as it comes into view, once.
  *
  * A box is only ever set aside while it is fully below the bottom edge of the
  * window, so the visitor never watches one disappear. Boxes already in view
@@ -12,14 +9,12 @@
  */
 
 /** Must match --reveal-move in global.css. */
-export const REVEAL_MS = 1000;
-/** Must match --clip-move in global.css. */
-export const CLIP_MS = 1500;
+export const REVEAL_MS = 560;
 /** Boxes arriving together are staggered by this much, up to STAGGER_CAP of them. */
 export const STAGGER_MS = 90;
 const STAGGER_CAP = 4;
 const PHONE = '(width < 62rem)';
-const TARGETS = '.reveal, .clip-reveal';
+const TARGETS = '.reveal';
 
 interface Options {
   root?: ParentNode;
@@ -39,7 +34,7 @@ export function revealOnEntry({
   const boxes = Array.from(root.querySelectorAll<HTMLElement>(TARGETS)).filter(
     (box) =>
       (!phone || box.dataset.revealMobile === 'true') &&
-      !box.parentElement?.closest('.reveal, .clip-reveal'),
+      !box.parentElement?.closest(TARGETS),
   );
   if (boxes.length === 0) return;
 
@@ -54,9 +49,7 @@ export function revealOnEntry({
           Number.isFinite(explicit) && box.dataset.revealDelay
             ? explicit
             : Math.min(index, STAGGER_CAP) * STAGGER_MS;
-        const length =
-          Number(box.dataset.revealMs) ||
-          (box.classList.contains('clip-reveal') ? CLIP_MS : REVEAL_MS);
+        const length = Number(box.dataset.revealMs) || REVEAL_MS;
         box.style.setProperty('--reveal-delay', `${delay}ms`);
         box.dataset.reveal = 'shown';
         // Hand the box back to its own styles afterwards, so a card's hover

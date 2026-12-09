@@ -5,7 +5,6 @@ import type { CmsImage } from '~/lib/content/types';
 import type { Crumb } from '~/lib/breadcrumbs';
 import type { SkAction } from '~/lib/skeleton-content';
 import Breadcrumbs from '~/components/layout/Breadcrumbs.astro';
-import InlineLinks from '~/components/content/InlineLinks.astro';
 import ResponsiveImage from '~/components/media/ResponsiveImage.astro';
 
 interface Props {
@@ -28,8 +27,6 @@ const {
   lang,
   title,
   titleLang,
-  intro,
-  introLang,
   trail,
   eyebrow,
   image,
@@ -41,7 +38,7 @@ const {
 } = Astro.props;
 ---
 
-<section class="pg-hero" data-hero-dark>
+<section class="pg-hero">
   <div class="pg-hero__grid">
     <div class="pg-hero__panel">
       <Breadcrumbs lang={lang} trail={trail} />
@@ -49,13 +46,6 @@ const {
       <h1 class="pg-hero__title" lang={titleLang}>
         {title}
       </h1>
-      {
-        intro && (
-          <p class="pg-hero__lead" lang={introLang}>
-            <InlineLinks text={intro} />
-          </p>
-        )
-      }
       {
         chips.length > 0 && (
           <ul class="pg-chips">

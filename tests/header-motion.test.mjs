@@ -112,16 +112,8 @@ test('reset on pageshow from the back/forward cache', () => {
   assert.equal(header.attrs.has('data-skip-intro'), true);
 });
 
-test('stays over a dark subpage hero until scrolled past its bottom edge', () => {
-  const darkSelector =
-    '#main > [data-hero-dark]:first-child, #main > :first-child > [data-hero-dark]:first-child';
-  const { motion, header, scrollTo } = load({ heroHeight: 500, selector: darkSelector });
+test('a navy subpage hero does not make the bar see-through', () => {
+  const { motion, header } = load({ heroHeight: 500, selector: '#main > [data-hero-dark]' });
   motion.initHeaderMotion();
-  assert.equal(header.attrs.has('data-solid'), false);
-  scrollTo(409);
-  assert.equal(header.attrs.has('data-solid'), false);
-  scrollTo(410);
   assert.equal(header.attrs.has('data-solid'), true);
-  scrollTo(0);
-  assert.equal(header.attrs.has('data-solid'), false);
 });

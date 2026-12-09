@@ -34,7 +34,7 @@ const collection = collectionPageJsonLd({
 });
 ---
 
-<BaseLayout lang={lang} title={title} description={description} darkHero jsonLd={collection}>
+<BaseLayout lang={lang} title={title} description={description} jsonLd={collection}>
   <PageSolo
     full
     lang={lang}
@@ -66,7 +66,7 @@ const collection = collectionPageJsonLd({
                   : null;
                 return (
                   <article class="pg-row">
-                    <div class="pg-row__media clip-reveal">
+                    <div class="pg-row__media">
                       {image && (
                         <ResponsiveImage
                           image={image}
@@ -89,7 +89,7 @@ const collection = collectionPageJsonLd({
                       )}
                       <div>
                         <a class="pg-link" href={href} style="margin-top:0.875rem">
-                          {tStrict(lang, 'learnMore')} <span aria-hidden="true">→</span>
+                          {tStrict(lang, 'learnMore')}
                         </a>
                       </div>
                     </div>

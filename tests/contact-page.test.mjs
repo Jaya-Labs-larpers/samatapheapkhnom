@@ -8,8 +8,8 @@ const css = await read('src/styles/forms.css');
 const strings =
   (await read('src/lib/i18n/strings.ts')) + (await read('src/lib/i18n/strings.redesign.ts'));
 
-test('the footer is on the contact page', () => {
-  assert.doesNotMatch(page, /\bnoFooter\b/);
+test('the contact page omits the footer so it stays a one-pager', () => {
+  assert.match(page, /\bnoFooter\b/);
 });
 
 test('every kept piece of contact content is still rendered', () => {
@@ -39,33 +39,23 @@ test('?topic= still picks the topic the message is filed under', async () => {
   assert.match(form, /URLSearchParams\(window\.location\.search\)\.get\('topic'\)/);
 });
 
-test('the form asks only: name, email or phone (their pick), country, what we can help with, message', async () => {
+test('the form shows both email and phone alongside country, with a dial-code toggle and balanced rows', async () => {
   const form = await read('src/components/forms/ContactForm.astro');
   const names = [...form.matchAll(/<(?:input|select|textarea)[^>]*\sname="([\w-]+)"/g)].map(
     (m) => m[1],
   );
   assert.deepEqual(
     [...new Set(names)],
-    [
-      'formType',
-      'name',
-      'preferredContact',
-      'email',
-      'phone',
-      'country',
-      'helpWith',
-      'message',
-      'company_website',
-    ],
+    ['formType', 'name', 'email', 'country', 'phone', 'helpWith', 'message', 'company_website'],
   );
-  assert.doesNotMatch(form, /data-topic-fields/);
-  assert.match(form, /data-contact-field="email"[\s\S]*data-contact-field="phone"/);
-  assert.match(css, /:has\(input\[name='preferredContact'\]\[value='phone'\]:checked\)/);
-});
-
-test('only the picked contact field is sent', async () => {
-  const form = await read('src/components/forms/ContactForm.astro');
-  assert.match(form, /closest\?\.<HTMLElement>\('\[data-contact-field\]'\)/);
+  assert.doesNotMatch(form, /data-topic-fields|preferredContact|data-contact-field/);
+  assert.doesNotMatch(css, /preferredContact|contact-field-slot/);
+  assert.match(form, /data-dial-picker[^>]*data-default-dial="\+855"/);
+  assert.match(form, /data-phone-code>\+855</);
+  const [, firstPair, secondPair] = form.split('<div class="form-pair">');
+  assert.ok(firstPair && secondPair);
+  assert.match(firstPair, /name="name"[\s\S]*name="email"/);
+  assert.match(secondPair, /name="country"[\s\S]*name="phone"[\s\S]*name="helpWith"/);
 });
 
 test('the Donate link shows only when the donate page is live', () => {
@@ -107,13 +97,15 @@ test('dark column is one flat colour and starts below the solid header', () => {
   assert.doesNotMatch(page, /data-nav-solid/);
 });
 
-test('header links match the original site: Get involved leads to the contact page', async () => {
+test('header exposes the Contact CTA button pointing to /contact without duplicating Get involved', async () => {
   const nav = await read('src/lib/nav.ts');
+  const header = await read('src/components/layout/Header.astro');
   const mainNav = nav.slice(
     nav.indexOf('export const mainNav'),
     nav.indexOf('export const mobileNav'),
   );
-  assert.match(mainNav, /key: 'navGetInvolved', path: '\/contact'/);
+  assert.doesNotMatch(mainNav, /navGetInvolved/);
+  assert.match(header, /href=\{localizePath\('\/contact', lang\)\}\s+class="hdr__pill"/);
 });
 
 test('switching pages swaps the header instantly so the old ink never ghosts over a dark hero', async () => {

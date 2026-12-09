@@ -1,4 +1,5 @@
 ---
+import '~/styles/pages.css';
 import type { Locale } from '~/lib/i18n/config';
 import { getSiteSettings } from '~/lib/content';
 import { langAttr, pick } from '~/lib/i18n/utils';
@@ -8,6 +9,7 @@ import { contactPageJsonLd, officeOpeningHours } from '~/lib/seo/page-schema';
 import { donateHref, tStrict } from '~/lib/skeleton-content';
 import { donatePageLive } from '~/config/donation';
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import Breadcrumbs from '~/components/layout/Breadcrumbs.astro';
 import ContactForm from '~/components/forms/ContactForm.astro';
 import Icon from '~/components/Icon.astro';
 
@@ -20,6 +22,10 @@ const { lang } = Astro.props;
 const settings = await getSiteSettings();
 const mapHref = safeHref(settings.mapUrl);
 const address = pick(settings.address, lang);
+const addressLines = (address.value ?? '')
+  .split('\n')
+  .map((line) => (line.includes(',') ? line.split(/(?<=,)\s+/) : [line]));
+const emailParts = settings.email?.includes('@') ? settings.email.split('@') : null;
 const hours = pick(settings.officeHours, lang);
 const heading = tStrict(lang, 'pageContact');
 const tel = (phone: string) => `tel:${phone.replace(/[^+\d]/g, '')}`;
@@ -37,37 +43,14 @@ const contactPage = contactPageJsonLd({ pathname: Astro.url.pathname, name: titl
   description={description}
   jsonLd={contactPage}
   orgJsonLd={{ openingHoursSpecification: officeOpeningHours }}
+  noFooter
 >
   <div class="contact-split contact-desk">
-    <h1 class="contact-split__title">
-      {tStrict(lang, 'contactUs')}
-    </h1>
-
-    <div class="contact-quick">
-      {
-        settings.phone && (
-          <a href={tel(settings.phone)} class="contact-quick__chip">
-            <Icon name="phone" size={16} />
-            <span>{tStrict(lang, 'contactCall')}</span>
-          </a>
-        )
-      }
-      {
-        settings.email && (
-          <a href={`mailto:${settings.email}`} class="contact-quick__chip">
-            <Icon name="envelope" size={16} />
-            <span>{tStrict(lang, 'contactEmail')}</span>
-          </a>
-        )
-      }
-      {
-        mapHref && (
-          <a href={mapHref} class="contact-quick__chip" rel="noopener noreferrer" target="_blank">
-            <Icon name="map-pin" size={16} />
-            <span>{tStrict(lang, 'contactVisit')}</span>
-          </a>
-        )
-      }
+    <div class="contact-split__title">
+      <Breadcrumbs lang={lang} trail={[{ label: tStrict(lang, 'contactUs') }]} />
+      <h1 class="contact-split__heading">
+        {tStrict(lang, 'contactUs')}
+      </h1>
     </div>
 
     <div class="contact-split__form">
@@ -75,18 +58,25 @@ const contactPage = contactPageJsonLd({ pathname: Astro.url.pathname, name: titl
     </div>
 
     <div class="contact-split__info">
-      <img class="contact-split__mark" src="/images/butterfly.svg" alt="" width="100" height="41" />
       <ul class="contact-info">
         {
           settings.email && (
             <li>
               <span class="contact-info__chip">
-                <Icon name="envelope" />
+                <Icon name="envelope" size={18} />
               </span>
               <span>
                 <span class="contact-info__label">{tStrict(lang, 'contactEmail')}</span>
-                <a href={`mailto:${settings.email}`} class="contact-info__value">
-                  {settings.email}
+                <a href={`mailto:${settings.email}`} class="contact-info__value contact-info__email">
+                  {emailParts ? (
+                    <>
+                      <span>{emailParts[0]}@</span>
+                      <wbr />
+                      <span>{emailParts[1]}</span>
+                    </>
+                  ) : (
+                    settings.email
+                  )}
                 </a>
               </span>
             </li>
@@ -96,11 +86,11 @@ const contactPage = contactPageJsonLd({ pathname: Astro.url.pathname, name: titl
           settings.phone && (
             <li>
               <span class="contact-info__chip">
-                <Icon name="phone" />
+                <Icon name="phone" size={18} />
               </span>
               <span>
                 <span class="contact-info__label">{tStrict(lang, 'contactCall')}</span>
-                <a href={tel(settings.phone)} class="contact-info__value">
+                <a href={tel(settings.phone)} class="contact-info__value contact-info__phone">
                   {settings.phone}
                 </a>
                 {hours.value && <small lang={langAttr(hours)}>{hours.value}</small>}
@@ -112,12 +102,23 @@ const contactPage = contactPageJsonLd({ pathname: Astro.url.pathname, name: titl
           address.value && (
             <li>
               <span class="contact-info__chip">
-                <Icon name="map-pin" />
+                <Icon name="map-pin" size={18} />
               </span>
               <span>
                 <span class="contact-info__label">{tStrict(lang, 'contactVisit')}</span>
                 <span class="contact-info__address" lang={langAttr(address)}>
-                  {address.value}
+                  {addressLines.map((chunks) => (
+                    <span class="contact-info__line">
+                      {chunks.length > 1
+                        ? chunks.map((chunk, chunkIndex) => (
+                            <>
+                              {chunkIndex > 0 && ' '}
+                              <span class="contact-info__chunk">{chunk}</span>
+                            </>
+                          ))
+                        : chunks[0]}
+                    </span>
+                  ))}
                 </span>
                 {mapHref && (
                   <a

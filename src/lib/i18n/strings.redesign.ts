@@ -6,6 +6,9 @@
  * `tLang()` reports it so the element can carry lang="en".
  */
 export const redesignEn = {
+  footerAbout:
+    'Samatapheap Khnom Organization (SKO) is a non-profit that has helped vulnerable families in Phnom Penh through family care, child protection, and community development. Since 2007, SKO has been registered with the Ministry of Interior under Permit No. 457.',
+
   // --- Footer social labels -------------------------------------------------
   menuFacebookLabel: 'SKO on Facebook',
   menuTelegramLabel: 'SKO on Telegram',

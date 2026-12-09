@@ -3,7 +3,6 @@ import '~/styles/pages.css';
 import type { Locale } from '~/lib/i18n/config';
 import type { Crumb } from '~/lib/breadcrumbs';
 import Breadcrumbs from '~/components/layout/Breadcrumbs.astro';
-import InlineLinks from '~/components/content/InlineLinks.astro';
 
 interface Props {
   lang: Locale;
@@ -17,25 +16,31 @@ interface Props {
   full?: boolean;
 }
 
-const { lang, title, titleLang, eyebrow, intro, introLang, trail } = Astro.props;
+const { lang, title, titleLang, intro, introLang, eyebrow, trail } = Astro.props;
 ---
 
 <div class="pg-solo-wrap">
-  <section class="pg-solo" data-hero-dark>
+  <section class="pg-solo" data-page-hero>
     <div class="pg-wrap">
-      <Breadcrumbs lang={lang} trail={trail} />
-      {eyebrow && <span class="pg-tag pg-solo__eyebrow">{eyebrow}</span>}
-      <h1 class="pg-solo__title" lang={titleLang}>
-        {title}
-      </h1>
-      {
-        intro && (
-          <p class="pg-solo__lead" lang={introLang}>
-            <InlineLinks text={intro} />
-          </p>
-        )
-      }
-      <slot />
+      <div class:list={['pg-solo__grid', intro && 'pg-solo__grid--split']}>
+        <div class="pg-solo__main">
+          <Breadcrumbs lang={lang} trail={trail} />
+          {eyebrow && <span class="pg-tag pg-solo__eyebrow">{eyebrow}</span>}
+          <h1 class="pg-solo__title" lang={titleLang}>
+            {title}
+          </h1>
+          <slot />
+        </div>
+        {
+          intro && (
+            <div class="pg-solo__aside">
+              <p class="pg-solo__lead" lang={introLang}>
+                {intro}
+              </p>
+            </div>
+          )
+        }
+      </div>
     </div>
     <slot name="media" />
   </section>

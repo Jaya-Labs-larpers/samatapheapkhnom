@@ -23,7 +23,7 @@ const description = tStrict(lang, 'metaReports') || stripInlineLinks(tStrict(lan
 const collection = collectionPageJsonLd({ pathname: Astro.url.pathname, name: title, description });
 ---
 
-<BaseLayout lang={lang} title={title} description={description} darkHero jsonLd={collection}>
+<BaseLayout lang={lang} title={title} description={description} jsonLd={collection}>
   <PageSolo
     full
     lang={lang}

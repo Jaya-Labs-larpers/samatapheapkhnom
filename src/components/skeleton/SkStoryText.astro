@@ -14,52 +14,137 @@ const { lang, label, text, link } = Astro.props;
 
 <SkSection class="sk-statement">
   <div class="statement reveal">
-    <h2 class="sr-only">{label}</h2>
-    <p class="statement__text" lang={lang} data-scroll-text>
+    <h2 class="sk-eyebrow statement__label">{label}</h2>
+    <p class="statement__text" lang={lang} data-v-text>
+      <span class="statement__v statement__v--left" aria-hidden="true"></span>
+      <span class="statement__v statement__v--right" aria-hidden="true"></span>
       {text}
     </p>
     {
       link && (
-        <a href={link.href} class="sk-btn">
+        <a href={link.href} class="sk-btn statement__action">
           {link.label}
         </a>
       )
     }
   </div>
+  {
+    Astro.slots.has('default') && (
+      <div class="statement__figures">
+        <slot />
+      </div>
+    )
+  }
 </SkSection>
 
+<script>
+  import { onPageLoad } from '~/lib/page-load';
+
+  const PHONE = '(width < 40rem)';
+
+  // The wedges narrow each line towards the bottom, so they must stand as tall
+  // as the text they shape; that height changes the wrapping, so settle it.
+  function fit(text: HTMLElement): void {
+    if (!window.matchMedia(PHONE).matches) {
+      text.style.removeProperty('--v-h');
+      return;
+    }
+    let height = 0;
+    for (let i = 0; i < 8; i++) {
+      text.style.setProperty('--v-h', `${height}px`);
+      const next = text.getBoundingClientRect().height;
+      if (Math.abs(next - height) < 1) break;
+      height = next;
+    }
+  }
+
+  onPageLoad((signal) => {
+    const texts = document.querySelectorAll<HTMLElement>('[data-v-text]');
+    let width = 0;
+    const observer = new ResizeObserver(([entry]) => {
+      const next = Math.round(entry?.contentRect.width ?? 0);
+      if (next === width) return;
+      width = next;
+      texts.forEach(fit);
+    });
+    texts.forEach((text) => observer.observe(text));
+    void document.fonts.ready.then(() => texts.forEach(fit));
+    signal.addEventListener('abort', () => observer.disconnect());
+  });
+</script>
+
 <style>
+  :global(.sk-section.sk-statement) {
+    padding-block: clamp(96px, 13vw, 189px) clamp(112px, 17.8vw, 257px);
+  }
   .statement {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: clamp(32px, 4vw, 56px);
-    padding-block: clamp(24px, 4vw, 64px);
     text-align: center;
   }
+  .statement__label {
+    font-size: clamp(1rem, 0.8rem + 0.5vw, 1.25rem);
+  }
   .statement__text {
-    margin: 0;
-    max-width: 34ch;
+    margin: clamp(20px, 2.7vw, 39px) 0 0;
+    max-width: 72.875rem;
     font-family: var(--font-display);
-    font-size: clamp(1.625rem, 0.75rem + 2.9vw, 3.25rem);
-    line-height: 1.18;
-    letter-spacing: -0.03em;
+    font-weight: 500;
+    font-size: clamp(1.5rem, 0.8rem + 2.2vw, 2.75rem);
+    line-height: 1.22;
+    letter-spacing: -0.025em;
     color: var(--color-ink-900);
     text-wrap: pretty;
+  }
+  .statement__v {
+    display: none;
+  }
+  /* Phones: lines shorten towards the bottom (a V, not an A). */
+  @media (width < 40rem) {
+    .statement__text {
+      display: flow-root;
+      text-wrap: wrap;
+    }
+    .statement__v {
+      display: block;
+      width: 50%;
+      height: var(--v-h, 0px);
+    }
+    .statement__v--left {
+      float: left;
+      shape-outside: polygon(0 0, 0 0, 28% 100%, 0 100%);
+    }
+    .statement__v--right {
+      float: right;
+      shape-outside: polygon(100% 0, 100% 0, 72% 100%, 100% 100%);
+    }
+  }
+  .statement__action {
+    margin-top: clamp(28px, 3.5vw, 50px);
+  }
+  /* The figures carry the statement's centre line: same measure, centred
+     columns, smaller than the statement so it stays the lead. */
+  :global(.sk-section.sk-statement:has(.statement__figures)) {
+    padding-bottom: clamp(40px, 6vw, 96px);
+  }
+  .statement__figures {
+    max-width: 72.875rem;
+    margin: clamp(48px, 5.5vw, 88px) auto 0;
+    text-align: center;
+  }
+  .statement__figures :global(.grid) {
+    gap: clamp(32px, 4vw, 48px) clamp(16px, 3vw, 40px);
+  }
+  .statement__figures :global(.grid > div) {
+    padding-top: 0;
+  }
+  .statement__figures :global(b) {
+    font-size: clamp(2.5rem, 1.4rem + 3.2vw, 4.25rem);
+    color: var(--color-blue-800);
   }
   :global(:lang(km)) .statement__text {
     letter-spacing: normal;
     line-height: 1.55;
-  }
-  @media (min-width: 64rem) {
-    .statement__text {
-      max-width: 44ch;
-    }
-  }
-</style>
-
-<style is:global>
-  .sk-statement {
-    border-bottom: 1px solid var(--color-line-strong);
   }
 </style>

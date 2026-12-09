@@ -48,23 +48,29 @@ const {
         {image && <ResponsiveImage image={image} lang={lang} eager sizes="100vw" />}
       </div>
       <div class="sk-wrap sk-hero__text">
-        {eyebrow && <p class="sk-eyebrow">{eyebrow}</p>}
-        <h1 class="sk-h1" lang={titleLang}>
-          {title}
-        </h1>
-        {intro && (
-          <p class="sk-lead inline-links" lang={introLang}>
-            <InlineLinks text={intro} />
-          </p>
-        )}
+        <div class="sk-hero__main">
+          {eyebrow && <p class="sk-eyebrow">{eyebrow}</p>}
+          <h1 class="sk-h1" lang={titleLang}>
+            {title}
+          </h1>
+          {intro && (
+            <p class="sk-lead inline-links" lang={introLang}>
+              <InlineLinks text={intro} />
+            </p>
+          )}
+          {actions && (
+            <div class="sk-hero__cta">
+              <SkButtons actions={actions} />
+            </div>
+          )}
+        </div>
         {note && (
-          <p class="sk-hero__note" lang={noteLang}>
-            <span aria-hidden="true">✓</span> {note}
-          </p>
-        )}
-        {actions && (
-          <div>
-            <SkButtons actions={actions} />
+          <div class="sk-hero__bar">
+            <div class="sk-hero__aside">
+              <p class="sk-hero__note" lang={noteLang}>
+                <span aria-hidden="true">✓</span> {note}
+              </p>
+            </div>
           </div>
         )}
         <slot />

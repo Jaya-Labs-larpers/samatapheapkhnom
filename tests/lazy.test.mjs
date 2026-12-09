@@ -149,22 +149,20 @@ function fakeFrame({ complete, src }) {
 
 const rootOf = (...frames) => ({ querySelectorAll: () => frames });
 
-test("a blur-up photo stays hidden until it loads, then fades in", () => {
+test("a blur-up photo keeps its placeholder until it loads", () => {
   const { lazy } = load();
   const { frame, fire } = fakeFrame({ complete: false, src: "/photo" });
   lazy.revealWhenLoaded(rootOf(frame));
   assert.equal(frame.dataset.loaded, undefined);
   fire("load");
   assert.equal(frame.dataset.loaded, "");
-  assert.equal(frame.dataset.instant, undefined, "a real load fades");
 });
 
-test("a cached blur-up photo is shown at once, without the fade", () => {
+test("a cached blur-up photo drops its placeholder at once", () => {
   const { lazy } = load();
   const { frame } = fakeFrame({ complete: true, src: "/photo" });
   lazy.revealWhenLoaded(rootOf(frame));
   assert.equal(frame.dataset.loaded, "");
-  assert.equal(frame.dataset.instant, "");
 });
 
 test("a deferred photo with no src yet is not mistaken for a cached one", () => {

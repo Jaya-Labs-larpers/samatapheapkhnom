@@ -4,7 +4,7 @@ import '~/styles/global.css';
 import { htmlLang, type Locale } from '~/lib/i18n/config';
 import { parsePath, t } from '~/lib/i18n/utils';
 import { getSiteSettings } from '~/lib/content';
-import { cfAnalyticsToken, hasSanity, smoothScrollEnabled } from '~/lib/config';
+import { cfAnalyticsToken, hasSanity } from '~/lib/config';
 import type { CmsImage } from '~/lib/content/types';
 import Header from '~/components/layout/Header.astro';
 import Footer from '~/components/layout/Footer.astro';
@@ -24,7 +24,6 @@ interface Props {
   minimal?: boolean;
   noFooter?: boolean;
   darkHero?: boolean;
-  serifAboveFold?: boolean;
 }
 
 const {
@@ -40,7 +39,6 @@ const {
   minimal = false,
   noFooter = false,
   darkHero = false,
-  serifAboveFold = true,
 } = Astro.props;
 
 const settings = await getSiteSettings();
@@ -77,18 +75,14 @@ const speculationRules = JSON.stringify({
     },
   ],
 });
-const baseFonts = lang === 'km' ? ['noto-sans-khmer', 'noto-sans-latin'] : ['noto-sans-latin'];
-const preloadFonts = serifAboveFold ? [...baseFonts, 'source-serif-4-latin'] : baseFonts;
+const preloadFonts = lang === 'km' ? ['noto-sans-khmer', 'inter-latin'] : ['inter-latin'];
+const overPhoto = darkHero && parsePath(pathname).path === '/';
 const preloadLogo =
-  darkHero && !minimal ? '/logo/sko-logo-reversed.svg' : '/logo/sko-logo-full-colour.svg';
+  overPhoto && !minimal ? '/logo/sko-logo-reversed.svg' : '/logo/sko-logo-full-colour.svg';
 ---
 
 <!doctype html>
-<html
-  lang={htmlLang[lang]}
-  translate="no"
-  data-smooth-scroll={smoothScrollEnabled ? 'on' : undefined}
->
+<html lang={htmlLang[lang]} translate="no">
   <head>
     <meta charset="utf-8" />
     {
@@ -100,6 +94,65 @@ const preloadLogo =
     */
     }
     {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="__CSP_POLICY__" />}
+    {
+      /*
+      Inline and first: declared in the bundled stylesheet instead, Chrome
+      skipped most page transitions after the first ("opt-in disabled").
+    */
+    }
+    <style is:inline>
+      @view-transition {
+        navigation: auto;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        @view-transition {
+          navigation: none;
+        }
+      }
+    </style>
+    <script is:inline>
+      (() => {
+        const KEY = 'sko-menu-return';
+        const root = document.documentElement;
+        // Low-end devices (data-lite) skip effects that cost every scroll frame.
+        const cores = navigator.hardwareConcurrency || 8;
+        const memory = navigator.deviceMemory || 8;
+        if (cores <= 2 || memory <= 2 || (cores <= 4 && memory <= 4))
+          root.setAttribute('data-lite', '');
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const consume = () => {
+          try {
+            const ts = Number(sessionStorage.getItem(KEY) || 0);
+            sessionStorage.removeItem(KEY);
+            return !reduced && ts > 0 && Date.now() - ts < 5000;
+          } catch {
+            return false;
+          }
+        };
+        if ('onpagereveal' in window) {
+          window.addEventListener('pagereveal', (event) => {
+            if (!consume() || !event.viewTransition) return;
+            root.setAttribute('data-menu-return', '');
+            event.viewTransition.finished.finally(() => root.removeAttribute('data-menu-return'));
+          });
+        } else if (consume()) {
+          root.setAttribute('data-menu-return-fallback', 'hold');
+          const lift = () => {
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => {
+                root.setAttribute('data-menu-return-fallback', 'lift');
+                setTimeout(() => root.removeAttribute('data-menu-return-fallback'), 520);
+              }),
+            );
+          };
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', lift, { once: true });
+          } else {
+            lift();
+          }
+        }
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     {defaultHome && <script is:inline set:html={homeRedirect} />}
     <meta name="generator" content={Astro.generator} />
@@ -109,7 +162,7 @@ const preloadLogo =
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#F5F7FD" />
+    <meta name="theme-color" content="#FFFFFF" />
 
     {
       preloadFonts.map((font) => (
@@ -125,6 +178,7 @@ const preloadLogo =
     {hasSanity && <link rel="dns-prefetch" href="https://cdn.sanity.io" />}
     <link rel="preload" as="image" type="image/svg+xml" href={preloadLogo} fetchpriority="low" />
     <script is:inline type="speculationrules" set:html={speculationRules} />
+    <link rel="expect" href="#main" blocking="render" />
     <SeoHead
       lang={lang}
       pathname={pathname}
@@ -147,25 +201,35 @@ const preloadLogo =
       {t(lang, 'skipToContent')}
     </a>
 
+    <div class="page-top">
+      {
+        minimal ? (
+          <MinimalHeader lang={lang} pathname={pathname} settings={settings} />
+        ) : (
+          <Header lang={lang} pathname={pathname} settings={settings} darkHero={overPhoto} />
+        )
+      }
+
+      <main id="main" tabindex="-1">
+        <slot />
+      </main>
+    </div>
+
     {
-      minimal ? (
-        <MinimalHeader lang={lang} pathname={pathname} settings={settings} />
-      ) : (
-        <Header lang={lang} pathname={pathname} settings={settings} darkHero={darkHero} />
+      !minimal && !noFooter && (
+        <div class="closing">
+          <slot name="closing" />
+          <Footer lang={lang} settings={settings} about={parsePath(pathname).path === '/'} />
+        </div>
       )
     }
-
-    <main id="main" tabindex="-1">
-      <slot />
-    </main>
-
-    {!minimal && !noFooter && <Footer lang={lang} settings={settings} pathname={pathname} />}
 
     <script>
       import { revealOnEntry } from '~/lib/reveal';
       import { initScrollMotion } from '~/lib/scroll-motion';
       import { onPageLoad } from '~/lib/page-load';
       import { hydrateDeferredImages, revealWhenLoaded, whenSettled } from '~/lib/lazy';
+      import '~/lib/page-transitions';
 
       onPageLoad((signal) => {
         revealWhenLoaded();

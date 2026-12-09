@@ -116,7 +116,7 @@ const service = serviceJsonLd({
           position > 0 && (
             <p class="eyebrow mt-6 flex items-center gap-3">
               <span>{t(lang, 'programLabel')}</span>
-              <span class="font-[family-name:var(--font-mono)] tracking-[0.08em]">
+              <span>
                 {pad(position)} / {pad(programs.length)}
               </span>
             </p>
@@ -182,9 +182,6 @@ const service = serviceJsonLd({
             <SectionHeading title={t(lang, 'otherPrograms')} />
             <a href={localizePath('/programs', lang)} class="link-arrow">
               {t(lang, 'viewAll')}
-              <span class="arrow" aria-hidden="true">
-                →
-              </span>
             </a>
           </div>
           <div class="mt-8.5">
@@ -202,18 +199,11 @@ const service = serviceJsonLd({
       <div class="wrap py-8">
         <a href={localizePath('/activities', lang)} class="link-arrow">
           {t(lang, 'activitiesFromProgram')}
-          <span class="arrow" aria-hidden="true">
-            →
-          </span>
         </a>
       </div>
     )
   }
 </BaseLayout>
-
-<script>
-  import '~/lib/card-morph';
-</script>
 
 <style>
   .program-hero--photo {

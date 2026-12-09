@@ -149,7 +149,7 @@ const programTitle = pick(activity.program?.title, lang);
                 class="link-arrow"
                 rel="prev"
               >
-                ← {t(lang, 'previous')}
+                {t(lang, 'previous')}
               </a>
             ) : (
               <span />
@@ -162,7 +162,7 @@ const programTitle = pick(activity.program?.title, lang);
                 class="link-arrow"
                 rel="next"
               >
-                {t(lang, 'next')} →
+                {t(lang, 'next')}
               </a>
             )
           }
@@ -171,7 +171,3 @@ const programTitle = pick(activity.program?.title, lang);
     </div>
   </article>
 </BaseLayout>
-
-<script>
-  import '~/lib/card-morph';
-</script>

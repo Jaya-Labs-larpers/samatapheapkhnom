@@ -50,7 +50,6 @@ const programItems = programs.map((program, index) => programRow(program, index,
   description={seo.description}
   ogImage={seo.ogImage}
   noindex={seo.noindex}
-  darkHero
 >
   <PageSolo
     full
@@ -103,7 +102,7 @@ const programItems = programs.map((program, index) => programRow(program, index,
                 ))}
               </ul>
               <a href={localizePath('/reports', lang)} class="pg-link pg-results__link">
-                {tStrict(lang, 'seeReports')} <span aria-hidden="true">→</span>
+                {tStrict(lang, 'seeReports')}
               </a>
             </div>
             <div class="pg-results__map">

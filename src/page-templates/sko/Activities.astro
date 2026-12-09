@@ -47,7 +47,6 @@ const collection = collectionPageJsonLd({
   title={title}
   description={description}
   noindex={currentPage > 1}
-  darkHero
   jsonLd={collection}
 >
   <PageSolo
@@ -69,7 +68,7 @@ const collection = collectionPageJsonLd({
             {lead && (
               <article class="pg-feature">
                 {lead.image && (
-                  <div class="pg-feature__media clip-reveal">
+                  <div class="pg-feature__media">
                     <ResponsiveImage
                       image={lead.image}
                       lang={lang}
@@ -95,7 +94,7 @@ const collection = collectionPageJsonLd({
                   {lead.excerpt && <p lang={lead.excerptLang}>{lead.excerpt}</p>}
                   <div>
                     <a class="pg-link" href={lead.href} style="margin-top:0.875rem">
-                      {tStrict(lang, 'readMore')} <span aria-hidden="true">→</span>
+                      {tStrict(lang, 'readMore')}
                     </a>
                   </div>
                 </div>
@@ -106,7 +105,7 @@ const collection = collectionPageJsonLd({
                 {rest.map((item) => (
                   <article class="pg-card">
                     {item.image && (
-                      <div class="pg-card__media clip-reveal">
+                      <div class="pg-card__media">
                         <ResponsiveImage
                           image={item.image}
                           lang={lang}
@@ -134,7 +133,7 @@ const collection = collectionPageJsonLd({
                       {item.excerpt && <p lang={item.excerptLang}>{item.excerpt}</p>}
                       <div>
                         <a class="pg-link" href={item.href} style="margin-top:0.875rem">
-                          {tStrict(lang, 'readMore')} <span aria-hidden="true">→</span>
+                          {tStrict(lang, 'readMore')}
                         </a>
                       </div>
                     </div>

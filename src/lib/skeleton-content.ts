@@ -80,16 +80,6 @@ export function donateHref(lang: Locale): string {
   return localizePath(donatePageLive ? '/donate' : '/contact?topic=donate', lang);
 }
 
-export function heroActions(lang: Locale): SkAction[] {
-  return [
-    {
-      label: t(lang, 'partnerWithUs'),
-      href: localizePath('/contact?topic=partner', lang),
-      outline: true,
-    },
-  ];
-}
-
 export function ctaActions(lang: Locale): SkAction[] {
   return [
     { label: t(lang, 'contactUs'), href: localizePath('/contact', lang) },

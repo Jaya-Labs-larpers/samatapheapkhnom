@@ -285,15 +285,20 @@ function mentioned(text: string): Partner[] {
    * the text. Sections alternate between paper and a cool tint instead of
    * being divided by lines. */
     .about-lead {
-      font-size: var(--text-lead);
-      line-height: 1.7;
-      color: var(--color-ink-900);
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      line-height: var(--text-body--line-height);
+      color: var(--color-ink-600);
     }
     .about-section {
       padding-block: var(--spacing-section);
     }
     .about-section--tint {
-      background: var(--color-surface-subtle);
+      background: var(--color-canvas);
+    }
+    :is(.pg-section, .about-section) + .about-section,
+    .about-section + .pg-section {
+      padding-top: calc(var(--spacing-section) * 0.4);
     }
 
     .about-section__head {
@@ -322,27 +327,28 @@ function mentioned(text: string): Partner[] {
     }
 
     .prose.about-statement p {
-      max-width: 36ch;
-      font-size: min(var(--text-statement), 2.25rem);
-      line-height: 1.3;
-      letter-spacing: -0.02em;
-      color: var(--color-ink-900);
+      max-width: none;
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      line-height: var(--text-body--line-height);
+      letter-spacing: normal;
+      color: var(--color-ink-600);
       text-align: start;
       hyphens: manual;
     }
     .prose.about-statement:lang(km) p {
-      max-width: 36ch;
-      line-height: 1.6;
+      max-width: none;
+      line-height: 1.9;
       letter-spacing: normal;
     }
 
     .about-prose {
-      max-width: 68ch;
+      max-width: none;
     }
     .about-prose--lead > p:first-child {
-      font-size: var(--text-lead);
-      line-height: 1.65;
-      color: var(--color-ink-900);
+      font-size: var(--text-body);
+      line-height: var(--text-body--line-height);
+      color: var(--color-ink-600);
     }
 
     /* Chapters: the "### " parts of a long section, side by side on a wide
@@ -391,7 +397,6 @@ function mentioned(text: string): Partner[] {
       gap: 0.5rem;
       align-content: start;
       padding-top: 1.25rem;
-      border-top: 1px solid var(--color-line);
     }
     .about-term__index {
       font-size: 0.875rem;
@@ -402,7 +407,7 @@ function mentioned(text: string): Partner[] {
     .about-term__name {
       font-family: var(--font-display);
       font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
-      font-weight: 700;
+      font-weight: 600;
       line-height: 1.2;
       letter-spacing: -0.015em;
       color: var(--color-blue-800);
@@ -412,10 +417,11 @@ function mentioned(text: string): Partner[] {
       letter-spacing: normal;
     }
     .about-term__text {
-      max-width: 60ch;
+      max-width: none;
+      font-family: var(--font-sans);
       font-size: var(--text-body);
-      line-height: 1.6;
-      color: var(--color-ink-700);
+      line-height: var(--text-body--line-height);
+      color: var(--color-ink-600);
     }
 
     .about-facts ul {
@@ -426,10 +432,11 @@ function mentioned(text: string): Partner[] {
     }
     .about-facts li {
       margin: 0;
-      max-width: 40ch;
-      font-size: clamp(1.125rem, 0.9rem + 1vw, 1.75rem);
-      line-height: 1.35;
-      color: var(--color-ink-900);
+      max-width: none;
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      line-height: var(--text-body--line-height);
+      color: var(--color-ink-600);
       text-align: start;
     }
     .prose.about-facts li + li {
@@ -448,17 +455,13 @@ function mentioned(text: string): Partner[] {
       width: 10rem;
       aspect-ratio: 5 / 3;
       padding: 0.875rem;
-      border: 1px solid var(--color-line);
       border-radius: var(--radius-lg);
-      background: var(--color-blue-50);
+      background: var(--color-surface);
       font-size: 0.875rem;
       font-weight: 600;
       line-height: 1.3;
       text-align: center;
       color: var(--color-ink-600);
-    }
-    .about-section--tint .statement-logo {
-      background: var(--color-canvas);
     }
     .statement-logo img {
       max-height: 100%;
@@ -477,11 +480,10 @@ function mentioned(text: string): Partner[] {
     .about-pair__photos figure {
       margin: 0;
     }
-    .about-pair .about-lead p {
-      font-size: var(--text-body);
-    }
+    .about-pair .about-lead p,
     .about-pair .about-lead p:first-child {
-      font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+      font-size: var(--text-body);
+      line-height: var(--text-body--line-height);
     }
     .about-pair .about-lead:lang(km) p {
       line-height: 1.9;

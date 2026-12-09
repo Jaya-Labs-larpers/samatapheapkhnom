@@ -1,74 +1,77 @@
 ---
 import type { Locale } from '~/lib/i18n/config';
-import type { ImpactStat } from '~/lib/content/types';
-import { countsUp } from '~/lib/content/stats';
-import { formatNumber, pick } from '~/lib/i18n/utils';
-import ImpactStats from '~/components/content/ImpactStats.astro';
+import { getSiteSettings } from '~/lib/content';
+import { pick, t } from '~/lib/i18n/utils';
+import { safeHref } from '~/lib/safe-href';
 import SkSection from './SkSection.astro';
 
 interface Props {
   lang: Locale;
-  stats: ImpactStat[];
 }
 
-const { lang, stats } = Astro.props;
-const [lead, ...rest] = stats;
-const label = lead ? pick(lead.label, lang) : null;
-const context = lead ? pick(lead.context, lang) : null;
-const prefix = lead ? pick(lead.prefix, lang) : null;
-const suffix = lead ? pick(lead.suffix, lang) : null;
-const display = lead
-  ? (lead.displayValue ?? (typeof lead.value === 'number' ? formatNumber(lead.value, lang) : ''))
-  : '';
+const { lang } = Astro.props;
+const settings = await getSiteSettings();
+const address = pick(settings.address, lang);
+const mapHref = safeHref(settings.mapUrl);
+// Must match the scroll-pinned @media blocks below.
+const pinned = '(prefers-reduced-motion: no-preference) and (min-height: 38rem)';
 ---
 
-{
-  lead && (
-    <SkSection class="sk-proof">
-      <div class="proof reveal" data-reveal-ms="1300">
-        <div class="proof__lead">
-          {prefix?.value && (
-            <span class="proof__prefix" lang={prefix.isFallback ? prefix.lang : undefined}>
-              {prefix.value}
-            </span>
-          )}
-          <b class="proof__figure">
-            {countsUp(lead) ? (
-              <span data-count-to={lead.value} data-count-once>
-                {display}
-              </span>
-            ) : (
-              display
-            )}
-            {suffix?.value && <span class="proof__suffix">{suffix.value}</span>}
-          </b>
-          {label?.value && (
-            <span class="proof__label" lang={label.isFallback ? label.lang : undefined}>
-              {label.value}
-            </span>
-          )}
-          {context?.value && (
-            <span class="sk-small" lang={context.isFallback ? context.lang : undefined}>
-              {context.value}
-            </span>
-          )}
-        </div>
+<SkSection class="sk-proof">
+  <div class="proof" data-zoom-track data-scrub-start="top 0%" data-scrub-end="bottom 100%">
+    <div class="proof__stage">
+      <div class="map-zoom" data-map-zoom={pinned} data-src="/maps/sko-zoom.svg">
         <img
           class="proof__map"
-          src="/maps/cambodia-phnom-penh.svg"
+          src="/maps/sko-zoom-still.svg"
           alt=""
           width="1000"
           height="896"
           loading="lazy"
           decoding="async"
         />
+        <span class="map-zoom__city" aria-hidden="true">
+          {t(lang, 'mapCityLabel')}
+        </span>
+        <span class="map-zoom__pin" aria-hidden="true"></span>
+        <p class="map-zoom__credit">
+          ©{' '}
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            OpenStreetMap
+          </a>{' '}
+          contributors
+        </p>
       </div>
-      <div class:list={['proof__stats', rest.length === 3 && 'proof__stats--row']}>
-        <ImpactStats lang={lang} stats={rest} columns={rest.length > 3 ? 4 : 3} />
-      </div>
-    </SkSection>
-  )
-}
+      {
+        (address.value || mapHref) && (
+          <div class="proof__office">
+            <span class="proof__office-eyebrow">{t(lang, 'contactVisit')}</span>
+            {address.value && (
+              <p class="proof__office-address" lang={address.isFallback ? address.lang : undefined}>
+                {address.value}
+              </p>
+            )}
+            {mapHref && (
+              <a class="sk-btn" href={mapHref} rel="noopener noreferrer" target="_blank">
+                {t(lang, 'viewOnGoogleMaps')}
+              </a>
+            )}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</SkSection>
+
+<script>
+  import { initMapZoom } from '~/lib/map-zoom';
+  import { onPageLoad } from '~/lib/page-load';
+  onPageLoad((signal) => initMapZoom(signal));
+</script>
 
 <style>
   .proof {
@@ -76,112 +79,331 @@ const display = lead
     gap: clamp(24px, 4vw, 56px);
     align-items: center;
   }
-  .proof__lead {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    min-width: 0;
+  /* Phones and tablets: map and office card simply follow one another. */
+  .proof__stage,
+  .map-zoom {
+    display: contents;
   }
-  .proof__prefix {
-    font-size: 17px;
-    font-weight: 600;
-    color: var(--color-blue-700);
-  }
-  .proof__figure {
-    display: block;
-    font-family: var(--font-display);
-    font-size: clamp(3.5rem, 1rem + 9vw, 8rem);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.045em;
-    color: var(--color-ink-900);
-    font-variant-numeric: tabular-nums;
-  }
-  .proof__suffix {
-    font-size: 0.5em;
-  }
-  .proof__label {
-    max-width: 24ch;
-    font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
-    line-height: 1.3;
-    color: var(--color-ink-900);
+  .map-zoom__city,
+  .map-zoom__pin,
+  .map-zoom__credit {
+    display: none;
   }
   .proof__map {
+    order: 1;
     display: block;
     width: min(100%, 520px);
     height: auto;
     justify-self: center;
+    mask-image: radial-gradient(closest-side, #000 70%, transparent);
   }
-  :global(:lang(km)) .proof__figure {
+  .proof__office {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 22rem;
+  }
+  .proof__office-eyebrow {
+    font-size: 13px;
+    font-weight: 600;
     letter-spacing: normal;
+    text-transform: none;
+    color: var(--color-blue-700);
   }
+  .proof__office-address {
+    margin: 0 0 6px;
+    white-space: pre-line;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-ink-900);
+  }
+
   @media (max-width: 63.99rem) {
     .proof {
       gap: 20px;
-    }
-    .proof__lead {
-      gap: 6px;
-    }
-    .proof__figure {
-      font-size: clamp(3rem, 1rem + 10vw, 4.5rem);
-    }
-    .proof__label {
-      max-width: none;
-      font-size: clamp(1rem, 0.5rem + 3.2vw, 1.25rem);
     }
     .proof__map {
       width: min(86%, 420px);
     }
   }
-  @media (min-width: 26rem) and (max-width: 63.99rem) {
-    .proof__stats--row :global(.grid) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: 12px;
-    }
-    .proof__stats--row :global(b) {
-      font-size: clamp(1.75rem, 0.6rem + 6vw, 3rem);
-    }
-    .proof__stats--row :global(b + span) {
-      font-size: 13px;
-    }
-  }
-  @media (max-width: 21rem) {
-    .proof__stats :global(.grid) {
-      grid-template-columns: minmax(0, 1fr);
-      row-gap: 1.5rem;
-    }
-  }
+
+  /* Desktop: one screen. The map is the background, kept to its own
+     proportions, anchored to the window's right edge and faded out at the top
+     and bottom so the sections either side run into it without a seam. */
   @media (min-width: 64rem) {
+    :global(.sk-section.sk-proof) {
+      padding-block: 0;
+      overflow: clip;
+    }
     .proof {
-      grid-template-columns: 1fr 1fr;
+      display: block;
     }
-  }
-  @media (horizontal-viewport-segments: 2) {
-    .proof {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      column-gap: max(24px, var(--fold-hinge-w, 24px));
+    .proof__stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: calc(100svh - var(--header-h));
+      padding-block: clamp(24px, 4svh, 56px);
+      box-sizing: border-box;
     }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .proof {
-      --reveal-rise: 14px;
-    }
-    .proof[data-reveal='pending'] {
-      translate: 0 14px;
-    }
-    .proof[data-reveal='shown'] {
-      transition:
-        opacity 1200ms var(--ease-reveal) var(--reveal-delay, 0ms),
-        translate 1200ms var(--ease-reveal) var(--reveal-delay, 0ms);
+    /* As wide as the window: `left` is a share of the stage. */
+    .map-zoom {
+      position: absolute;
+      top: 0;
+      left: calc((100% - 100vw) / 2);
+      z-index: 0;
+      display: block;
+      width: 100vw;
+      height: 100%;
+      overflow: hidden;
+      mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
     }
     .proof__map {
-      transition:
-        opacity 1400ms ease-out 150ms,
-        scale 1400ms var(--ease-reveal) 150ms;
+      position: absolute;
+      top: 50%;
+      right: -4vw;
+      width: auto;
+      max-width: none;
+      height: 125%;
+      translate: 0 -50%;
+      pointer-events: none;
     }
-    :global(.reveal[data-reveal='pending']) .proof__map {
-      opacity: 0;
-      scale: 0.97;
+    .proof__office {
+      position: absolute;
+      right: 4vw;
+      bottom: 12%;
+      z-index: 2;
+      padding: 20px 22px;
+      border-radius: var(--radius-lg);
+      background: rgb(255 255 255 / 0.92);
+      box-shadow: 0 12px 32px rgb(14 21 51 / 0.12);
+    }
+  }
+
+  /* Scroll-pinned, as the story above it: the stage holds still while the map
+     flies from Cambodia to Phnom Penh to the office (~/lib/map-zoom). The map
+     fills the whole window (the header is pushed off meanwhile), styled as a
+     map app, and once it lets go its foot fades into the next section.
+     Until the layered map has loaded, the still stands in, in the same place,
+     and it stays laid out (hidden) afterwards because its box is the zoom's
+     opening frame. --anchor-x / --anchor-y place the office as a share of the
+     map, --map-h is its height. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 38rem) {
+    :global(.sk-section.sk-proof) {
+      overflow: clip;
+    }
+    .proof {
+      display: block;
+    }
+    .proof__stage {
+      --anchor-x: 0.5;
+      --anchor-y: 0.58;
+      --map-h: 100dvh;
+      position: sticky;
+      top: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: var(--map-h) auto;
+      align-items: start;
+      height: auto;
+      min-height: 0;
+      padding-block: 0;
+    }
+    .map-zoom {
+      grid-area: 1 / 1;
+      position: relative;
+      top: auto;
+      left: auto;
+      display: block;
+      width: auto;
+      height: var(--map-h);
+      margin-inline: calc((100% - 100vw) / 2);
+      overflow: hidden;
+      background: var(--color-canvas);
+      mask-image: none;
+    }
+    .map-zoom::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: clamp(72px, 16%, 160px);
+      background: linear-gradient(rgb(248 250 252 / 0), var(--color-canvas));
+      opacity: var(--map-exit, 0);
+      pointer-events: none;
+    }
+    /* The WebGL map (~/lib/map-zoom), drawn over the still once ready. */
+    .map-zoom :global(.map-zoom__gl) {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .proof__map {
+      position: absolute;
+      top: 46%;
+      right: auto;
+      left: 50%;
+      width: auto;
+      max-width: none;
+      height: 112%;
+      translate: -50% -50%;
+      mask-image: none;
+      pointer-events: none;
+    }
+    .map-zoom[data-ready] .proof__map {
+      visibility: hidden;
+    }
+
+    .map-zoom__city,
+    .map-zoom__pin,
+    .map-zoom__credit {
+      display: block;
+      position: absolute;
+      pointer-events: none;
+    }
+    .map-zoom__city {
+      left: calc(var(--anchor-x) * 100%);
+      top: calc(var(--anchor-y) * 100%);
+      translate: -50% calc(-100% - 52px);
+      opacity: var(--city, 0);
+      font-size: clamp(1.25rem, 0.8rem + 1vw, 1.75rem);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #202124;
+      text-shadow:
+        0 0 2px #fff,
+        0 0 6px #fff,
+        0 0 12px #fff;
+    }
+    /* A map-app marker: its tip sits on the office. */
+    .map-zoom__pin {
+      left: calc(var(--anchor-x) * 100%);
+      top: calc(var(--anchor-y) * 100%);
+      width: 27px;
+      height: 43px;
+      translate: -50% -100%;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27 43'%3E%3Cpath fill='%23ea4335' stroke='%23c5221f' d='M13.5.5C6.3.5.5 6.2.5 13.2c0 9.3 11.1 18.6 12.2 28.4.1.5.4.9.8.9s.7-.4.8-.9C15.4 31.8 26.5 22.5 26.5 13.2 26.5 6.2 20.7.5 13.5.5z'/%3E%3Ccircle cx='13.5' cy='13.5' r='4.6' fill='%23b31412'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+      filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.3));
+      opacity: var(--pin, 0);
+    }
+    .map-zoom__credit {
+      top: 8px;
+      right: 12px;
+      margin: 0;
+      font-size: 11px;
+      color: #5f6368;
+      opacity: var(--osm, 0);
+      pointer-events: auto;
+    }
+    .map-zoom__credit a {
+      color: inherit;
+    }
+
+    /* The office card is a map-app info window standing on the pin. */
+    .proof__office {
+      position: absolute;
+      top: calc(var(--anchor-y) * var(--map-h));
+      right: auto;
+      bottom: auto;
+      left: calc((100% - 100vw) / 2 + var(--anchor-x) * 100vw);
+      z-index: 2;
+      gap: 4px;
+      width: max-content;
+      max-width: min(22rem, 100vw - var(--gutter-left) - var(--gutter-right));
+      margin: 0;
+      padding: 14px 16px 16px;
+      box-sizing: border-box;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow:
+        0 1px 3px rgb(60 64 67 / 0.3),
+        0 8px 24px 4px rgb(60 64 67 / 0.2);
+      translate: -50% calc(-100% - 56px);
+      opacity: var(--street, 0);
+      visibility: hidden;
+    }
+    .proof__office::after {
+      content: '';
+      position: absolute;
+      bottom: -7px;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      background: #fff;
+      box-shadow: 3px 3px 4px rgb(60 64 67 / 0.12);
+      translate: -50% 0;
+      rotate: 45deg;
+    }
+    .proof__stage[data-office] .proof__office {
+      visibility: visible;
+    }
+    .proof__office-eyebrow {
+      font-size: 16px;
+      font-weight: 500;
+      color: #202124;
+    }
+    .proof__office-address {
+      margin: 0 0 10px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #5f6368;
+    }
+    .proof__office .sk-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 0 18px 0 14px;
+      border: 0;
+      border-radius: 999px;
+      background: #1a73e8;
+      box-shadow: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+    }
+    .proof__office .sk-btn:hover {
+      background: #1765cc;
+      box-shadow: 0 1px 3px rgb(60 64 67 / 0.3);
+    }
+    .proof__office .sk-btn::before {
+      content: '';
+      width: 18px;
+      height: 18px;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    }
+  }
+
+  /* Desktop: three and a half screens of scrolling, the same as phones. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 64rem) {
+    .proof {
+      height: 450dvh;
+    }
+  }
+
+  /* Phones and tablets: the same distance as desktop, sized in svh so the browser bar showing
+     or hiding never shifts the page; the frame itself is dvh so it always
+     fills what is visible. Street names would shrink with the narrow window,
+     so the zoom keeps at least --min-*-k pixels per map unit. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (max-width: 63.99rem) {
+    .proof {
+      height: 450svh;
+    }
+    .proof__stage {
+      --anchor-y: 0.6;
+      --min-city-k: 18;
+      --min-street-k: 360;
+    }
+    .proof__map {
+      top: 48%;
+      width: min(122%, 720px);
+      height: auto;
     }
   }
 </style>

@@ -47,7 +47,6 @@ const en = {
   next: 'Next',
   download: 'Download',
   backTo: 'Back to',
-  partnerWithUs: 'Partner with us',
   contactUs: 'Contact us',
   seeReports: 'See our reports',
   ourPrograms: 'Our programs',
@@ -101,6 +100,8 @@ const en = {
   formEmail: 'Email',
   formOrganization: 'Organization',
   formCountry: 'Country',
+  formCountrySearch: 'Search country',
+  formCountryEmpty: 'No matching country',
   formPhone: 'Phone',
   formSubject: 'Subject',
   formMessage: 'Message',
@@ -173,7 +174,8 @@ const en = {
   // These sit here rather than in a component so nothing English can leak onto
   // a Khmer page. In Phase 4 they move into Sanity `page` documents so staff
   // can edit them; the keys stay as the fallback.
-  homeEyebrow: 'Phnom Penh, Cambodia · Since 2007',
+  homeEyebrow: 'Phnom Penh, Cambodia Since 2007',
+  homeAboutLabel: 'About SKO',
   homeHeroIntro:
     "Samatapheap Khnom Organization (SKO) is a Cambodian local NGO supporting vulnerable families, children and communities in Phnom Penh's urban poor and migrant communities since 2007. SKO is recognized as Cambodia's leading expert in family care and social work.",
   introPrograms:
@@ -188,8 +190,6 @@ const en = {
   introContact:
     'SKO is a local NGO in Phnom Penh, Cambodia: visit us at Office #8AE1, Street 138, Sangkat Veal Vong, Khan 7 Makara, call {phone}, or send a message about [our family support programs](/programs/), [partnerships](/partners/) or volunteering. We read every message.',
   ctaHomeTitle: 'Want to learn more about SKO?',
-  ctaHomeBody:
-    'Get in touch with questions about our work or partnerships. Our annual and audit reports are published in full.',
   ctaAboutTitle: 'Questions about how we work?',
   ctaAboutBody:
     'Our annual and audit reports are published in full. Ask us anything they do not cover.',
@@ -198,6 +198,7 @@ const en = {
   ctaImpactTitle: 'Ask how we reach more families.',
   ctaPartnersTitle: 'Fund or partner with our community development work.',
   viewOnGoogleMaps: 'Open in Google Maps',
+  mapCityLabel: 'Phnom Penh',
   contactCall: 'Call',
   contactCallAction: 'Tap to call',
   contactEmail: 'Email',
@@ -297,7 +298,6 @@ const km: Record<keyof typeof en, string> = {
   next: 'បន្ទាប់',
   download: 'ទាញយក',
   backTo: 'ត្រឡប់ទៅ',
-  partnerWithUs: 'ក្លាយជាដៃគូ',
   contactUs: 'ទាក់ទងមកយើង',
   seeReports: 'មើលរបាយការណ៍',
   ourPrograms: 'កម្មវិធីរបស់យើង',
@@ -347,6 +347,8 @@ const km: Record<keyof typeof en, string> = {
   formEmail: 'អ៊ីមែល',
   formOrganization: 'អង្គការ',
   formCountry: 'ប្រទេស',
+  formCountrySearch: 'ស្វែងរកប្រទេស',
+  formCountryEmpty: 'រកមិនឃើញប្រទេស',
   formPhone: 'លេខទូរស័ព្ទ',
   formSubject: 'ប្រធានបទ',
   formMessage: 'សារ',
@@ -403,7 +405,8 @@ const km: Record<keyof typeof en, string> = {
   seoReports: '',
   metaReports: '',
 
-  homeEyebrow: 'ភ្នំពេញ កម្ពុជា · តាំងពីឆ្នាំ ២០០៧',
+  homeEyebrow: 'ភ្នំពេញ កម្ពុជា តាំងពីឆ្នាំ ២០០៧',
+  homeAboutLabel: 'អំពី SKO',
   homeHeroIntro:
     'អង្គការសមត្ថភាពខ្ញុំ (SKO) ជាអង្គការក្រៅរដ្ឋាភិបាលក្នុងស្រុករបស់កម្ពុជា ដែលធ្វើការគាំទ្រកុមារ គ្រួសារ និងសហគមន៍ងាយរងគ្រោះ ជាពិសេសនៅសហគមន៍ក្រីក្រទីក្រុង និងសហគមន៍ចំណាកស្រុក។ SKO ត្រូវបានទទួលស្គាល់ថាជាអ្នកជំនាញឈានមុខគេនៅកម្ពុជា ក្នុងវិស័យថែទាំគ្រួសារ និងសង្គមកិច្ច។',
   introPrograms:
@@ -415,8 +418,6 @@ const km: Record<keyof typeof en, string> = {
   introPartners: 'ស្ថាប័ន និងអង្គការដែលយើងធ្វើការជាមួយ។',
   introContact: 'សំណួរ ភាពជាដៃគូ ការស្ម័គ្រចិត្ត។ យើងអានរាល់សារ។',
   ctaHomeTitle: 'ចង់ស្វែងយល់បន្ថែមអំពី SKO មែនទេ?',
-  ctaHomeBody:
-    'ទាក់ទងមកយើង ប្រសិនបើអ្នកមានសំណួរអំពីការងារ ឬភាពជាដៃគូរបស់យើង។ របាយការណ៍ប្រចាំឆ្នាំ និងសវនកម្មរបស់យើងត្រូវបានផ្សព្វផ្សាយពេញលេញ។',
   ctaAboutTitle: 'មានសំណួរអំពីរបៀបដែលយើងធ្វើការមែនទេ?',
   ctaAboutBody:
     'របាយការណ៍ប្រចាំឆ្នាំ និងសវនកម្មរបស់យើងត្រូវបានផ្សព្វផ្សាយពេញលេញ។ សូមសួរយើងអំពីអ្វីដែលមិនមានក្នុងនោះ។',
@@ -425,6 +426,7 @@ const km: Record<keyof typeof en, string> = {
   ctaImpactTitle: 'សួរពីរបៀបដែលយើងទៅដល់គ្រួសារកាន់តែច្រើន។',
   ctaPartnersTitle: 'ធ្វើការជាមួយយើង។',
   viewOnGoogleMaps: 'បើកក្នុង Google Maps',
+  mapCityLabel: 'ភ្នំពេញ',
   contactCall: 'ទូរស័ព្ទ',
   contactCallAction: 'ចុចដើម្បីហៅ',
   contactEmail: 'អ៊ីមែល',

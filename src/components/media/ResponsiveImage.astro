@@ -67,10 +67,9 @@ const lqip = image?.lqip ?? null;
 const deferred = defer && !eager ? defer : null;
 const imageClass = ['block w-full h-full object-cover', className];
 /**
- * Eager images are the LCP and must paint the moment they arrive, so they keep
- * the plain LQIP background and never fade. Everything else is blur-up: the
- * LQIP, blurred, fills the frame until the photo loads and fades in over it
- * (see .blur-up in global.css and revealWhenLoaded in ~/lib/lazy).
+ * Eager images are the LCP, so they keep the plain LQIP background. Everything
+ * else sits in a blur-up frame: the LQIP, blurred, fills it until the photo
+ * paints (see .blur-up in global.css and revealWhenLoaded in ~/lib/lazy).
  */
 const lqipStyle = lqip
   ? `background-image:url(${lqip});background-size:cover;background-position:center`

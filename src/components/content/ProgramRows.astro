@@ -54,10 +54,6 @@ const { lang, programs, exclude } = Astro.props;
   }
 </ol>
 
-<script>
-  import '~/lib/card-morph';
-</script>
-
 <style is:global>
   @layer components {
     /* --- Program rows (home) ---------------------------------------------- *
@@ -80,10 +76,10 @@ const { lang, programs, exclude } = Astro.props;
       transition: background-color var(--duration-base) var(--ease-out-soft);
     }
     .program-row__index {
-      font-family: var(--font-mono);
+      font-family: var(--font-sans);
       font-size: 0.8125rem;
       font-weight: 600;
-      letter-spacing: 0.08em;
+      letter-spacing: normal;
       color: var(--color-blue-700);
     }
     .program-row__title {
@@ -98,10 +94,11 @@ const { lang, programs, exclude } = Astro.props;
       -webkit-line-clamp: 3;
       overflow: hidden;
       margin-top: 0.5rem;
-      max-width: 58ch;
-      font-size: 0.9375rem;
-      line-height: 1.55;
-      color: var(--color-ink-400);
+      max-width: none;
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      line-height: var(--text-body--line-height);
+      color: var(--color-ink-600);
     }
     .program-row__arrow {
       display: none;

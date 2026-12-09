@@ -3,6 +3,7 @@ import type { Locale } from '~/lib/i18n/config';
 import { t } from '~/lib/i18n/utils';
 import { contactEnabled, turnstileSiteKey } from '~/lib/config';
 import { getSiteSettings } from '~/lib/content';
+import { getCountries } from '~/lib/countries';
 import Icon from '~/components/Icon.astro';
 import '~/styles/forms.css';
 
@@ -15,6 +16,8 @@ interface Props {
 }
 
 const { lang, id, class: className } = Astro.props;
+
+const countries = getCountries(lang);
 
 const helpTopics = [
   'helpPartnership',
@@ -66,86 +69,177 @@ const strings = {
       <input type="hidden" name="formType" value="general" />
 
       <section class="form-section form-enter-row" style="--i: 2">
-        <div class="form-field">
-          <label class="form-label" for={`${id}-name`}>
-            {t(lang, 'formName')}
-          </label>
-          <div class="form-control">
-            <input
-              placeholder={t(lang, 'formName')}
-              class="field"
-              id={`${id}-name`}
-              name="name"
-              type="text"
-              autocomplete="name"
-              required
-              maxlength="120"
-            />
-          </div>
-        </div>
-
-        <fieldset class="form-choice">
-          <legend class="form-label">{t(lang, 'formPreferred')}</legend>
-          <div class="form-choice__options">
-            <label>
-              <input type="radio" name="preferredContact" value="email" checked />
-              <span>{t(lang, 'formPreferEmail')}</span>
+        <div class="form-pair">
+          <div class="form-field">
+            <label class="form-label" for={`${id}-name`}>
+              {t(lang, 'formName')}
             </label>
-            <label>
-              <input type="radio" name="preferredContact" value="phone" />
-              <span>{t(lang, 'formPreferPhone')}</span>
+            <div class="form-control">
+              <input
+                placeholder={t(lang, 'formName')}
+                class="field"
+                id={`${id}-name`}
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+                maxlength="120"
+              />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for={`${id}-email`}>
+              {t(lang, 'formEmail')}
             </label>
-          </div>
-        </fieldset>
-
-        {/* Only the field matching the choice above shows, and only it is sent. */}
-        <div class="form-field" data-contact-field="email">
-          <label class="form-label" for={`${id}-email`}>
-            {t(lang, 'formEmail')}
-          </label>
-          <div class="form-control">
-            <input
-              placeholder={t(lang, 'formEmail')}
-              class="field"
-              id={`${id}-email`}
-              name="email"
-              type="email"
-              autocomplete="email"
-              maxlength="200"
-            />
+            <div class="form-control">
+              <input
+                placeholder={t(lang, 'formEmail')}
+                class="field"
+                id={`${id}-email`}
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                maxlength="200"
+              />
+            </div>
           </div>
         </div>
 
-        <div class="form-field" data-contact-field="phone">
-          <label class="form-label" for={`${id}-phone`}>
-            {t(lang, 'formPhone')}
-          </label>
-          <div class="form-control">
-            <input
-              placeholder={t(lang, 'formPhone')}
-              class="field"
-              id={`${id}-phone`}
-              name="phone"
-              type="tel"
-              inputmode="tel"
-              autocomplete="tel"
-              maxlength="32"
-            />
+        <div class="form-pair">
+          <div class="form-field">
+            <label class="form-label" for={`${id}-country`}>{t(lang, 'formCountry')}</label>
+            <div class="form-control">
+              <div class="country-picker" data-country-picker>
+                <input type="hidden" name="country" value="" data-country-value />
+                <button
+                  type="button"
+                  class="field field--select country-picker__trigger"
+                  id={`${id}-country`}
+                  role="combobox"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-controls={`${id}-country-list`}
+                  data-country-trigger
+                  data-placeholder={t(lang, 'formCountry')}
+                >
+                  <span class="country-picker__value is-placeholder" data-country-label>
+                    {t(lang, 'formCountry')}
+                  </span>
+                </button>
+                <div class="country-picker__panel" data-country-panel hidden>
+                  <div class="country-picker__search-wrap">
+                    <input
+                      type="search"
+                      class="country-picker__search"
+                      placeholder={t(lang, 'formCountrySearch')}
+                      aria-label={t(lang, 'formCountrySearch')}
+                      autocomplete="off"
+                      spellcheck="false"
+                      data-country-search
+                    />
+                  </div>
+                  <div
+                    class="country-picker__list"
+                    id={`${id}-country-list`}
+                    role="listbox"
+                    aria-label={t(lang, 'formCountry')}
+                  >
+                    {
+                      countries.map((country, index) => (
+                        <>
+                          {index > 0 && countries[index - 1]?.priority && !country.priority && (
+                            <div
+                              class="country-picker__divider"
+                              role="separator"
+                              data-country-divider
+                            />
+                          )}
+                          <button
+                            type="button"
+                            role="option"
+                            class="country-picker__option"
+                            aria-selected="false"
+                            data-country-option
+                            data-code={country.code}
+                            data-value={country.value}
+                            data-label={country.label}
+                            data-dial={country.dialCode}
+                            data-search={country.search}
+                          >
+                            <span class="country-picker__name">{country.label}</span>
+                          </button>
+                        </>
+                      ))
+                    }
+                    <p class="country-picker__empty" data-country-empty hidden>
+                      {t(lang, 'formCountryEmpty')}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div class="form-field">
-          <label class="form-label" for={`${id}-country`}>{t(lang, 'formCountry')}</label>
-          <div class="form-control">
-            <input
-              placeholder={t(lang, 'formCountry')}
-              class="field"
-              id={`${id}-country`}
-              name="country"
-              type="text"
-              autocomplete="country-name"
-              maxlength="80"
-            />
+          <div class="form-field">
+            <label class="form-label" for={`${id}-phone`}>
+              {t(lang, 'formPhone')}
+            </label>
+            <div class="form-control phone-control">
+              <div
+                class="dial-picker"
+                data-dial-picker
+                data-default-code="KH"
+                data-default-dial="+855"
+              >
+                <button
+                  type="button"
+                  class="dial-picker__trigger"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-controls={`${id}-dial-list`}
+                  aria-label={t(lang, 'formCountry')}
+                  data-dial-trigger
+                >
+                  <span class="dial-picker__code" data-phone-code>+855</span>
+                </button>
+                <div class="country-picker__panel dial-picker__panel" data-dial-panel hidden>
+                  <div class="country-picker__search-wrap">
+                    <input
+                      type="search"
+                      class="country-picker__search"
+                      placeholder={t(lang, 'formCountrySearch')}
+                      aria-label={t(lang, 'formCountrySearch')}
+                      autocomplete="off"
+                      spellcheck="false"
+                      data-dial-search
+                    />
+                  </div>
+                  <div
+                    class="country-picker__list"
+                    id={`${id}-dial-list`}
+                    role="listbox"
+                    aria-label={t(lang, 'formCountry')}
+                    data-dial-list
+                  >
+                    <p class="country-picker__empty" data-dial-empty hidden>
+                      {t(lang, 'formCountryEmpty')}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <input
+                placeholder={t(lang, 'formPhone')}
+                class="field"
+                id={`${id}-phone`}
+                name="phone"
+                type="tel"
+                inputmode="tel"
+                autocomplete="tel-national"
+                maxlength="32"
+              />
+            </div>
           </div>
         </div>
 
@@ -153,7 +247,7 @@ const strings = {
           <label class="form-label" for={`${id}-helpWith`}>{t(lang, 'contactHelpTitle')}</label>
           <div class="form-control">
             <select class="field field--select" id={`${id}-helpWith`} name="helpWith">
-              <option value="">{t(lang, 'contactHelpTitle')}</option>
+              <option value="" disabled selected hidden></option>
               {helpTopics.map((key) => <option value={t('en', key)}>{t(lang, key)}</option>)}
             </select>
           </div>
@@ -285,19 +379,21 @@ const strings = {
     return (field.type === 'radio' || field.type === 'checkbox') && !field.checked;
   }
 
-  /** Of email and phone, only the one the visitor chose to be reached by is sent. */
   function fieldValues(form: HTMLFormElement): Record<string, string> {
     const elements = Array.from(form.elements) as HTMLInputElement[];
     const chosen = form.elements.namedItem('formType') as HTMLSelectElement | null;
     const topic = chosen?.value || form.dataset.formType || 'general';
-    const reachBy =
-      (form.elements.namedItem('preferredContact') as RadioNodeList | null)?.value || 'email';
     const body: Record<string, string> = { formType: topic };
     for (const field of elements) {
       if (!field.name || field.disabled || field.name === 'formType' || isUnchosen(field)) continue;
-      const only = field.closest?.<HTMLElement>('[data-contact-field]');
-      if (only && only.dataset.contactField !== reachBy) continue;
-      body[field.name] = field.value;
+      if (field.name === 'phone') {
+        const raw = field.value.trim();
+        const dial =
+          form.querySelector<HTMLElement>('[data-phone-code]')?.textContent?.trim() ?? '';
+        body[field.name] = raw && dial && !raw.startsWith('+') ? `${dial} ${raw}` : raw;
+      } else {
+        body[field.name] = field.value;
+      }
     }
     return body;
   }
@@ -454,17 +550,37 @@ const strings = {
 
 <script>
   import { onPageLoad } from '~/lib/page-load';
+  import { initCountryPicker } from '~/lib/country-picker';
 
   // Links elsewhere on the site arrive as /contact/?topic=partner and so on;
   // the topic decides which inbox the message is filed to.
   const TOPICS = ['general', 'partner', 'volunteer', 'media', 'donate'];
-  onPageLoad(() => {
+  onPageLoad((signal) => {
     const requested = new URLSearchParams(window.location.search).get('topic') ?? '';
     const topic = TOPICS.includes(requested) ? requested : 'general';
     document.querySelectorAll<HTMLFormElement>('form[data-form-type]').forEach((form) => {
       const field = form.elements.namedItem('formType');
       if (field instanceof HTMLInputElement) field.value = topic;
       form.dataset.topic = topic;
+
+      const helpSelect = form.elements.namedItem('helpWith');
+      if (helpSelect instanceof HTMLSelectElement) {
+        helpSelect.querySelector('option[value=""]')?.remove();
+        helpSelect.selectedIndex = -1;
+        form.addEventListener(
+          'reset',
+          () => {
+            setTimeout(() => {
+              helpSelect.selectedIndex = -1;
+            }, 0);
+          },
+          { signal },
+        );
+      }
+
+      form
+        .querySelectorAll<HTMLElement>('[data-country-picker]')
+        .forEach((picker) => initCountryPicker(picker, form, signal));
     });
   });
 </script>

@@ -17,7 +17,7 @@ const title = pick(director.title, lang);
 const pullQuote = pick(director.pullQuote, lang);
 
 /**
- * The pull quote is set in Source Serif in English. In Khmer it drops the serif
+ * The pull quote is set in Newsreader in English. In Khmer it drops the serif
  * and uses Kantumruy SemiBold at a larger size and looser leading — Khmer has no
  * serif tradition and a faked one looks wrong.
  */
@@ -28,13 +28,8 @@ const quoteClass =
 ---
 
 <div
-  class="reveal relative grid gap-11 overflow-hidden rounded-[var(--radius-xl)] border border-[color:var(--color-line)] bg-white p-7 shadow-[var(--shadow-sm)] sm:p-11 lg:grid-cols-[300px_1fr]"
+  class="relative grid gap-11 overflow-hidden rounded-[var(--radius-xl)] bg-white p-7 shadow-[var(--shadow-card)] sm:p-11 lg:grid-cols-[300px_1fr]"
 >
-  <!-- 4px accent rule, top-left -->
-  <span
-    class="absolute top-0 left-0 h-1 w-[132px] bg-[color:var(--color-blue-700)]"
-    aria-hidden="true"></span>
-
   <div
     class="max-h-[320px] overflow-hidden rounded-[var(--radius-lg)] lg:aspect-4/5 lg:max-h-none [&_img]:object-top"
   >
@@ -64,9 +59,9 @@ const quoteClass =
       )
     }
 
-    <RichText blocks={director.message} lang={lang} class="mt-5 text-[15.5px] sm:text-[16.5px]" />
+    <RichText blocks={director.message} lang={lang} class="mt-5" />
 
-    <div class="mt-6.5 border-t border-[color:var(--color-line)] pt-5">
+    <div class="mt-6.5 pt-5">
       <b
         class="block text-[16px] text-[color:var(--color-ink-900)]"
         lang={name.isFallback ? name.lang : undefined}>{name.value}</b

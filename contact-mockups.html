@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SKO Contact Page — One-Screen Mockups (Zero Scroll, Zero Duplication)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --canvas: #f8fafc;
+        --surface: #ffffff;
+        --surface-subtle: #eaf0f5;
+        --ink-900: #0e1533;
+        --ink-700: #26304f;
+        --ink-600: #3e4869;
+        --ink-400: #5c6689;
+        --ink-300: #929ab5;
+        --blue-900: #0b1b30;
+        --blue-800: #05407a;
+        --blue-700: #0962b7;
+        --blue-200: #c6dbf7;
+        --blue-50: #f2f7fd;
+        --sky-200: #7fe3f7;
+        --line-subtle: #edf0f9;
+        --line: #dfe4f2;
+        --line-strong: #c4cbe2;
+        --nav-h: 76px;
+        --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        background: #e5ebf3;
+        color: var(--ink-900);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* --- Switcher Toolbar ------------------------------------------------ */
+      .switcher {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: #121317;
+        color: #fff;
+        padding: 10px 20px;
+        border-bottom: 1px solid rgb(255 255 255 / 0.1);
+      }
+      .switcher__inner {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .switcher__brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        color: rgb(255 255 255 / 0.8);
+      }
+      .switcher__badge {
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.14);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .switcher__tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .switcher__tab {
+        appearance: none;
+        border: 1px solid rgb(255 255 255 / 0.14);
+        background: rgb(255 255 255 / 0.06);
+        color: rgb(255 255 255 / 0.84);
+        padding: 6px 13px;
+        border-radius: 999px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 140ms ease-out;
+      }
+      .switcher__tab:hover {
+        background: rgb(255 255 255 / 0.14);
+        color: #fff;
+      }
+      .switcher__tab.is-active {
+        background: #fff;
+        border-color: #fff;
+        color: #121317;
+      }
+      .switcher__viewport {
+        display: flex;
+        gap: 3px;
+        background: rgb(255 255 255 / 0.08);
+        padding: 3px;
+        border-radius: 999px;
+      }
+      .switcher__vp-btn {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: rgb(255 255 255 / 0.72);
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .switcher__vp-btn.is-active {
+        background: rgb(255 255 255 / 0.2);
+        color: #fff;
+      }
+
+      .note-strip {
+        background: #1c1e24;
+        color: rgb(255 255 255 / 0.84);
+        font-size: 12.5px;
+        padding: 8px 20px;
+        border-bottom: 1px solid rgb(255 255 255 / 0.08);
+      }
+      .note-strip__inner {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .note-strip strong {
+        color: #fff;
+      }
+      .fit-pill {
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: rgb(34 197 94 / 0.16);
+        color: #86efac;
+        white-space: nowrap;
+      }
+
+      /* --- Preview Viewport Frame ------------------------------------------ */
+      .stage {
+        padding: 18px;
+        display: flex;
+        justify-content: center;
+      }
+      .frame {
+        width: 100%;
+        max-width: 1440px;
+        height: 800px;
+        background: var(--canvas);
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid #cfd8e6;
+        box-shadow: 0 20px 50px rgb(11 27 48 / 0.12);
+        transition:
+          max-width 220ms ease,
+          height 220ms ease;
+      }
+      .frame.is-laptop {
+        max-width: 1280px;
+        height: 720px;
+      }
+      .frame.is-mobile {
+        max-width: 396px;
+        height: auto;
+        min-height: 760px;
+        overflow: visible;
+      }
+
+      .mockup {
+        display: none;
+        height: 100%;
+      }
+      .mockup.is-active {
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* --- Shared Site Navbar ---------------------------------------------- */
+      .site-nav {
+        height: var(--nav-h);
+        flex: none;
+        padding: 0 clamp(20px, 4vw, 48px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        background: #fff;
+        border-bottom: 1px solid var(--line-subtle);
+      }
+      .site-nav--blue {
+        background: var(--blue-50);
+        border-bottom-color: transparent;
+      }
+      .site-nav__logo {
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+      }
+      .site-nav__logo img {
+        height: 50px;
+        width: auto;
+        display: block;
+      }
+      .site-nav__links {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--ink-900);
+      }
+      .site-nav__links a {
+        color: inherit;
+        text-decoration: none;
+        position: relative;
+        padding: 6px 0;
+      }
+      .site-nav__links a.is-current {
+        color: var(--blue-700);
+        font-weight: 600;
+      }
+      .site-nav__links a.is-current::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2px;
+        border-radius: 999px;
+        background: var(--blue-700);
+      }
+      .site-nav__lang {
+        color: var(--ink-400);
+        font-size: 14px;
+      }
+      .site-nav__lang b {
+        color: var(--ink-900);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .site-nav__burger {
+        display: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: #fff;
+        align-items: center;
+        justify-content: center;
+        color: var(--ink-900);
+        font-size: 18px;
+      }
+      .frame.is-mobile .site-nav__links {
+        display: none;
+      }
+      .frame.is-mobile .site-nav__burger {
+        display: flex;
+      }
+
+      /* --- Compact One-Screen Form Controls -------------------------------- */
+      .f-stack {
+        display: grid;
+        gap: 13px;
+      }
+      .f-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 13px;
+      }
+      .frame.is-mobile .f-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .f-field {
+        display: grid;
+        gap: 5px;
+      }
+      .f-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ink-700);
+      }
+      .f-input,
+      .f-select,
+      .f-textarea {
+        width: 100%;
+        padding: 9px 13px;
+        background: #fff;
+        color: var(--ink-900);
+        border: 1px solid var(--line-strong);
+        border-radius: 10px;
+        font-family: inherit;
+        font-size: 14.5px;
+        line-height: 1.4;
+        transition:
+          border-color 140ms ease,
+          box-shadow 140ms ease;
+      }
+      .f-input::placeholder,
+      .f-textarea::placeholder {
+        color: var(--ink-300);
+      }
+      .f-input:focus,
+      .f-select:focus,
+      .f-textarea:focus {
+        outline: 0;
+        border-color: var(--blue-700);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--sky-200) 45%, transparent);
+      }
+      .f-textarea {
+        height: 88px;
+        resize: none;
+      }
+      .frame.is-laptop .f-textarea {
+        height: 74px;
+      }
+      .frame.is-mobile .f-textarea {
+        height: 112px;
+      }
+
+      .seg-toggle {
+        display: inline-grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 3px;
+        background: var(--canvas);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        width: 100%;
+        height: 40px;
+      }
+      .seg-toggle button {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        border-radius: 999px;
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--ink-600);
+        cursor: pointer;
+        transition: all 140ms ease-out;
+      }
+      .seg-toggle button.is-selected {
+        background: #fff;
+        color: var(--ink-900);
+        box-shadow: 0 1px 2px rgb(11 27 48 / 0.08);
+      }
+
+      .topic-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .topic-pill {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: var(--canvas);
+        color: var(--ink-700);
+        padding: 6px 13px;
+        border-radius: 999px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 140ms ease-out;
+      }
+      .topic-pill:hover {
+        border-color: var(--blue-200);
+        background: var(--blue-50);
+        color: var(--blue-800);
+      }
+      .topic-pill.is-selected {
+        background: var(--blue-700);
+        border-color: var(--blue-700);
+        color: #fff;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 24px;
+        border-radius: 9999px;
+        border: 1px solid transparent;
+        font-family: inherit;
+        font-size: 14.5px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+          background-color 160ms ease-out,
+          border-color 160ms ease-out,
+          color 160ms ease-out;
+      }
+      .btn-primary {
+        background: var(--blue-700);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: var(--blue-800);
+      }
+      .btn-inverse-ghost {
+        background: rgb(255 255 255 / 0.12);
+        border-color: rgb(255 255 255 / 0.18);
+        color: #fff;
+        backdrop-filter: blur(8px);
+      }
+      .btn-inverse-ghost:hover {
+        background: rgb(255 255 255 / 0.2);
+      }
+
+      .f-foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 4px;
+      }
+      .f-note {
+        font-size: 12.5px;
+        color: var(--ink-400);
+        margin: 0;
+      }
+
+      .crumbs {
+        font-size: 12.5px;
+        color: var(--ink-400);
+        margin-bottom: 10px;
+      }
+      .crumbs span {
+        margin: 0 5px;
+        opacity: 0.5;
+      }
+      .h1 {
+        margin: 0;
+        font-size: clamp(32px, 3.2vw, 48px);
+        font-weight: 500;
+        letter-spacing: -0.025em;
+        line-height: 1.05;
+        color: var(--ink-900);
+      }
+      .lead {
+        margin: 12px 0 0;
+        font-size: 15.5px;
+        line-height: 1.55;
+        color: var(--ink-600);
+        max-width: 42ch;
+      }
+      .card-title {
+        margin: 0 0 4px;
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+      }
+      .card-sub {
+        margin: 0 0 18px;
+        font-size: 13.5px;
+        color: var(--ink-600);
+      }
+
+      /* Shared Contact List (Single Source of Truth — zero duplication) */
+      .dir {
+        display: grid;
+        margin-top: 24px;
+      }
+      .dir-row {
+        display: flex;
+        gap: 14px;
+        padding: 15px 0;
+        border-top: 1px solid var(--line);
+      }
+      .dir-ico {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #fff;
+        border: 1px solid var(--line);
+        color: var(--blue-700);
+        display: grid;
+        place-items: center;
+        flex: none;
+        font-size: 15px;
+      }
+      .dir-row small {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-400);
+        margin-bottom: 2px;
+      }
+      .dir-row a,
+      .dir-row p {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--ink-900);
+        text-decoration: none;
+        line-height: 1.45;
+      }
+      .dir-row a:hover {
+        color: var(--blue-700);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .dir-row .sub {
+        display: block;
+        margin-top: 2px;
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--ink-600);
+      }
+      .dir-row .map-link {
+        display: inline-block;
+        margin-top: 5px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--blue-700);
+      }
+
+      /* =====================================================================
+         OPTION 1: Unified Soft-Blue One-Pager + Crisp White Form Card
+         ===================================================================== */
+      .opt1-body {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        padding: clamp(20px, 3vw, 36px) clamp(20px, 4vw, 48px);
+        background:
+          radial-gradient(
+            ellipse 45% 55% at 92% 96%,
+            color-mix(in srgb, var(--sky-200) 24%, transparent) 0%,
+            transparent 75%
+          ),
+          var(--blue-50);
+      }
+      .opt1-wrap {
+        width: 100%;
+        max-width: 1160px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: clamp(28px, 4.5vw, 68px);
+        align-items: center;
+      }
+      .opt1-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: clamp(22px, 2.8vw, 32px);
+      }
+      .frame.is-mobile .opt1-body {
+        display: block;
+        padding: 24px 18px 36px;
+      }
+      .frame.is-mobile .opt1-wrap {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      /* Mobile ordering: Title+Intro -> Form -> Info (still zero duplication!) */
+      .frame.is-mobile .opt1-left {
+        display: contents;
+      }
+      .frame.is-mobile .opt1-head {
+        order: 1;
+      }
+      .frame.is-mobile .opt1-card {
+        order: 2;
+      }
+      .frame.is-mobile .opt1-dir-wrap {
+        order: 3;
+      }
+
+      /* =====================================================================
+         OPTION 2: Split Two-Tone Full-Viewport (Light Blue Left / White Right)
+         ===================================================================== */
+      .opt2-body {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 42%) minmax(0, 58%);
+      }
+      .opt2-left {
+        background: var(--blue-50);
+        border-right: 1px solid var(--line);
+        padding: clamp(24px, 3.5vw, 44px) clamp(24px, 4vw, 52px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .opt2-right {
+        background: #fff;
+        padding: clamp(24px, 3.5vw, 44px) clamp(24px, 4vw, 60px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .opt2-form-inner {
+        width: 100%;
+        max-width: 580px;
+      }
+      .opt2-legal {
+        margin-top: auto;
+        padding-top: 16px;
+        font-size: 12.5px;
+        color: var(--ink-400);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+      }
+      .opt2-legal a {
+        color: var(--ink-600);
+        text-decoration: none;
+      }
+      .frame.is-mobile .opt2-body {
+        grid-template-columns: 1fr;
+      }
+      .frame.is-mobile .opt2-left {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 24px 18px;
+      }
+      .frame.is-mobile .opt2-right {
+        padding: 24px 18px 36px;
+      }
+
+      /* =====================================================================
+         OPTION 3: Single Framed Two-Tone Card Centered on Canvas
+         ===================================================================== */
+      .opt3-body {
+        flex: 1;
+        min-height: 0;
+        background: var(--canvas);
+        display: flex;
+        align-items: center;
+        padding: clamp(18px, 2.5vw, 32px) clamp(20px, 4vw, 48px);
+      }
+      .opt3-shell {
+        width: 100%;
+        max-width: 1140px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: minmax(0, 41%) minmax(0, 59%);
+        border: 1px solid var(--line);
+        border-radius: 26px;
+        overflow: hidden;
+        background: #fff;
+      }
+      .opt3-left {
+        background: var(--blue-50);
+        border-right: 1px solid var(--line);
+        padding: clamp(24px, 3vw, 38px);
+        display: flex;
+        flex-direction: column;
+      }
+      .opt3-right {
+        padding: clamp(24px, 3vw, 38px);
+      }
+      .opt3-socials {
+        margin-top: auto;
+        padding-top: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .opt3-socials a {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--ink-700);
+        background: #fff;
+        border: 1px solid var(--line);
+        padding: 5px 12px;
+        border-radius: 999px;
+        text-decoration: none;
+      }
+      .opt3-socials a:hover {
+        border-color: var(--blue-200);
+        color: var(--blue-700);
+      }
+      .frame.is-mobile .opt3-body {
+        display: block;
+        padding: 16px;
+      }
+      .frame.is-mobile .opt3-shell {
+        grid-template-columns: 1fr;
+        border-radius: 20px;
+      }
+      .frame.is-mobile .opt3-left {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      /* =====================================================================
+         OPTION 4: Contained Deep-Navy Card + Flat White Form Card
+         ===================================================================== */
+      .opt4-body {
+        flex: 1;
+        min-height: 0;
+        background: var(--canvas);
+        display: flex;
+        align-items: center;
+        padding: clamp(18px, 2.5vw, 32px) clamp(20px, 4vw, 48px);
+      }
+      .opt4-grid {
+        width: 100%;
+        max-width: 1140px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: minmax(0, 42%) minmax(0, 58%);
+        gap: 20px;
+        align-items: stretch;
+      }
+      .opt4-navy {
+        background: var(--blue-900);
+        color: #fff;
+        border-radius: 26px;
+        padding: clamp(24px, 3vw, 36px);
+        display: flex;
+        flex-direction: column;
+      }
+      .opt4-navy .crumbs {
+        color: rgb(255 255 255 / 0.55);
+      }
+      .opt4-navy .h1 {
+        color: #fff;
+      }
+      .opt4-navy .lead {
+        color: rgb(255 255 255 / 0.72);
+      }
+      .opt4-navy .dir-row {
+        border-top-color: rgb(255 255 255 / 0.12);
+      }
+      .opt4-navy .dir-ico {
+        background: rgb(255 255 255 / 0.1);
+        border-color: rgb(255 255 255 / 0.1);
+        color: var(--sky-200);
+      }
+      .opt4-navy .dir-row small {
+        color: var(--blue-200);
+      }
+      .opt4-navy .dir-row a,
+      .opt4-navy .dir-row p {
+        color: #fff;
+      }
+      .opt4-navy .dir-row .sub {
+        color: rgb(255 255 255 / 0.68);
+      }
+      .opt4-actions {
+        margin-top: auto;
+        padding-top: 12px;
+      }
+      .opt4-form {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 26px;
+        padding: clamp(24px, 3vw, 36px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .frame.is-mobile .opt4-body {
+        display: block;
+        padding: 16px;
+      }
+      .frame.is-mobile .opt4-grid {
+        grid-template-columns: 1fr;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="switcher">
+      <div class="switcher__inner">
+        <div class="switcher__brand">
+          <span class="switcher__badge">1-SCREEN CONTACT</span>
+          <span>No Scroll (Desktop) · Zero Duplication</span>
+        </div>
+
+        <div class="switcher__tabs" role="tablist">
+          <button class="switcher__tab is-active" data-target="opt1">
+            1. Unified Blue Canvas (Recommended)
+          </button>
+          <button class="switcher__tab" data-target="opt2">
+            2. Clean Light Split (No Card Box)
+          </button>
+          <button class="switcher__tab" data-target="opt3">
+            3. Single Framed Two-Tone Card
+          </button>
+          <button class="switcher__tab" data-target="opt4">
+            4. Contained Deep-Navy + White Card
+          </button>
+        </div>
+
+        <div class="switcher__viewport">
+          <button class="switcher__vp-btn is-active" data-vp="desktop">Desktop 1440×800</button>
+          <button class="switcher__vp-btn" data-vp="laptop">Laptop 1280×720</button>
+          <button class="switcher__vp-btn" data-vp="mobile">Mobile 396px</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-strip">
+      <div class="note-strip__inner">
+        <div id="note-text">
+          <strong>Option 1 — Unified Soft-Blue Canvas (Recommended):</strong>
+          Navbar melts seamlessly into the entire single-screen soft-blue canvas (matching your
+          other sub-page headers). Each contact item appears once; on mobile the form comes right
+          under the title, followed once by office details.
+        </div>
+        <span class="fit-pill">Fits 100vh · Zero duplication</span>
+      </div>
+    </div>
+
+    <main class="stage">
+      <div class="frame" id="preview-frame">
+        <!-- ===================== OPTION 1 ===================== -->
+        <div class="mockup is-active" id="opt1">
+          <header class="site-nav site-nav--blue">
+            <a class="site-nav__logo" href="#">
+              <img src="./public/logo/sko-logo-full-colour.svg" alt="SKO" />
+            </a>
+            <nav class="site-nav__links">
+              <a href="#">About</a>
+              <a href="#">Our work</a>
+              <a href="#">Impact</a>
+              <a href="#">Activities</a>
+              <span class="site-nav__lang"><b>EN</b> / ខ្មែរ</span>
+              <a href="#" class="is-current">Contact us</a>
+            </nav>
+            <button class="site-nav__burger" aria-label="Menu">☰</button>
+          </header>
+
+          <div class="opt1-body">
+            <div class="opt1-wrap">
+              <div class="opt1-left">
+                <div class="opt1-head">
+                  <div class="crumbs">Home <span>/</span> Contact us</div>
+                  <h1 class="h1">Contact us</h1>
+                  <p class="lead">
+                    Reach our team in Phnom Penh for partnerships, volunteering, safeguarding, or
+                    community programmes.
+                  </p>
+                </div>
+
+                <div class="opt1-dir-wrap">
+                  <div class="dir">
+                    <div class="dir-row">
+                      <span class="dir-ico">✉</span>
+                      <div>
+                        <small>Email</small>
+                        <a href="mailto:info@samatapheapkhnom.org">info@samatapheapkhnom.org</a>
+                      </div>
+                    </div>
+                    <div class="dir-row">
+                      <span class="dir-ico">☎</span>
+                      <div>
+                        <small>Phone</small>
+                        <a href="tel:+85512781203">+855 12 781 203</a>
+                        <span class="sub">Monday–Friday, 8:00–17:00 (ICT)</span>
+                      </div>
+                    </div>
+                    <div class="dir-row">
+                      <span class="dir-ico">⌖</span>
+                      <div>
+                        <small>Office</small>
+                        <p>
+                          Office #8AE1, Street 138, Sangkat Veal Vong,<br />
+                          Khan 7 Makara, Phnom Penh, Cambodia
+                        </p>
+                        <a class="map-link" href="#">Open in Google Maps →</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="opt1-card">
+                <h2 class="card-title">Send us a message</h2>
+                <p class="card-sub">We reply within two working days.</p>
+
+                <form class="f-stack" onsubmit="return false">
+                  <div class="f-grid-2">
+                    <div class="f-field">
+                      <label class="f-label">Your name</label>
+                      <input class="f-input" type="text" placeholder="Full name" />
+                    </div>
+                    <div class="f-field">
+                      <label class="f-label">Preferred reply</label>
+                      <div class="seg-toggle" data-seg>
+                        <button type="button" class="is-selected">Email</button>
+                        <button type="button">Phone</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="f-grid-2">
+                    <div class="f-field">
+                      <label class="f-label">Email</label>
+                      <input class="f-input" type="email" placeholder="you@example.org" />
+                    </div>
+                    <div class="f-field">
+                      <label class="f-label">Country</label>
+                      <select class="f-select">
+                        <option>Cambodia</option>
+                        <option>United States</option>
+                        <option>United Kingdom</option>
+                        <option>Australia</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="f-field">
+                    <label class="f-label">What can we help with?</label>
+                    <div class="topic-pills" data-pills>
+                      <button type="button" class="topic-pill is-selected">Partnership</button>
+                      <button type="button" class="topic-pill">Funding</button>
+                      <button type="button" class="topic-pill">Volunteer</button>
+                      <button type="button" class="topic-pill">Report a concern</button>
+                      <button type="button" class="topic-pill">Media</button>
+                      <button type="button" class="topic-pill">Others</button>
+                    </div>
+                  </div>
+
+                  <div class="f-field">
+                    <label class="f-label">Message</label>
+                    <textarea
+                      class="f-textarea"
+                      placeholder="Tell us how we can help..."
+                    ></textarea>
+                  </div>
+
+                  <div class="f-foot">
+                    <p class="f-note">Protected by Cloudflare Turnstile</p>
+                    <button type="submit" class="btn btn-primary">Send message</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================== OPTION 2 ===================== -->
+        <div class="mockup" id="opt2">
+          <header class="site-nav">
+            <a class="site-nav__logo" href="#">
+              <img src="./public/logo/sko-logo-full-colour.svg" alt="SKO" />
+            </a>
+            <nav class="site-nav__links">
+              <a href="#">About</a>
+              <a href="#">Our work</a>
+              <a href="#">Impact</a>
+              <a href="#">Activities</a>
+              <span class="site-nav__lang"><b>EN</b> / ខ្មែរ</span>
+              <a href="#" class="is-current">Contact us</a>
+            </nav>
+            <button class="site-nav__burger" aria-label="Menu">☰</button>
+          </header>
+
+          <div class="opt2-body">
+            <div class="opt2-left">
+              <div class="crumbs">Home <span>/</span> Contact us</div>
+              <h1 class="h1">Contact us</h1>
+              <p class="lead">
+                Reach our team in Phnom Penh for partnerships, volunteering, or programme questions.
+              </p>
+
+              <div class="dir">
+                <div class="dir-row">
+                  <span class="dir-ico">✉</span>
+                  <div>
+                    <small>Email</small>
+                    <a href="mailto:info@samatapheapkhnom.org">info@samatapheapkhnom.org</a>
+                  </div>
+                </div>
+                <div class="dir-row">
+                  <span class="dir-ico">☎</span>
+                  <div>
+                    <small>Phone</small>
+                    <a href="tel:+85512781203">+855 12 781 203</a>
+                    <span class="sub">Monday–Friday, 8:00–17:00 (ICT)</span>
+                  </div>
+                </div>
+                <div class="dir-row">
+                  <span class="dir-ico">⌖</span>
+                  <div>
+                    <small>Office</small>
+                    <p>
+                      Office #8AE1, Street 138, Sangkat Veal Vong,<br />
+                      Khan 7 Makara, Phnom Penh, Cambodia
+                    </p>
+                    <a class="map-link" href="#">Open in Google Maps →</a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="opt2-legal">
+                <span>© 2026 SKO</span>
+                <a href="#">Privacy</a>
+                <a href="#">Safeguarding</a>
+              </div>
+            </div>
+
+            <div class="opt2-right">
+              <div class="opt2-form-inner">
+                <h2 class="card-title">Send us a message</h2>
+                <p class="card-sub">Our coordination team responds within two working days.</p>
+
+                <form class="f-stack" onsubmit="return false">
+                  <div class="f-grid-2">
+                    <div class="f-field">
+                      <label class="f-label">Your name</label>
+                      <input class="f-input" type="text" placeholder="Full name" />
+                    </div>
+                    <div class="f-field">
+                      <label class="f-label">Preferred reply</label>
+                      <div class="seg-toggle" data-seg>
+                        <button type="button" class="is-selected">Email</button>
+                        <button type="button">Phone</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="f-grid-2">
+                    <div class="f-field">
+                      <label class="f-label">Email</label>
+                      <input class="f-input" type="email" placeholder="you@example.org" />
+                    </div>
+                    <div class="f-field">
+                      <label class="f-label">Country</label>
+                      <select class="f-select">
+                        <option>Cambodia</option>
+                        <option>United States</option>
+                        <option>United Kingdom</option>
+                        <option>Australia</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="f-field">
+                    <label class="f-label">What can we help with?</label>
+                    <select class="f-select">
+                      <option>Partnership</option>
+                      <option>Funding</option>
+                      <option>Volunteer</option>
+                      <option>Report a concern</option>
+                      <option>Media</option>
+                      <option>Others</option>
+                    </select>
+                  </div>
+
+                  <div class="f-field">
+                    <label class="f-label">Message</label>
+                    <textarea
+                      class="f-textarea"
+                      placeholder="Write your message here..."
+                    ></textarea>
+                  </div>
+
+                  <div class="f-foot">
+                    <p class="f-note">Protected by Cloudflare Turnstile</p>
+                    <button type="submit" class="btn btn-primary">Send message</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================== OPTION 3 ===================== -->
+        <div class="mockup" id="opt3">
+          <header class="site-nav">
+            <a class="site-nav__logo" href="#">
+              <img src="./public/logo/sko-logo-full-colour.svg" alt="SKO" />
+            </a>
+            <nav class="site-nav__links">
+              <a href="#">About</a>
+              <a href="#">Our work</a>
+              <a href="#">Impact</a>
+              <a href="#">Activities</a>
+              <span class="site-nav__lang"><b>EN</b> / ខ្មែរ</span>
+              <a href="#" class="is-current">Contact us</a>
+            </nav>
+            <button class="site-nav__burger" aria-label="Menu">☰</button>
+          </header>
+
+          <div class="opt3-body">
+            <div class="opt3-shell">
+              <div class="opt3-left">
+                <div class="crumbs">Home <span>/</span> Contact us</div>
+                <h1 class="h1" style="font-size: clamp(28px, 2.8vw, 40px)">Contact us</h1>
+                <p class="lead">Direct details for our Phnom Penh office team.</p>
+
+                <div class="dir" style="margin-top: 18px">
+                  <div class="dir-row">
+                    <span class="dir-ico">✉</span>
+                    <div>
+                      <small>Email</small>
+                      <a href="mailto:info@samatapheapkhnom.org">info@samatapheapkhnom.org</a>
+                    </div>
+                  </div>
+                  <div class="dir-row">
+                    <span class="dir-ico">☎</span>
+                    <div>
+                      <small>Phone</small>
+                      <a href="tel:+85512781203">+855 12 781 203</a>
+                      <span class="sub">Mon–Fri, 8:00–17:00 (ICT)</span>
+                    </div>
+                  </div>
+                  <div class="dir-row">
+                    <span class="dir-ico">⌖</span>
+                    <div>
+                      <small>Office</small>
+                      <p>Office #8AE1, Street 138, Sangkat Veal Vong, Phnom Penh</p>
+                      <a class="map-link" href="#">Open in Google Maps →</a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="opt3-socials">
+                  <a href="#">Facebook</a>
+                  <a href="#">Instagram</a>
+                  <a href="#">WhatsApp</a>
+                  <a href="#">Telegram</a>
+                </div>
+              </div>
+
+              <div class="opt3-right">
+                <h2 class="card-title">Send us a message</h2>
+                <p class="card-sub">We reply within two working days.</p>
+
+                <form class="f-stack" onsubmit="return false">
+                  <div class="f-grid-2">
+                    <div class="f-field">
+                      <label class="f-label">Your name</label>
+                      <input class="f-input" type="text" placeholder="Full name" />
+                    </div>
+                    <div class="f-field">
+                      <label class="f-label">Preferred reply</label>
+                      <div class="seg-toggle" data-seg>
+                        <button type="button" class="is-selected">Email</button>
+                        <button type="button">Phone</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="f-grid-2">
+                    <div class="f-field">
+                      <label class="f-label">Email</label>
+                      <input class="f-input" type="email" placeholder="you@example.org" />
+                    </div>
+                    <div class="f-field">
+                      <label class="f-label">Country</label>
+                      <select class="f-select">
+                        <option>Cambodia</option>
+                        <option>United States</option>
+                        <option>United Kingdom</option>
+                        <option>Australia</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="f-field">
+                    <label class="f-label">What can we help with?</label>
+                    <div class="topic-pills" data-pills>
+                      <button type="button" class="topic-pill is-selected">Partnership</button>
+                      <button type="button" class="topic-pill">Funding</button>
+                      <button type="button" class="topic-pill">Volunteer</button>
+                      <button type="button" class="topic-pill">Report a concern</button>
+                      <button type="button" class="topic-pill">Media</button>
+                      <button type="button" class="topic-pill">Others</button>
+                    </div>
+                  </div>
+
+                  <div class="f-field">
+                    <label class="f-label">Message</label>
+                    <textarea
+                      class="f-textarea"
+                      placeholder="Tell us how we can help..."
+                    ></textarea>
+                  </div>
+
+                  <div class="f-foot">
+                    <p class="f-note">Protected by Cloudflare Turnstile</p>
+                    <button type="submit" class="btn btn-primary">Send message</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===================== OPTION 4 ===================== -->
+        <div class="mockup" id="opt4">
+          <header class="site-nav">
+            <a class="site-nav__logo" href="#">
+              <img src="./public/logo/sko-logo-full-colour.svg" alt="SKO" />
+            </a>
+            <nav class="site-nav__links">
+              <a href="#">About</a>
+              <a href="#">Our work</a>
+              <a href="#">Impact</a>
+              <a href="#">Activities</a>
+              <span class="site-nav__lang"><b>EN</b> / ខ្មែរ</span>
+              <a href="#" class="is-current">Contact us</a>
+            </nav>
+            <button class="site-nav__burger" aria-label="Menu">☰</button>
+          </header>
+
+          <div class="opt4-body">
+            <div class="opt4-grid">
+              <div class="opt4-navy">
+                <div class="crumbs">Home <span>/</span> Contact us</div>
+                <h1 class="h1" style="font-size: clamp(28px, 2.8vw, 40px)">Contact us</h1>
+                <p class="lead">
+                  Reach Samatapheap Khnom Organization directly at our Phnom Penh office.
+                </p>
+
+                <div class="dir" style="margin-top: 18px">
+                  <div class="dir-row">
+                    <span class="dir-ico">✉</span>
+                    <div>
+                      <small>Email</small>
+                      <a href="mailto:info@samatapheapkhnom.org">info@samatapheapkhnom.org</a>
+                    </div>
+                  </div>
+                  <div class="dir-row">
+                    <span class="dir-ico">☎</span>
+                    <div>
+                      <small>Phone</small>
+                      <a href="tel:+85512781203">+855 12 781 203</a>
+                      <span class="sub">Monday–Friday, 8:00–17:00 (ICT)</span>
+                    </div>
+                  </div>
+                  <div class="dir-row">
+                    <span class="dir-ico">⌖</span>
+                    <div>
+                      <small>Office</small>
+                      <p>Office #8AE1, Street 138, Sangkat Veal Vong, Khan 7 Makara, Phnom Penh</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="opt4-actions">
+                  <a href="#" class="btn btn-inverse-ghost">Open in Google Maps →</a>
+                </div>
+              </div>
+
+              <div class="opt4-form">
+                <h2 class="card-title">Send us a message</h2>
+                <p class="card-sub">We reply within two working days.</p>
+
+                <form class="f-stack" onsubmit="return false">
+                  <div class="f-grid-2">
+                    <div class="f-field">
+                      <label class="f-label">Your name</label>
+                      <input class="f-input" type="text" placeholder="Full name" />
+                    </div>
+                    <div class="f-field">
+                      <label class="f-label">Preferred reply</label>
+                      <div class="seg-toggle" data-seg>
+                        <button type="button" class="is-selected">Email</button>
+                        <button type="button">Phone</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="f-grid-2">
+                    <div class="f-field">
+                      <label class="f-label">Email</label>
+                      <input class="f-input" type="email" placeholder="you@example.org" />
+                    </div>
+                    <div class="f-field">
+                      <label class="f-label">Country</label>
+                      <select class="f-select">
+                        <option>Cambodia</option>
+                        <option>United States</option>
+                        <option>United Kingdom</option>
+                        <option>Australia</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="f-field">
+                    <label class="f-label">What can we help with?</label>
+                    <select class="f-select">
+                      <option>Partnership</option>
+                      <option>Funding</option>
+                      <option>Volunteer</option>
+                      <option>Report a concern</option>
+                      <option>Media</option>
+                      <option>Others</option>
+                    </select>
+                  </div>
+
+                  <div class="f-field">
+                    <label class="f-label">Message</label>
+                    <textarea
+                      class="f-textarea"
+                      placeholder="Tell us how we can help..."
+                    ></textarea>
+                  </div>
+
+                  <div class="f-foot">
+                    <p class="f-note">Protected by Cloudflare Turnstile</p>
+                    <button type="submit" class="btn btn-primary">Send message</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const notes = {
+        opt1: '<strong>Option 1 — Unified Soft-Blue Canvas (Recommended):</strong> Navbar melts seamlessly into the full-viewport soft-blue surface (matching your sub-page headers). Each contact detail appears once; on mobile the form sits directly under the title, followed once by office details.',
+        opt2: '<strong>Option 2 — Clean Light Split (No Card Box):</strong> Full-screen two-tone split (soft blue left, pure white form directly on the canvas on the right) — ultra-clean editorial layout with zero nested cards and zero duplicated info.',
+        opt3: '<strong>Option 3 — Single Framed Two-Tone Card:</strong> One centered flat container (soft-blue info + social pills on the left, white form with clickable topic pills on the right) sitting on your clean page canvas.',
+        opt4: '<strong>Option 4 — Contained Deep-Navy + White Card:</strong> Keeps the bold dark-navy contrast from your current contact page, refined into two flat shadow-free rounded cards with a frosted pill Maps CTA and zero butterfly watermark.',
+      };
+
+      document.querySelectorAll('.switcher__tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.target;
+          document.querySelectorAll('.switcher__tab').forEach((b) => b.classList.remove('is-active'));
+          document.querySelectorAll('.mockup').forEach((m) => m.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          document.getElementById(target).classList.add('is-active');
+          document.getElementById('note-text').innerHTML = notes[target];
+        });
+      });
+
+      const frame = document.getElementById('preview-frame');
+      document.querySelectorAll('.switcher__vp-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.switcher__vp-btn').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          frame.classList.remove('is-laptop', 'is-mobile');
+          if (btn.dataset.vp === 'laptop') frame.classList.add('is-laptop');
+          if (btn.dataset.vp === 'mobile') frame.classList.add('is-mobile');
+        });
+      });
+
+      document.querySelectorAll('[data-seg]').forEach((seg) => {
+        seg.addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          seg.querySelectorAll('button').forEach((x) => x.classList.remove('is-selected'));
+          b.classList.add('is-selected');
+        });
+      });
+
+      document.querySelectorAll('[data-pills]').forEach((group) => {
+        group.addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          group.querySelectorAll('button').forEach((x) => x.classList.remove('is-selected'));
+          b.classList.add('is-selected');
+        });
+      });
+    </script>
+  </body>
+</html>

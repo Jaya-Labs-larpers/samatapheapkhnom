@@ -33,7 +33,7 @@ const STRINGS = {
  * Minimal DOM stand-ins for what the submit handler touches: the form with
  * its fields, the status line, the submit button and the toast.
  */
-function harness({ enabled = true, reply, status = 200, network } = {}) {
+function harness({ enabled = true, reply, status = 200, network, phone = '', dial = '+855' } = {}) {
   class HTMLElement {
     constructor() {
       this.attributes = {};
@@ -53,6 +53,7 @@ function harness({ enabled = true, reply, status = 200, network } = {}) {
   const fields = [
     field('name', 'Reviewer'),
     field('email', 'review@example.org'),
+    field('phone', phone),
     field('message', 'A message long enough to pass the schema.'),
     field('company_website', ''),
     field('cf-turnstile-response', 'token'),
@@ -81,6 +82,7 @@ function harness({ enabled = true, reply, status = 200, network } = {}) {
     querySelector: (selector) => {
       if (selector === '.form-status') return statusLine;
       if (selector === 'button[type="submit"]') return button;
+      if (selector === '[data-phone-code]') return { textContent: dial };
       if (selector === '.cf-turnstile') return null;
       return null;
     },
@@ -219,8 +221,11 @@ test('the confirmation retreats on its own', async () => {
   assert.equal(h.toast.hidden, true, 'then it leaves the layout');
 });
 
-test('field errors mark the field, explain in the visitor\'s language and do not confirm', async () => {
-  const h = harness({ status: 400, reply: { ok: false, fieldErrors: { email: 'email', message: 'too_short' } } });
+test("field errors mark the field, explain in the visitor's language and do not confirm", async () => {
+  const h = harness({
+    status: 400,
+    reply: { ok: false, fieldErrors: { email: 'email', message: 'too_short' } },
+  });
   await h.submit();
 
   assert.equal(h.toast.hidden, true, 'nothing was sent, so nothing is confirmed');
@@ -284,4 +289,18 @@ test('a second submit after an error clears the previous marks', async () => {
   const name2 = h2.fields.find((field) => field.name === 'name');
   assert.equal(name2.attributes['aria-invalid'], undefined);
   assert.equal(h2.statusLine.hidden, true);
+});
+
+test('phone numbers pick up the selected dial code without sending a bare prefix when blank', async () => {
+  const empty = harness({ reply: { ok: true }, phone: '', dial: '+855' });
+  await empty.submit();
+  assert.equal(JSON.parse(empty.requests[0].options.body).phone, '');
+
+  const local = harness({ reply: { ok: true }, phone: '12 345 678', dial: '+855' });
+  await local.submit();
+  assert.equal(JSON.parse(local.requests[0].options.body).phone, '+855 12 345 678');
+
+  const international = harness({ reply: { ok: true }, phone: '+33 6 12 34 56 78', dial: '+855' });
+  await international.submit();
+  assert.equal(JSON.parse(international.requests[0].options.body).phone, '+33 6 12 34 56 78');
 });

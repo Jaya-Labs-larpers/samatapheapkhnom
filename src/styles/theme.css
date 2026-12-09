@@ -17,11 +17,12 @@
   /* ---------------------------------------------------------------------
      SURFACES — the site is white. Everything else is a hairline or a tint.
      --------------------------------------------------------------------- */
-  --color-canvas: #ffffff;
+  --color-canvas: #f8fafc;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f5f7fd; /* section banding — cool white */
-  --color-surface-sunken: #e7ebf7; /* image placeholder wells, bar tracks */
-  --color-surface-inverse: #14235c; /* footer, one CTA band. Used twice, max */
+  --color-surface-subtle: #eaf0f5;
+  --color-surface-sunken: #e1e8f0;
+  --color-footer: var(--color-canvas);
+  --color-surface-inverse: #0b1b30;
 
   /* ---------------------------------------------------------------------
      INK — blue-black, so text sits in the same family as the brand
@@ -81,15 +82,15 @@
      TYPE FAMILIES
      Khmer is not a fallback. It leads its own stack.
      --------------------------------------------------------------------- */
+  /* Titles, text and the navbar share one face: Inter, with Noto Sans Khmer. */
   --font-sans:
-    'Noto Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Noto Sans Khmer', sans-serif;
-  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', 'Noto Sans Khmer', serif;
-  /* Noto Sans Khmer only covers the Khmer block, so Khmer pages fall through to
-     Noto Sans for the Latin they carry (the org's Latin name, numerals). */
-  --font-khmer: 'Noto Sans Khmer', 'Noto Sans', 'Khmer UI', 'Leelawadee UI', sans-serif;
+    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Noto Sans Khmer', sans-serif;
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', 'Noto Serif Khmer', serif;
+  /* The Khmer files only cover the Khmer block, so Khmer pages fall through to
+     Inter/Newsreader for the Latin they carry (the org's Latin name, numerals). */
+  --font-khmer: 'Noto Sans Khmer', 'Inter', 'Khmer UI', 'Leelawadee UI', sans-serif;
+  --font-khmer-display: var(--font-khmer);
   --font-display: var(--font-sans);
-  --font-hero: var(--font-serif);
-  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
 
   /* ---------------------------------------------------------------------
      TYPE SCALE — fluid, clamped. Base 17px from 640px up; phones step the
@@ -136,9 +137,9 @@
   --text-xs: 0.875rem;
   --text-xs--line-height: 1.45;
 
-  --text-eyebrow: 0.75rem;
+  --text-eyebrow: 0.875rem;
   --text-eyebrow--line-height: 1.2;
-  --text-eyebrow--letter-spacing: 0.12em;
+  --text-eyebrow--letter-spacing: normal;
 
   --text-stat: clamp(1.75rem, 1.1rem + 3.4vw, 4rem);
   --text-stat--line-height: 1;
@@ -157,18 +158,32 @@
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
+  --radius-card: 1.125rem;
   --radius-2xl: 1.5rem;
-  --radius-cta: 1rem;
+  --radius-cta: 9999px;
 
-  --shadow-xs: 0 1px 2px rgb(14 21 51 / 0.05);
-  --shadow-sm: 0 1px 3px rgb(14 21 51 / 0.06), 0 1px 2px rgb(14 21 51 / 0.04);
-  --shadow-md: 0 4px 14px rgb(14 21 51 / 0.07);
-  --shadow-lg: 0 12px 32px rgb(14 21 51 / 0.1);
-  --shadow-overlay: 0 24px 64px rgb(14 21 51 / 0.22);
+  --gradient-brand: linear-gradient(125deg, #0b1b30 0%, #0962b7 52%, #19a8d6 100%);
+  --gradient-horizon: linear-gradient(
+    180deg,
+    #249ad2 0%,
+    #0f5ea8 16%,
+    #0b2f5a 40%,
+    #071528 72%,
+    #06101f 100%
+  );
 
+  --shadow-xs: 0 1px 2px rgb(11 27 48 / 0.04);
+  --shadow-sm: 0 1px 3px rgb(11 27 48 / 0.05), 0 1px 2px rgb(11 27 48 / 0.04);
+  --shadow-card: 0 1px 2px rgb(11 27 48 / 0.04), 0 14px 40px -24px rgb(11 27 48 / 0.24);
+  --shadow-card-hover: 0 2px 6px rgb(11 27 48 / 0.06), 0 22px 48px -22px rgb(11 27 48 / 0.3);
+  --shadow-md: 0 4px 14px rgb(11 27 48 / 0.07);
+  --shadow-lg: 0 12px 32px rgb(11 27 48 / 0.12);
+  --shadow-overlay: 0 24px 64px rgb(11 27 48 / 0.24);
+
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-ui: 380ms;
+  --duration-ui: 300ms;
   --duration-fast: 240ms;
   --duration-base: 360ms;
   --duration-slow: 520ms;
@@ -204,7 +219,7 @@
     --gutter-left: max(var(--spacing-gutter), var(--safe-left));
     --gutter-right: max(var(--spacing-gutter), var(--safe-right));
 
-    --header-h: calc(79px + var(--safe-top));
+    --header-h: calc(82px + var(--safe-top));
 
     /*
      * THE MEASURE — one column width for every piece of running text on the
@@ -241,7 +256,7 @@
   }
   @media (width >= 62rem) {
     :root {
-      --header-h: calc(84px + var(--safe-top));
+      --header-h: calc(96px + var(--safe-top));
     }
   }
   @media (orientation: landscape) and (height <= 32rem) {
@@ -280,28 +295,16 @@
     text-rendering: optimizeLegibility;
   }
 
-  h2,
+  h1,
+  h2 {
+    color: var(--color-ink-900);
+    font-weight: 500;
+    font-family: var(--font-display);
+  }
   h3,
   h4 {
     color: var(--color-ink-900);
     font-weight: 600;
-  }
-  h1 {
-    color: var(--color-ink-900);
-    font-weight: 600;
-    font-family: var(--font-display);
-  }
-
-  /* Reading text is serif; headings, navigation, labels and controls stay sans. */
-  .prose,
-  .sk-lead,
-  .sk-text,
-  .sk-quote,
-  .story-band p,
-  .contact-next__steps,
-  .contact-next__block,
-  .safeguarding-panel__body {
-    font-family: var(--font-serif);
   }
 
   /* --------------------------------------------------------------------
@@ -326,14 +329,19 @@
   :lang(km) h2,
   :lang(km) h3,
   :lang(km) h4 {
+    font-family: var(--font-khmer-display);
     line-height: 1.5;
     letter-spacing: normal;
   }
   :lang(km) h1 {
     font-weight: 700;
   }
+  :lang(km) h2 {
+    font-weight: 600;
+  }
   :lang(km) .uppercase,
   :lang(km) [class*='eyebrow'] {
+    font-family: var(--font-khmer);
     text-transform: none;
     letter-spacing: normal;
   }
@@ -375,8 +383,8 @@
    Khmer file beyond the language-toggle label, which loads lazily.
    ========================================================================= */
 @font-face {
-  font-family: 'Noto Sans';
-  src: url('/fonts/noto-sans-latin-ext.woff2') format('woff2');
+  font-family: 'Inter';
+  src: url('/fonts/inter-latin-ext.woff2') format('woff2');
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
@@ -386,8 +394,8 @@
     U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Noto Sans';
-  src: url('/fonts/noto-sans-latin.woff2') format('woff2');
+  font-family: 'Inter';
+  src: url('/fonts/inter-latin.woff2') format('woff2');
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
@@ -396,8 +404,19 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Source Serif 4';
-  src: url('/fonts/source-serif-4-latin.woff2') format('woff2');
+  font-family: 'Newsreader';
+  src: url('/fonts/newsreader-latin-ext.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('/fonts/newsreader-latin.woff2') format('woff2');
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
@@ -408,6 +427,14 @@
 @font-face {
   font-family: 'Noto Sans Khmer';
   src: url('/fonts/noto-sans-khmer.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'Noto Serif Khmer';
+  src: url('/fonts/noto-serif-khmer.woff2') format('woff2');
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;

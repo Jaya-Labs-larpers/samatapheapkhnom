@@ -60,7 +60,7 @@ const ordered = [...partners].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
           ))}
         </ul>
         <a href={localizePath('/partners', lang)} class="d-link">
-          <span lang={tLang(lang, 'allPartners')}>{t(lang, 'allPartners')}</span> →
+          <span lang={tLang(lang, 'allPartners')}>{t(lang, 'allPartners')}</span>
         </a>
       </div>
     </section>
@@ -89,8 +89,8 @@ const ordered = [...partners].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     font-family: var(--font-sans);
     font-size: 15px;
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: normal;
+    text-transform: none;
     color: var(--color-ink-400);
     text-align: center;
   }

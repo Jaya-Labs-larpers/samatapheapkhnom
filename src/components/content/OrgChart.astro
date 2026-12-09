@@ -50,7 +50,7 @@ const hasTextVersion = Object.values(chart.textVersion ?? {}).some(
 }
 {
   hasChartImage && (
-    <figure class="reveal m-0 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-line)] bg-white">
+    <figure class="m-0 overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-line)] bg-white">
       <button
         type="button"
         id="orgchart-open"
@@ -108,7 +108,7 @@ const hasTextVersion = Object.values(chart.textVersion ?? {}).some(
         </span>
       </summary>
       <div class="px-4.5 pb-4.5">
-        <RichText blocks={chart.textVersion} lang={lang} class="max-w-none text-[15px]" />
+        <RichText blocks={chart.textVersion} lang={lang} class="max-w-none" />
       </div>
     </details>
   )
