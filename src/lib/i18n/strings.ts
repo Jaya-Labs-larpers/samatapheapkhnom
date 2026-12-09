@@ -63,6 +63,13 @@ const en = {
   directorMessage: 'Message from the Director',
   orgStructure: 'SKO’s Structure',
   ourTeam: 'Our team',
+  teamTabListLabel: 'Departments',
+  teamTabPrograms: 'Programs',
+  teamTabProjects: 'Projects',
+  teamTabField: 'Field Team',
+  teamTabFinance: 'Finance',
+  teamVolunteerTitle: 'Volunteer & Internship',
+  teamVolunteerSub: 'Open for volunteers and interns',
   aboutApproach: 'Our approach',
   aboutPartnerships: 'Partnerships',
   aboutLeadership: 'Leadership and governance',
@@ -71,11 +78,12 @@ const en = {
   relatedProgram: 'Related program',
   programLabel: 'Program',
   otherPrograms: 'Other programs',
+  ourImpact: 'Our impact',
   resultsAtAGlance: 'Results at a glance',
   allActivities: 'All activities',
 
   // --- Page titles (section indexes; page bodies come from the CMS) ---------
-  pageActivities: 'Family strengthening in action: activities & news',
+  pageActivities: 'Activities',
   pagePrograms: 'Our family support programs',
   pageImpact: 'Impact & results',
   pageReports: 'Annual reports & financials',
@@ -181,14 +189,14 @@ const en = {
   introPrograms:
     "SKO runs four family support programs in Phnom Penh's urban poor communities, all delivered through one approach, the Family Development Program: social work services so that a child grows up safe, in a family, in their own community.",
   introActivities:
-    "News from SKO's family strengthening programs in Phnom Penh: community counselling, [family counselling](/programs/housing-and-living-conditions-hali/) at home, training with local authorities, and stories from the families we work with, month by month.",
+    "Family strengthening in action: news from SKO's programs in Phnom Penh, including community counselling, [family counselling](/programs/housing-and-living-conditions-hali/) at home, training with local authorities, and stories from the families we work with, month by month.",
   introImpact: 'What we have done, how we count it, and what the families we work with say.',
   introReports:
     'SKO publishes its annual reports, audited financial statements and its Safeguarding & Child Protection Policy in full. Registered with the Ministry of Interior since 2007, we account for our social work as an [NGO in Cambodia](/faq/) to the families we serve, our partners and our donors.',
   introPartners:
     "SKO's NGO work in Cambodia is delivered with international NGOs, foundations, UN agencies and government partners: Planète Enfants & Développement, Family Fund for Children Organization, UNOPS (Cities Alliance) and the Swiss Agency for Development and Cooperation. As a [social work NGO](/about/) we hold quarterly meetings with partners to work through shared challenges.",
   introContact:
-    'SKO is a local NGO in Phnom Penh, Cambodia: visit us at Office #8AE1, Street 138, Sangkat Veal Vong, Khan 7 Makara, call {phone}, or send a message about [our family support programs](/programs/), [partnerships](/partners/) or volunteering. We read every message.',
+    'SKO is a local NGO in Phnom Penh, Cambodia: visit us at Office #8AE1, Street 138, Sangkat Veal Vong, Khan 7 Makara, call {phone}, or send a message about [our family support programs](/programs/), partnerships or volunteering. We read every message.',
   ctaHomeTitle: 'Want to learn more about SKO?',
   ctaAboutTitle: 'Questions about how we work?',
   ctaAboutBody:
@@ -199,6 +207,7 @@ const en = {
   ctaPartnersTitle: 'Fund or partner with our community development work.',
   viewOnGoogleMaps: 'Open in Google Maps',
   mapCityLabel: 'Phnom Penh',
+  mapWhereHeading: 'Our location',
   contactCall: 'Call',
   contactCallAction: 'Tap to call',
   contactEmail: 'Email',
@@ -258,6 +267,39 @@ const en = {
   languageEnglish: 'English',
   languageKhmer: 'Khmer',
   publishedOn: 'Published',
+
+  // --- Reports & Safeguarding editorial copy --------------------------------
+  reportsOverviewTitle: 'Accountability & governance',
+  reportsOverviewLead:
+    'SKO is registered with the Cambodian Ministry of Interior under Permit No. 457 (សជណ) since 20 April 2007. We publish our annual programme reports, independent financial audits, and core policies openly for the families we serve, our local partners, and our donors.',
+  reportsItem1Title: 'Annual programme reports',
+  reportsItem1Body:
+    'Activities, family outcomes, and lessons learned across our four Family Development Programs in 14 Khans and 105 Sangkats of Phnom Penh.',
+  reportsItem2Title: 'Audited financial statements',
+  reportsItem2Body:
+    'Independent external financial audits covering donor grants, direct family support spending, and operational accountability.',
+  reportsItem3Title: 'Core organisational policies',
+  reportsItem3Body:
+    'Publicly published safeguarding and child protection standards that guide every staff member, volunteer, and partner.',
+  reportsDocumentsTitle: 'Published documents',
+
+  safeguardingCommitmentTitle: 'Our commitment to keeping children safe',
+  safeguardingCommitmentBody:
+    'Every child has the right to grow up safe from abuse, neglect, and exploitation. SKO maintains a zero-tolerance approach to child harm across all home visits, community sessions, children’s clubs, and partner activities in Phnom Penh.',
+  safeguardingPillar1Title: 'Applies to everyone',
+  safeguardingPillar1Body:
+    'All SKO staff, board members, volunteers, interns, visitors, and partner organisations must follow our Child Safeguarding Policy at all times.',
+  safeguardingPillar2Title: 'Screening & training',
+  safeguardingPillar2Body:
+    'Everyone who may come into contact with children completes safeguarding screening, signs our Code of Conduct, and receives ongoing training.',
+  safeguardingPillar3Title: 'Dignity & privacy',
+  safeguardingPillar3Body:
+    'Case files are kept strictly confidential, and we obtain informed consent before recording or sharing any family story or photograph.',
+  safeguardingReportTitle: 'How to report a concern',
+  safeguardingReportBody:
+    'If you witness, suspect, or hear about any concern regarding a child’s safety or the conduct of anyone connected with SKO, please contact our safeguarding focal point directly. Every report is treated seriously and confidentially.',
+  safeguardingFocalRole: 'Senior Team Leader & Safeguarding Focal Point',
+  safeguardingDocumentTitle: 'Policy document',
 } as const;
 
 export type UIKey = keyof typeof en | keyof typeof redesignEn;
@@ -313,6 +355,13 @@ const km: Record<keyof typeof en, string> = {
   directorMessage: 'សាររបស់នាយកប្រតិបត្តិ',
   orgStructure: 'រចនាសម្ព័ន្ធ SKO',
   ourTeam: 'ក្រុមការងាររបស់យើង',
+  teamTabListLabel: 'ផ្នែកការងារ',
+  teamTabPrograms: 'កម្មវិធី',
+  teamTabProjects: 'គម្រោង',
+  teamTabField: 'ក្រុមសហគមន៍',
+  teamTabFinance: 'ហិរញ្ញវត្ថុ',
+  teamVolunteerTitle: 'អ្នកស្ម័គ្រចិត្ត និងកម្មសិក្សា',
+  teamVolunteerSub: 'បើកទទួលអ្នកស្ម័គ្រចិត្ត និងកម្មសិក្សាការី',
   aboutApproach: 'វិធីសាស្ត្ររបស់យើង',
   aboutPartnerships: 'ភាពជាដៃគូ',
   aboutLeadership: 'ភាពជាអ្នកដឹកនាំ និងអភិបាលកិច្ច',
@@ -321,10 +370,11 @@ const km: Record<keyof typeof en, string> = {
   relatedProgram: 'កម្មវិធីពាក់ព័ន្ធ',
   programLabel: 'កម្មវិធី',
   otherPrograms: 'កម្មវិធីផ្សេងទៀត',
+  ourImpact: 'ផលប្រយោជន៍របស់យើង',
   resultsAtAGlance: 'លទ្ធផលសង្ខេប',
   allActivities: 'សកម្មភាពទាំងអស់',
 
-  pageActivities: 'សកម្មភាព និងព័ត៌មាន',
+  pageActivities: 'សកម្មភាព',
   pagePrograms: 'ការងាររបស់យើង',
   pageImpact: 'លទ្ធផល និងផលប្រយោជន៍',
   pageReports: 'របាយការណ៍ប្រចាំឆ្នាំ និងហិរញ្ញវត្ថុ',
@@ -427,6 +477,7 @@ const km: Record<keyof typeof en, string> = {
   ctaPartnersTitle: 'ធ្វើការជាមួយយើង។',
   viewOnGoogleMaps: 'បើកក្នុង Google Maps',
   mapCityLabel: 'ភ្នំពេញ',
+  mapWhereHeading: 'ទីតាំងរបស់យើង',
   contactCall: 'ទូរស័ព្ទ',
   contactCallAction: 'ចុចដើម្បីហៅ',
   contactEmail: 'អ៊ីមែល',
@@ -486,6 +537,38 @@ const km: Record<keyof typeof en, string> = {
   languageEnglish: 'ភាសាអង់គ្លេស',
   languageKhmer: 'ភាសាខ្មែរ',
   publishedOn: 'ចុះផ្សាយ',
+
+  reportsOverviewTitle: 'គណនេយ្យភាព និងអភិបាលកិច្ច',
+  reportsOverviewLead:
+    'អង្គការ SKO បានចុះបញ្ជីជាមួយក្រសួងមហាផ្ទៃ លិខិតលេខ ៤៥៧ (សជណ) តាំងពីថ្ងៃទី ២០ ខែមេសា ឆ្នាំ ២០០៧។ យើងផ្សព្វផ្សាយរបាយការណ៍កម្មវិធីប្រចាំឆ្នាំ របាយការណ៍សវនកម្មហិរញ្ញវត្ថុឯករាជ្យ និងគោលការណ៍ស្នូលដោយបើកចំហ ជូនគ្រួសារដែលយើងគាំទ្រ ដៃគូ និងម្ចាស់ជំនួយ។',
+  reportsItem1Title: 'របាយការណ៍កម្មវិធីប្រចាំឆ្នាំ',
+  reportsItem1Body:
+    'សកម្មភាព លទ្ធផលគ្រួសារ និងបទពិសោធន៍ការងារ តាមរយៈកម្មវិធីអភិវឌ្ឍន៍គ្រួសារទាំងបួន ក្នុងខណ្ឌទាំង ១៤ និងសង្កាត់ ១០៥ នៃរាជធានីភ្នំពេញ។',
+  reportsItem2Title: 'របាយការណ៍ហិរញ្ញវត្ថុដែលបានធ្វើសវនកម្ម',
+  reportsItem2Body:
+    'សវនកម្មហិរញ្ញវត្ថុឯករាជ្យ ដែលបង្ហាញពីមូលនិធិជំនួយ ការចំណាយលើការគាំទ្រគ្រួសារដោយផ្ទាល់ និងតម្លាភាពប្រតិបត្តិការ។',
+  reportsItem3Title: 'គោលការណ៍ស្នូលរបស់អង្គការ',
+  reportsItem3Body:
+    'គោលការណ៍ការពារកុមារដែលផ្សព្វផ្សាយជាសាធារណៈ សម្រាប់ណែនាំបុគ្គលិក អ្នកស្ម័គ្រចិត្ត និងដៃគូទាំងអស់។',
+  reportsDocumentsTitle: 'ឯកសារដែលបានផ្សព្វផ្សាយ',
+
+  safeguardingCommitmentTitle: 'ការប្តេជ្ញាចិត្តរបស់យើងក្នុងការការពារកុមារ',
+  safeguardingCommitmentBody:
+    'កុមារគ្រប់រូបមានសិទ្ធិធំធាត់ដោយសុវត្ថិភាព ផុតពីការរំលោភបំពាន ការធ្វេសប្រហែស និងការកេងប្រវ័ញ្ច។ អង្គការ SKO អនុវត្តគោលការណ៍មិនអត់ឱនជាដាច់ខាតចំពោះគ្រោះថ្នាក់លើកុមារ ក្នុងរាល់ការចុះសួរសុខទុក្ខគ្រួសារ សកម្មភាពសហគមន៍ ក្លឹបកុមារ និងការងារជាមួយដៃគូ។',
+  safeguardingPillar1Title: 'អនុវត្តចំពោះគ្រប់គ្នា',
+  safeguardingPillar1Body:
+    'បុគ្គលិក ក្រុមប្រឹក្សាភិបាល អ្នកស្ម័គ្រចិត្ត កម្មសិក្សាការី ភ្ញៀវ និងអង្គការដៃគូទាំងអស់ ត្រូវគោរពតាមគោលការណ៍ការពារកុមាររបស់ SKO ជានិច្ច។',
+  safeguardingPillar2Title: 'ការត្រួតពិនិត្យ និងការបណ្តុះបណ្តាល',
+  safeguardingPillar2Body:
+    'អ្នកដែលអាចមានទំនាក់ទំនងជាមួយកុមារ ត្រូវឆ្លងកាត់ការត្រួតពិនិត្យសុវត្ថិភាព ចុះហត្ថលេខាលើក្រមសីលធម៌ និងទទួលការបណ្តុះបណ្តាលជាប្រចាំ។',
+  safeguardingPillar3Title: 'សេចក្តីថ្លៃថ្នូរ និងឯកជនភាព',
+  safeguardingPillar3Body:
+    'ឯកសារករណីគ្រួសារត្រូវបានរក្សាទុកជាការសម្ងាត់ ហើយយើងតែងតែស្នើសុំការយល់ព្រមជាមុន មុននឹងថត ឬចែករំលែករឿងរ៉ាវ និងរូបភាព។',
+  safeguardingReportTitle: 'របៀបរាយការណ៍កង្វល់',
+  safeguardingReportBody:
+    'ប្រសិនបើអ្នកឃើញ សង្ស័យ ឬឮអំពីកង្វល់ណាមួយទាក់ទងនឹងសុវត្ថិភាពកុមារ ឬអាកប្បកិរិយារបស់អ្នកដែលពាក់ព័ន្ធនឹង SKO សូមទាក់ទងអ្នកសម្របសម្រួលសុវត្ថិភាពកុមាររបស់យើងដោយផ្ទាល់។ រាល់របាយការណ៍ត្រូវបានដោះស្រាយយ៉ាងម៉ត់ចត់ និងរក្សាការសម្ងាត់។',
+  safeguardingFocalRole: 'នាយកក្រុមជាន់ខ្ពស់ និងអ្នកទទួលបន្ទុកការពារកុមារ',
+  safeguardingDocumentTitle: 'ឯកសារគោលការណ៍',
 };
 
 /** Keys missing in Khmer are empty or absent; `t()` falls back to English. */

@@ -35,6 +35,9 @@ const STREET_SPAN = 3.6;
 /** Pixels of scrolling over which the map's foot fades in as it leaves. */
 const EXIT_RAMP = 120;
 const MAP = { width: 1000, height: 896 };
+const DEFAULT_SKO: [number, number] = [485.2968, 581.3227];
+const FALLBACK_CITY_SCALE = 2.6;
+const FALLBACK_STREET_SCALE = 4.8;
 const LAYERS = ['base', 'pp', 'city', 'street'] as const;
 type LayerName = (typeof LAYERS)[number];
 
@@ -48,10 +51,13 @@ const between = (v: number, from: number, to: number) => smooth((v - from) / (to
 interface Frame {
   width: number;
   height: number;
+  headerHeight: number;
   /** Opening frame: pixels per map unit, and the map point at the window's top-left. */
   k0: number;
   x0: number;
   y0: number;
+  stillCenterX: number;
+  stillCenterY: number;
   anchorX: number;
   anchorY: number;
   kCity: number;
@@ -89,12 +95,15 @@ export function initMapZoom(signal?: AbortSignal): void {
   let renderer: MapRenderer | null = null;
   let canvas: HTMLCanvasElement | null = null;
   let geometry: Frame | null = null;
-  let sko: [number, number] = [0, 0];
+  let sko: [number, number] = [...DEFAULT_SKO];
   let loading = false;
   let failed = false;
+  let lostCount = 0;
   let raf = 0;
   let drawn = '';
+  let fallbackTransform = '';
   let warmed = false;
+  const stillImg = box.querySelector<HTMLImageElement>('img');
   const written = new Map<string, string>();
   // Every write to the stage restyles all of it, so unchanged values are skipped.
   const setVar = (name: string, value: string) => {
@@ -104,10 +113,39 @@ export function initMapZoom(signal?: AbortSignal): void {
   };
   const ratio = () => Math.min(window.devicePixelRatio || 1, lite ? 1 : 2);
 
+  const clearFallback = () => {
+    delete box.dataset.fallback;
+    if (stillImg && fallbackTransform) {
+      stillImg.style.transform = '';
+      fallbackTransform = '';
+    }
+  };
+
+  const dropCanvas = () => {
+    delete box.dataset.ready;
+    renderer?.destroy();
+    canvas?.remove();
+    renderer = null;
+    canvas = null;
+    geometry = null;
+    drawn = '';
+    warmed = false;
+  };
+
   const giveUp = () => {
+    dropCanvas();
     failed = true;
-    setVar('--street', '1');
-    host.toggleAttribute('data-office', true);
+    schedule();
+  };
+
+  const handleContextLost = () => {
+    dropCanvas();
+    lostCount += 1;
+    if (lostCount > 1) {
+      giveUp();
+      return;
+    }
+    if (!document.hidden && query.matches && !signal?.aborted) void load();
   };
 
   const load = async () => {
@@ -120,12 +158,19 @@ export function initMapZoom(signal?: AbortSignal): void {
       const root = parsed.documentElement;
       if (!(root instanceof SVGSVGElement) || signal?.aborted) return;
       const [x, y] = (root.getAttribute('data-sko') ?? '').split(' ').map(Number);
-      sko = [x ?? 0, y ?? 0];
+      sko = [
+        Number.isFinite(x) ? x! : DEFAULT_SKO[0],
+        Number.isFinite(y) ? y! : DEFAULT_SKO[1],
+      ];
       const surface = document.createElement('canvas');
       surface.className = 'map-zoom__gl';
       surface.setAttribute('aria-hidden', 'true');
       const { createMapRenderer } = await import('./map-gl');
-      const made = await createMapRenderer(surface, root, LAYERS, sko, { antialias: true });
+      const made = await createMapRenderer(surface, root, LAYERS, sko, {
+        antialias: !lite,
+        lite,
+        onLost: handleContextLost,
+      });
       if (signal?.aborted) {
         made?.destroy();
         return;
@@ -145,6 +190,7 @@ export function initMapZoom(signal?: AbortSignal): void {
         Number.parseFloat(getComputedStyle(box).getPropertyValue('--min-street-k')) || 0,
       );
       void made.labels(streetK * ratio()).then(() => {
+        if (renderer !== made || signal?.aborted) return;
         warmed = false;
         drawn = '';
         schedule();
@@ -161,8 +207,11 @@ export function initMapZoom(signal?: AbortSignal): void {
     geometry = null;
     const width = box.clientWidth;
     const height = box.clientHeight;
-    const still = box.querySelector('img')?.getBoundingClientRect();
-    if (!width || !height || !still?.width) return;
+    if (!width || !height || !stillImg) return;
+    if (fallbackTransform) stillImg.style.transform = '';
+    const still = stillImg.getBoundingClientRect();
+    if (fallbackTransform) stillImg.style.transform = fallbackTransform;
+    if (!still.width) return;
     const outer = box.getBoundingClientRect();
     const css = getComputedStyle(box);
     const read = (name: string, fallback: number) => {
@@ -173,9 +222,12 @@ export function initMapZoom(signal?: AbortSignal): void {
     geometry = {
       width,
       height,
+      headerHeight: header?.offsetHeight ?? 0,
       k0,
       x0: (outer.left - still.left) / k0,
       y0: (outer.top - still.top) / k0,
+      stillCenterX: still.left - outer.left + still.width / 2,
+      stillCenterY: still.top - outer.top + still.height / 2,
       anchorX: read('--anchor-x', 0.68) * width,
       anchorY: read('--anchor-y', 0.5) * height,
       kCity: Math.max(width / CITY_SPAN, read('--min-city-k', 0)),
@@ -189,18 +241,22 @@ export function initMapZoom(signal?: AbortSignal): void {
     raf = 0;
     const active = query.matches;
     // Reads first, then writes, so a frame never forces a layout.
-    if (active && renderer && !geometry) measure();
+    if (active && !geometry) measure();
     const viewport = window.innerHeight;
     const hostTop = active ? host.getBoundingClientRect().top : 0;
-    const boxHeight = active ? box.offsetHeight : 0;
-    const tall = header?.offsetHeight ?? 0;
+    const boxHeight = active ? (geometry?.height ?? box.offsetHeight) : 0;
+    const tall = geometry?.headerHeight ?? header?.offsetHeight ?? 0;
     const trackBox = track.getBoundingClientRect();
 
     let hidden = 0;
     let exit = 0;
+    let whereY = 0;
     if (active) {
       if (tall) hidden = clamp(Math.min(tall - hostTop, hostTop + boxHeight) / tall);
       exit = clamp((viewport - hostTop - boxHeight) / EXIT_RAMP);
+      const enter = between(viewport - hostTop, viewport * 0.35, viewport * 0.92);
+      const leave = between(viewport - hostTop - boxHeight, 0, 180);
+      whereY = (1 - enter) * 115 - leave * 115;
     }
     if (header) {
       const value = hidden.toFixed(3);
@@ -208,9 +264,24 @@ export function initMapZoom(signal?: AbortSignal): void {
         header.style.setProperty('--hdr-tuck', value);
     }
     setVar('--map-exit', exit.toFixed(3));
+    setVar('--where-y', `${whereY.toFixed(2)}%`);
 
-    if (!active || !renderer || !geometry) return;
-    const { k0, x0, y0, anchorX, anchorY, kCity, kStreet } = geometry;
+    if (!active) {
+      clearFallback();
+      return;
+    }
+    if (!geometry) return;
+    const {
+      k0,
+      x0,
+      y0,
+      stillCenterX,
+      stillCenterY,
+      anchorX,
+      anchorY,
+      kCity,
+      kStreet,
+    } = geometry;
     const progress = scrubProgress(trackBox, viewport, start, end);
     const toCity = between(progress, ...TO_CITY);
     const toStreet = between(progress, ...TO_STREET);
@@ -229,27 +300,50 @@ export function initMapZoom(signal?: AbortSignal): void {
 
     const fades: Record<string, number> = {};
     for (const name of LAYERS) fades[name] = opacity(name, depth, cityDepth);
-    const dpr = ratio();
-    const view = { k: k * dpr, x: sko[0] - screenX / k, y: sko[1] - screenY / k };
-    if (!warmed) {
-      warmed = true;
-      renderer.warm(view);
-      drawn = '';
-    }
-    // Off screen, the map is neither drawn nor its labels faded.
-    if (hostTop > viewport || hostTop + boxHeight < 0) return;
-    const key = `${view.k} ${view.x} ${view.y} ${LAYERS.map((n) => fades[n]).join(' ')}`;
-    if (key !== drawn) {
-      drawn = key;
-      renderer.draw(view, fades);
-      if (!('ready' in box.dataset)) box.dataset.ready = '';
+    if (renderer) {
+      const dpr = ratio();
+      const view = { k: k * dpr, x: sko[0] - screenX / k, y: sko[1] - screenY / k };
+      if (!warmed) {
+        warmed = true;
+        if (!lite) renderer.warm(view);
+        drawn = '';
+      }
+      // Off screen, the map is neither drawn nor its labels faded.
+      if (hostTop > viewport || hostTop + boxHeight < 0) return;
+      const key = `${view.k} ${view.x} ${view.y} ${LAYERS.map((n) => fades[n]).join(' ')}`;
+      if (key !== drawn) {
+        drawn = key;
+        renderer.draw(view, fades);
+        if (!('ready' in box.dataset)) {
+          box.dataset.ready = '';
+          clearFallback();
+        }
+      }
+    } else {
+      if (hostTop > viewport || hostTop + boxHeight < 0) return;
+      if (stillImg) {
+        const scale = Math.exp(
+          toCity * Math.log(FALLBACK_CITY_SCALE) +
+            toStreet * Math.log(FALLBACK_STREET_SCALE / FALLBACK_CITY_SCALE),
+        );
+        const dx = (sko[0] - MAP.width / 2) * k0;
+        const dy = (sko[1] - MAP.height / 2) * k0;
+        const tx = screenX - (stillCenterX + dx * scale);
+        const ty = screenY - (stillCenterY + dy * scale);
+        const nextTransform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        if (nextTransform !== fallbackTransform) {
+          fallbackTransform = nextTransform;
+          if (!('fallback' in box.dataset)) box.dataset.fallback = '';
+          stillImg.style.transform = nextTransform;
+        }
+      }
     }
 
     const label =
       between(depth, 0.85 * cityDepth, cityDepth) *
       (1 - between(depth, cityDepth + 0.1, cityDepth + 0.35));
     setVar('--city', label.toFixed(3));
-    setVar('--osm', (fades.city ?? 0).toFixed(3));
+    setVar('--osm', (renderer ? (fades.city ?? 0) : 0).toFixed(3));
     setVar('--pin', between(progress, TO_CITY[1] - 0.04, TO_CITY[1]).toFixed(3));
     setVar('--street', between(progress, TO_STREET[1] - 0.06, TO_STREET[1]).toFixed(3));
     host.toggleAttribute('data-office', progress >= TO_STREET[1] - 0.06);
@@ -280,11 +374,37 @@ export function initMapZoom(signal?: AbortSignal): void {
     schedule();
   });
   resized.observe(box);
+  if (stillImg) {
+    resized.observe(stillImg);
+    stillImg.addEventListener(
+      'load',
+      () => {
+        geometry = null;
+        schedule();
+      },
+      { signal },
+    );
+  }
+  const recover = () => {
+    if (document.hidden || signal?.aborted) return;
+    geometry = null;
+    drawn = '';
+    if (!renderer && !failed && query.matches) void load();
+    schedule();
+  };
+  document.addEventListener('visibilitychange', recover, { signal });
+  window.addEventListener(
+    'pageshow',
+    (event) => {
+      if (event.persisted) recover();
+    },
+    { signal },
+  );
   signal?.addEventListener('abort', () => {
     resized.disconnect();
     cancelAnimationFrame(raf);
-    renderer?.destroy();
-    canvas?.remove();
+    clearFallback();
+    dropCanvas();
     header?.style.removeProperty('--hdr-tuck');
   });
   schedule();

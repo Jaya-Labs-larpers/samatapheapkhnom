@@ -1,7 +1,8 @@
 ---
 import type { Locale } from '~/lib/i18n/config';
 import type { TeamMember } from '~/lib/content/types';
-import { pick } from '~/lib/i18n/utils';
+import { localizePath, pick } from '~/lib/i18n/utils';
+import { tStrict } from '~/lib/skeleton-content';
 import ResponsiveImage from '~/components/media/ResponsiveImage.astro';
 
 interface Props {
@@ -16,36 +17,60 @@ const reportsOf = (id: string) => team.filter((member) => member.reportsTo === i
 const roots = team.filter((member) => !member.reportsTo || !ids.has(member.reportsTo));
 const [head] = roots.length === 1 ? roots : [];
 const columns = head ? reportsOf(head._id) : roots;
+const vacancies = team.filter((member) => member.vacancy);
 
 const label = (member: TeamMember) => ({
   name: pick(member.name, lang),
   role: pick(member.role, lang),
 });
 const headLabel = head ? label(head) : null;
+
+const departmentTab = (lead: TeamMember) => {
+  const enRole = (lead.role?.en ?? '').toLowerCase();
+  if (enRole.includes('program'))
+    return { value: tStrict(lang, 'teamTabPrograms'), lang: undefined };
+  if (enRole.includes('project'))
+    return { value: tStrict(lang, 'teamTabProjects'), lang: undefined };
+  if (enRole.includes('senior') || enRole.includes('team leader'))
+    return { value: tStrict(lang, 'teamTabField'), lang: undefined };
+  if (enRole.includes('finance') || enRole.includes('admin'))
+    return { value: tStrict(lang, 'teamTabFinance'), lang: undefined };
+  const picked = label(lead);
+  const fallback = picked.role.value ? picked.role : picked.name;
+  return { value: fallback.value, lang: fallback.isFallback ? fallback.lang : undefined };
+};
+
+const firstVacancy = vacancies[0] ? pick(vacancies[0].name, lang) : null;
+const volunteerTitle = firstVacancy?.value || tStrict(lang, 'teamVolunteerTitle');
+const volunteerTitleLang = firstVacancy?.isFallback ? firstVacancy.lang : undefined;
+const volunteerSub = tStrict(lang, 'teamVolunteerSub');
+const volunteerHref = localizePath('/contact?topic=volunteer', lang);
+const showTabs = columns.length > 1;
 ---
 
-{
-  /*
-  The chart reads top to bottom as a nested list, so a screen reader hears who
-  reports to whom without the drawing.
-*/
-}
-<div class="team-structure">
+<div class="team-structure" data-team-tabs>
   {
     head && headLabel && (
-      <figure class="m-0 mx-auto w-40 text-center">
-        <div class="aspect-4/5 overflow-hidden rounded-[var(--radius-lg)]">
-          <ResponsiveImage image={head.photo} lang={lang} alt="" aspect="4/5" sizes="160px" />
+      <figure class="ts-head">
+        <div class="ts-head__photo">
+          <ResponsiveImage
+            image={head.photo}
+            lang={lang}
+            alt=""
+            aspect="4/5"
+            sizes="(min-width: 40rem) 160px, 60px"
+            class="object-[50%_18%]"
+          />
         </div>
-        <figcaption class="mt-3">
+        <figcaption class="ts-head__meta">
           <b
-            class="block text-[16px] text-[color:var(--color-ink-900)]"
+            class="ts-head__name"
             lang={headLabel.name.isFallback ? headLabel.name.lang : undefined}
           >
             {headLabel.name.value}
           </b>
           <span
-            class="mt-0.5 block text-[14px] text-[color:var(--color-ink-400)]"
+            class="ts-head__role"
             lang={headLabel.role.isFallback ? headLabel.role.lang : undefined}
           >
             {headLabel.role.value}
@@ -55,71 +80,98 @@ const headLabel = head ? label(head) : null;
     )
   }
 
-  <ul
-    class:list={[
-      'm-0 grid list-none gap-x-8 gap-y-10 p-0 sm:grid-cols-2 lg:grid-cols-4',
-      head && 'team-structure__branches mt-10 pt-10',
-    ]}
-  >
+  {
+    showTabs && (
+      <div
+        class="ts-tabs"
+        role="tablist"
+        aria-label={tStrict(lang, 'teamTabListLabel')}
+        data-ts-tablist
+      >
+        {columns.map((lead, index) => {
+          const tab = departmentTab(lead);
+          return (
+            <button
+              type="button"
+              class="ts-tab"
+              role="tab"
+              id={`ts-tab-${index}`}
+              aria-controls={`ts-panel-${index}`}
+              aria-selected={index === 0 ? 'true' : 'false'}
+              tabindex={index === 0 ? 0 : -1}
+              data-ts-tab={index}
+              lang={tab.lang}
+            >
+              {tab.value}
+            </button>
+          );
+        })}
+      </div>
+    )
+  }
+
+  <ul class:list={['ts-branches', head && 'ts-branches--with-head']}>
     {
       columns.map((lead, index) => {
         const leadLabel = label(lead);
-        const staff = reportsOf(lead._id);
+        const staff = reportsOf(lead._id).filter((member) => !member.vacancy);
         return (
-          <li style={`--i:${index}`}>
-            <div class="aspect-4/5 w-28 overflow-hidden rounded-[var(--radius-lg)]">
-              <ResponsiveImage image={lead.photo} lang={lang} alt="" aspect="4/5" sizes="112px" />
+          <li
+            class="ts-branch"
+            id={`ts-panel-${index}`}
+            data-ts-panel={index}
+            data-active={index === 0 ? 'true' : 'false'}
+            style={`--i:${index}`}
+          >
+            <div class="ts-lead">
+              <div class="ts-lead__photo">
+                <ResponsiveImage
+                  image={lead.photo}
+                  lang={lang}
+                  alt=""
+                  aspect="4/5"
+                  sizes="(min-width: 40rem) 112px, 52px"
+                  class="object-[50%_18%]"
+                />
+              </div>
+              <div class="ts-lead__meta">
+                <b
+                  class="ts-lead__name"
+                  lang={leadLabel.name.isFallback ? leadLabel.name.lang : undefined}
+                >
+                  {leadLabel.name.value}
+                </b>
+                <span
+                  class="ts-lead__role"
+                  lang={leadLabel.role.isFallback ? leadLabel.role.lang : undefined}
+                >
+                  {leadLabel.role.value}
+                </span>
+              </div>
             </div>
-            <b
-              class="mt-3 block text-[16px] text-[color:var(--color-ink-900)]"
-              lang={leadLabel.name.isFallback ? leadLabel.name.lang : undefined}
-            >
-              {leadLabel.name.value}
-            </b>
-            <span
-              class="mt-0.5 block text-[14px] text-[color:var(--color-ink-400)]"
-              lang={leadLabel.role.isFallback ? leadLabel.role.lang : undefined}
-            >
-              {leadLabel.role.value}
-            </span>
             {staff.length > 0 && (
-              <ul class="m-0 mt-5 grid list-none gap-4 p-0 pt-5">
+              <ul class="ts-staff">
                 {staff.map((member) => {
                   const { name, role } = label(member);
                   return (
-                    <li class="flex items-center gap-3">
-                      {member.vacancy ? (
-                        <span
-                          class="h-21 w-21 flex-none rounded-full bg-[color:var(--color-surface-subtle)]"
-                          aria-hidden="true"
+                    <li class="ts-member">
+                      <span class="ts-member__photo">
+                        <ResponsiveImage
+                          image={member.photo}
+                          lang={lang}
+                          alt=""
+                          aspect="1/1"
+                          sizes="(min-width: 40rem) 84px, 58px"
+                          class="object-[50%_15%]"
                         />
-                      ) : (
-                        <span class="h-21 w-21 flex-none overflow-hidden rounded-full">
-                          <ResponsiveImage
-                            image={member.photo}
-                            lang={lang}
-                            alt=""
-                            aspect="1/1"
-                            sizes="84px"
-                            class="object-[50%_15%]"
-                          />
-                        </span>
-                      )}
-                      <span class="min-w-0">
-                        <b
-                          class:list={[
-                            'block text-[15px] leading-snug',
-                            member.vacancy
-                              ? 'text-[color:var(--color-ink-400)]'
-                              : 'text-[color:var(--color-ink-900)]',
-                          ]}
-                          lang={name.isFallback ? name.lang : undefined}
-                        >
+                      </span>
+                      <span class="ts-member__meta">
+                        <b class="ts-member__name" lang={name.isFallback ? name.lang : undefined}>
                           {name.value}
                         </b>
                         {role.value && (
                           <span
-                            class="block text-[13px] leading-snug text-[color:var(--color-ink-400)]"
+                            class="ts-member__role"
                             lang={role.isFallback ? role.lang : undefined}
                           >
                             {role.value}
@@ -136,10 +188,27 @@ const headLabel = head ? label(head) : null;
       })
     }
   </ul>
+
+  {
+    vacancies.length > 0 && (
+      <a class="ts-join" href={volunteerHref}>
+        <span>
+          <span class="ts-join__title" lang={volunteerTitleLang}>
+            {volunteerTitle}
+          </span>
+          <span class="ts-join__sub">{volunteerSub}</span>
+        </span>
+        <span class="ts-join__arrow" aria-hidden="true">
+          &rarr;
+        </span>
+      </a>
+    )
+  }
 </div>
 
-<style>
-  .team-structure__branches {
-    position: relative;
-  }
-</style>
+<script>
+  import { initTeamTabs } from '~/lib/team-tabs';
+  import { onPageLoad } from '~/lib/page-load';
+
+  onPageLoad(initTeamTabs);
+</script>

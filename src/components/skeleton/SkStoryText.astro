@@ -39,43 +39,17 @@ const { lang, label, text, link } = Astro.props;
 
 <script>
   import { onPageLoad } from '~/lib/page-load';
+  import { initVText } from '~/lib/v-text';
 
-  const PHONE = '(width < 40rem)';
-
-  // The wedges narrow each line towards the bottom, so they must stand as tall
-  // as the text they shape; that height changes the wrapping, so settle it.
-  function fit(text: HTMLElement): void {
-    if (!window.matchMedia(PHONE).matches) {
-      text.style.removeProperty('--v-h');
-      return;
-    }
-    let height = 0;
-    for (let i = 0; i < 8; i++) {
-      text.style.setProperty('--v-h', `${height}px`);
-      const next = text.getBoundingClientRect().height;
-      if (Math.abs(next - height) < 1) break;
-      height = next;
-    }
-  }
-
-  onPageLoad((signal) => {
-    const texts = document.querySelectorAll<HTMLElement>('[data-v-text]');
-    let width = 0;
-    const observer = new ResizeObserver(([entry]) => {
-      const next = Math.round(entry?.contentRect.width ?? 0);
-      if (next === width) return;
-      width = next;
-      texts.forEach(fit);
-    });
-    texts.forEach((text) => observer.observe(text));
-    void document.fonts.ready.then(() => texts.forEach(fit));
-    signal.addEventListener('abort', () => observer.disconnect());
-  });
+  onPageLoad((signal) => initVText(signal));
 </script>
 
 <style>
   :global(.sk-section.sk-statement) {
     padding-block: clamp(96px, 13vw, 189px) clamp(112px, 17.8vw, 257px);
+  }
+  :global(.sk-section.sk-statement > .sk-wrap) {
+    max-width: min(90rem, 100%);
   }
   .statement {
     display: flex;
@@ -87,36 +61,36 @@ const { lang, label, text, link } = Astro.props;
     font-size: clamp(1rem, 0.8rem + 0.5vw, 1.25rem);
   }
   .statement__text {
+    display: flow-root;
+    width: 100%;
     margin: clamp(20px, 2.7vw, 39px) 0 0;
-    max-width: 72.875rem;
+    max-width: 84rem;
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(1.5rem, 0.8rem + 2.2vw, 2.75rem);
-    line-height: 1.22;
+    font-size: clamp(1.375rem, 0.75rem + 1.55vw, 2.125rem);
+    line-height: 1.28;
     letter-spacing: -0.025em;
     color: var(--color-ink-900);
-    text-wrap: pretty;
+    text-wrap: wrap;
   }
   .statement__v {
-    display: none;
+    display: block;
+    width: 50%;
+    height: var(--v-h, 0px);
   }
-  /* Phones: lines shorten towards the bottom (a V, not an A). */
+  .statement__v--left {
+    float: left;
+    shape-outside: polygon(0 0, 0 0, 24% 100%, 0 100%);
+  }
+  .statement__v--right {
+    float: right;
+    shape-outside: polygon(100% 0, 100% 0, 76% 100%, 100% 100%);
+  }
   @media (width < 40rem) {
-    .statement__text {
-      display: flow-root;
-      text-wrap: wrap;
-    }
-    .statement__v {
-      display: block;
-      width: 50%;
-      height: var(--v-h, 0px);
-    }
     .statement__v--left {
-      float: left;
       shape-outside: polygon(0 0, 0 0, 28% 100%, 0 100%);
     }
     .statement__v--right {
-      float: right;
       shape-outside: polygon(100% 0, 100% 0, 72% 100%, 100% 100%);
     }
   }
@@ -138,6 +112,17 @@ const { lang, label, text, link } = Astro.props;
   }
   .statement__figures :global(.grid > div) {
     padding-top: 0;
+  }
+  @media (width < 40rem) {
+    .statement__figures :global(.grid) {
+      grid-auto-rows: 1fr;
+      gap: 28px 10px;
+    }
+    .statement__figures :global(.grid > div) {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      align-items: start;
+    }
   }
   .statement__figures :global(b) {
     font-size: clamp(2.5rem, 1.4rem + 3.2vw, 4.25rem);

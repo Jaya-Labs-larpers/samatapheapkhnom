@@ -615,7 +615,7 @@ export async function createMapRenderer(
   root: SVGSVGElement,
   layerNames: readonly string[],
   origin: readonly [number, number],
-  options: { antialias: boolean },
+  options: { antialias: boolean; lite?: boolean; onLost?: () => void },
 ): Promise<MapRenderer | null> {
   const gl = canvas.getContext('webgl', {
     antialias: options.antialias,
@@ -625,6 +625,8 @@ export async function createMapRenderer(
     powerPreference: 'default',
   });
   if (!gl) return null;
+  // Nonzero fills, clip bit (0x80) and stroke once-bit (0x40) require an 8-bit stencil buffer.
+  if (!gl.getContextAttributes()?.stencil || gl.getParameter(gl.STENCIL_BITS) < 8) return null;
   const [ox, oy] = origin;
   const geo = await build(root, layerNames, ox, oy);
 
@@ -660,6 +662,7 @@ export async function createMapRenderer(
   let width = 1;
   let height = 1;
   let target: { fb: WebGLFramebuffer; tex: WebGLTexture; rb: WebGLRenderbuffer } | null = null;
+  let offscreenFailed = false;
 
   const bindAttribs = (buffer: WebGLBuffer, sizes: number[]) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -675,6 +678,7 @@ export async function createMapRenderer(
   };
 
   const offscreen = () => {
+    if (options.lite || offscreenFailed) return null;
     if (target) return target;
     const tex = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -690,12 +694,21 @@ export async function createMapRenderer(
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, rb);
+    const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (status !== gl.FRAMEBUFFER_COMPLETE) {
+      gl.deleteFramebuffer(fb);
+      gl.deleteTexture(tex);
+      gl.deleteRenderbuffer(rb);
+      offscreenFailed = true;
+      return null;
+    }
     target = { fb, tex, rb };
     return target;
   };
 
   const dropOffscreen = () => {
+    offscreenFailed = false;
     if (!target) return;
     gl.deleteFramebuffer(target.fb);
     gl.deleteTexture(target.tex);
@@ -703,9 +716,11 @@ export async function createMapRenderer(
     target = null;
   };
 
-  const drawLayer = (layer: Layer, view: MapView, dpr: number) => {
+  const drawLayer = (layer: Layer, view: MapView, dpr: number, layerAlpha = 1) => {
     const off: [number, number] = [-(view.x - ox) * view.k, -(view.y - oy) * view.k];
     const fade = layer.fade ?? [0, 0, 1, 1];
+    const scaleColor = (c: RGBA): RGBA =>
+      layerAlpha >= 1 ? c : [c[0] * layerAlpha, c[1] * layerAlpha, c[2] * layerAlpha, c[3] * layerAlpha];
     const common = (p: ReturnType<typeof compile>) => {
       gl.useProgram(p.program);
       gl.uniform1f(p.u('u_k'), view.k);
@@ -731,7 +746,7 @@ export async function createMapRenderer(
       switch (item.kind) {
         case 'fill': {
           stencilFill(item.first, item.count);
-          gl.uniform4fv(fill.u('u_color'), item.color);
+          gl.uniform4fv(fill.u('u_color'), scaleColor(item.color));
           gl.stencilFunc(gl.NOTEQUAL, 0, 0x7f);
           gl.stencilOp(gl.KEEP, gl.KEEP, gl.ZERO);
           gl.drawArrays(gl.TRIANGLES, item.cover, 6);
@@ -777,7 +792,7 @@ export async function createMapRenderer(
             if (!range[1]) continue;
             common(p);
             bindAttribs(buf, [...sizes]);
-            gl.uniform4fv(p.u('u_color'), item.color);
+            gl.uniform4fv(p.u('u_color'), scaleColor(item.color));
             gl.uniform1f(p.u('u_half'), half);
             gl.uniform1f(p.u('u_radius'), half);
             gl.uniform1f(p.u('u_cover'), cover);
@@ -792,7 +807,7 @@ export async function createMapRenderer(
         }
         case 'label': {
           const label = geo.labels[item.index];
-          if (!label || label.first < 0 || !atlas || !spriteBuf) break;
+          if (!label || label.first < 0 || !atlas || !spriteBuf || layerAlpha < 0.25) break;
           common(sprite);
           bindAttribs(spriteBuf, [2, 2]);
           gl.activeTexture(gl.TEXTURE0);
@@ -813,12 +828,15 @@ export async function createMapRenderer(
   let lost = false;
   const onLost = (event: Event) => {
     event.preventDefault();
+    if (lost) return;
     lost = true;
+    options.onLost?.();
   };
   canvas.addEventListener('webglcontextlost', onLost);
   let dpr = 1;
 
   const draw = (view: MapView, opacity: Readonly<Record<string, number>>) => {
+    if (lost || gl.isContextLost()) return;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, width, height);
     gl.stencilMask(0xff);
@@ -833,6 +851,10 @@ export async function createMapRenderer(
       }
       // A fading layer is drawn whole first, so its own overlaps don't show through.
       const t = offscreen();
+      if (!t) {
+        drawLayer(layer, view, dpr, alpha);
+        continue;
+      }
       gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb);
       gl.stencilMask(0xff);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
@@ -863,15 +885,19 @@ export async function createMapRenderer(
     },
     draw,
     warm(view) {
+      if (lost || gl.isContextLost()) return;
       const all = (value: number) =>
         Object.fromEntries(geo.layers.map((layer) => [layer.name, value]));
-      draw(view, all(0.5));
+      if (!options.lite) draw(view, all(0.5));
       draw(view, all(1));
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
     },
     async labels(scale) {
+      if (lost || gl.isContextLost()) return;
       const maxSize = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE) as number);
+      const atlasWidth = Math.min(maxSize, options.lite ? 1024 : ATLAS_WIDTH);
+      const labelFontPx = options.lite ? 36 : LABEL_FONT_PX;
       const placed: { label: Label; img: HTMLImageElement; x: number; y: number }[] = [];
       let x = 0;
       let y = 0;
@@ -880,7 +906,7 @@ export async function createMapRenderer(
         const [x0, y0, x1, y1] = label.box;
         const s = Math.min(
           scale,
-          LABEL_FONT_PX / label.fontSize,
+          labelFontPx / label.fontSize,
           1000 / (x1 - x0),
           1000 / (y1 - y0),
         );
@@ -889,10 +915,11 @@ export async function createMapRenderer(
         const svg =
           `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" ` +
           `viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" preserveAspectRatio="none">${label.markup}</svg>`;
-        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        // Data URI rather than blob: so the production CSP (img-src 'self' data:) allows it.
+        const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
         try {
           const img = await loadImage(url);
-          if (x + w > ATLAS_WIDTH) {
+          if (x + w > atlasWidth) {
             x = 0;
             y += row + 4;
             row = 0;
@@ -902,16 +929,14 @@ export async function createMapRenderer(
           row = Math.max(row, h);
         } catch {
           // A label that fails to rasterize is left out.
-        } finally {
-          URL.revokeObjectURL(url);
         }
         await slice();
       }
       let atlasHeight = 1;
       while (atlasHeight < y + row) atlasHeight *= 2;
-      if (lost || !placed.length || atlasHeight > maxSize) return;
+      if (lost || gl.isContextLost() || !placed.length || atlasHeight > maxSize) return;
       const sheet = document.createElement('canvas');
-      sheet.width = ATLAS_WIDTH;
+      sheet.width = atlasWidth;
       sheet.height = atlasHeight;
       const ctx = sheet.getContext('2d');
       if (!ctx) return;
@@ -919,9 +944,9 @@ export async function createMapRenderer(
       for (const { label, img, x: px, y: py } of placed) {
         ctx.drawImage(img, px, py, img.width, img.height);
         const [x0, y0, x1, y1] = label.box.map((v, i) => v - (i % 2 ? oy : ox)) as Box;
-        const u0 = px / ATLAS_WIDTH;
+        const u0 = px / atlasWidth;
         const v0 = py / atlasHeight;
-        const u1 = (px + img.width) / ATLAS_WIDTH;
+        const u1 = (px + img.width) / atlasWidth;
         const v1 = (py + img.height) / atlasHeight;
         label.first = quads.length / 4;
         quads.push(x0, y0, u0, v0, x1, y0, u1, v0, x0, y1, u0, v1);
@@ -932,8 +957,12 @@ export async function createMapRenderer(
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      if (options.lite) {
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      } else {
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      }
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -941,6 +970,7 @@ export async function createMapRenderer(
     },
     destroy() {
       canvas.removeEventListener('webglcontextlost', onLost);
+      if (lost || gl.isContextLost()) return;
       dropOffscreen();
       for (const b of [fillBuf, coverBuf, segBuf, discBuf, quadBuf, spriteBuf])
         if (b) gl.deleteBuffer(b);

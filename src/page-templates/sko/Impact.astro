@@ -34,10 +34,32 @@ const seo = resolveSeo(page?.seo, lang, {
   image: page?.heroImage,
 });
 
+const splitSince = (item: ReturnType<typeof statItem>) => {
+  if (!item.prefix && item.label) {
+    if (/\s+since$/i.test(item.label)) {
+      return {
+        ...item,
+        prefix: 'Since',
+        prefixLang: item.labelLang,
+        label: item.label.replace(/\s+since$/i, ''),
+      };
+    }
+    if (item.label.endsWith('តាំងពីឆ្នាំ')) {
+      return {
+        ...item,
+        prefix: 'តាំងពីឆ្នាំ',
+        prefixLang: item.labelLang,
+        label: item.label.slice(0, -'តាំងពីឆ្នាំ'.length).trim(),
+      };
+    }
+  }
+  return item;
+};
+
 const statItems = [...stats]
   .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
   .flatMap((stat) => {
-    const item = statItem(stat, lang);
+    const item = splitSince(statItem(stat, lang));
     return item.value ? [{ ...item, countTo: countsUp(stat) ? stat.value : null }] : [];
   });
 
@@ -53,6 +75,7 @@ const programItems = programs.map((program, index) => programRow(program, index,
 >
   <PageSolo
     full
+    class="pg-solo--impact"
     lang={lang}
     title={heading}
     titleLang={langAttr(title)}
@@ -65,7 +88,7 @@ const programItems = programs.map((program, index) => programRow(program, index,
     statItems.length > 0 && (
       <section class="pg-section pg-section--results" id="results">
         <div class="pg-wrap">
-          <SectionHead heading={tStrict(lang, 'resultsAtAGlance')} />
+          <SectionHead heading={tStrict(lang, 'ourImpact')} />
           <div class="pg-results">
             <div class="pg-results__content">
               <ul class="pg-results__grid">
@@ -88,14 +111,14 @@ const programItems = programs.map((program, index) => programRow(program, index,
                         {stat.suffix && <small>{stat.suffix}</small>}
                       </b>
                     </span>
+                    {stat.context && (
+                      <span class="pg-results__context" lang={stat.contextLang}>
+                        ({stat.context})
+                      </span>
+                    )}
                     {stat.label && (
                       <span class="pg-results__label" lang={stat.labelLang}>
                         {stat.label}
-                      </span>
-                    )}
-                    {stat.context && (
-                      <span class="pg-results__context" lang={stat.contextLang}>
-                        {stat.context}
                       </span>
                     )}
                   </li>
@@ -149,7 +172,7 @@ const programItems = programs.map((program, index) => programRow(program, index,
             <div>
               {story.quote && <blockquote lang={story.quoteLang}>{story.quote}</blockquote>}
               <cite>
-                — <b>{story.cite}</b>
+                <b>{story.cite}</b>
                 {story.citeRole && (
                   <>
                     ,{' '}

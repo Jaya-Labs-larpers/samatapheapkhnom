@@ -1,22 +1,5 @@
 ---
-import { getReports } from '~/lib/content';
-import { tStrict } from '~/lib/skeleton-content';
-import Policy from '~/page-templates/sko/Policy.astro';
-import DocumentList from '~/components/page/DocumentList.astro';
-
-const lang = 'en' as const;
-const policies = (await getReports()).filter((report) => report.type === 'policy');
+import Safeguarding from '~/page-templates/sko/Safeguarding.astro';
 ---
 
-<Policy lang={lang} slug="safeguarding" fallbackTitleKey="pageSafeguarding">
-  {
-    policies.length > 0 && (
-      <>
-        <h2 class="pg-h2" style="margin:2rem 0 1rem">
-          {tStrict(lang, 'navSafeguarding')}
-        </h2>
-        <DocumentList lang={lang} reports={policies} />
-      </>
-    )
-  }
-</Policy>
+<Safeguarding lang="en" />

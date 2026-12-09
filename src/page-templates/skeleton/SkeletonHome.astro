@@ -38,18 +38,33 @@ const orgName = text(settings.orgName, lang);
 const tagline = pick(settings.tagline, lang);
 const brand = settings.orgShortName ?? 'SKO';
 const seoTitle = tStrict(lang, 'seoHome');
-const allPartners = tStrict(lang, 'allPartners');
 const latestActivities = activities.slice(0, 4).map((activity) => {
   const { title, titleLang, href, excerpt, excerptLang, image } = postItem(activity, lang);
   return { title, titleLang, href, body: excerpt, bodyLang: excerptLang, image };
 });
-const heroImage = {
-  ...localCmsImage('home-hero-community', {
-    en: 'Community members and SKO staff pose for a group photo',
-    km: 'សមាជិកសហគមន៍ និងបុគ្គលិកអង្គការ SKO ថតរូបជុំគ្នា',
-  }),
-  hotspot: { x: 0.5, y: 0.75 },
-};
+const heroImages = [
+  {
+    ...localCmsImage('home-hero-community', {
+      en: 'Community members and SKO staff pose for a group photo',
+      km: 'សមាជិកសហគមន៍ និងបុគ្គលិកអង្គការ SKO ថតរូបជុំគ្នា',
+    }),
+    hotspot: { x: 0.5, y: 0.75 },
+  },
+  {
+    ...localCmsImage('home-hero-drawings', {
+      en: 'Children hold up their colorful drawings together at a community activity',
+      km: 'កុមារលើកបង្ហាញគំនូរចម្រុះពណ៌របស់ពួកគេជុំគ្នានៅក្នុងសកម្មភាពសហគមន៍',
+    }),
+    hotspot: { x: 0.5, y: 0.45 },
+  },
+  {
+    ...localCmsImage('home-hero-supplies', {
+      en: 'Children and families sit together with school supply packs at a community event',
+      km: 'កុមារ និងគ្រួសារអង្គុយជុំគ្នាជាមួយកញ្ចប់សម្ភារៈសិក្សានៅក្នុងកម្មវិធីសហគមន៍',
+    }),
+    hotspot: { x: 0.5, y: 0.55 },
+  },
+];
 ---
 
 <BaseLayout
@@ -63,7 +78,7 @@ const heroImage = {
   <SkHero
     home
     lang={lang}
-    image={heroImage}
+    images={heroImages}
     title={tagline.value ?? orgName}
     titleLang={langAttr(tagline)}
     actions={[
@@ -121,13 +136,6 @@ const heroImage = {
             {tStrict(lang, 'trustedBy')}
           </h2>
           <SkPartnerMarquee lang={lang} partners={partners} />
-          {allPartners && (
-            <div style="text-align:center">
-              <a class="sk-link" href={localizePath('/partners', lang)}>
-                {allPartners}
-              </a>
-            </div>
-          )}
         </div>
       </section>
     )

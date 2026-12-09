@@ -1,0 +1,130 @@
+---
+import type { Locale } from '~/lib/i18n/config';
+import { getPage, getReports } from '~/lib/content';
+import { langAttr, pick } from '~/lib/i18n/utils';
+import { blocksToPlainText } from '~/lib/portable-text';
+import { resolveSeo } from '~/lib/seo';
+import { faqItems, tStrict } from '~/lib/skeleton-content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageSolo from '~/components/page/PageSolo.astro';
+import SectionHead from '~/components/page/SectionHead.astro';
+import Accordion from '~/components/page/Accordion.astro';
+import DocumentList from '~/components/page/DocumentList.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+const [page, allReports] = await Promise.all([getPage('safeguarding'), getReports()]);
+const policies = allReports.filter((report) => report.type === 'policy');
+const years = [...new Set(policies.map((report) => report.year ?? 0))].sort((a, b) => b - a);
+
+const title = pick(page?.title, lang);
+const intro = pick(page?.intro, lang);
+const heading = title.value ?? tStrict(lang, 'pageSafeguarding');
+const seo = resolveSeo(page?.seo, lang, {
+  title: heading,
+  description: intro.value ?? blocksToPlainText(pick(page?.body, lang).value),
+  image: page?.heroImage,
+});
+const faqs = faqItems(page?.faqs, lang);
+
+const pillars = [
+  {
+    title: tStrict(lang, 'safeguardingPillar1Title'),
+    body: tStrict(lang, 'safeguardingPillar1Body'),
+  },
+  {
+    title: tStrict(lang, 'safeguardingPillar2Title'),
+    body: tStrict(lang, 'safeguardingPillar2Body'),
+  },
+  {
+    title: tStrict(lang, 'safeguardingPillar3Title'),
+    body: tStrict(lang, 'safeguardingPillar3Body'),
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={seo.title}
+  description={seo.description}
+  ogImage={seo.ogImage}
+  noindex={seo.noindex}
+>
+  <PageSolo
+    full
+    lang={lang}
+    title={heading}
+    titleLang={langAttr(title)}
+    intro={intro.value}
+    introLang={langAttr(intro)}
+    trail={[{ label: heading }]}
+  />
+
+  <section class="pg-section">
+    <div class="pg-wrap">
+      <div class="pg-editorial">
+        <SectionHead heading={tStrict(lang, 'safeguardingCommitmentTitle')} />
+        <p class="pg-editorial__lead">{tStrict(lang, 'safeguardingCommitmentBody')}</p>
+        <ul class="pg-editorial__grid">
+          {
+            pillars.map((item) => (
+              <li class="pg-editorial__item">
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="pg-report-box">
+        <h2 class="pg-h3">{tStrict(lang, 'safeguardingReportTitle')}</h2>
+        <p class="pg-report-box__body">{tStrict(lang, 'safeguardingReportBody')}</p>
+        <div class="pg-report-box__contact">
+          <div>
+            <b class="pg-report-box__name">Soraksmey Heng</b>
+            <span class="pg-report-box__role">{tStrict(lang, 'safeguardingFocalRole')}</span>
+          </div>
+          <div class="pg-report-box__links">
+            <a href="mailto:stlhali@samatapheapkhnom.org">stlhali@samatapheapkhnom.org</a>
+            <a href="tel:+85512781203">+855 12 781 203</a>
+          </div>
+        </div>
+      </div>
+
+      {
+        policies.length > 0 && (
+          <div class="pg-docs-section">
+            <SectionHead heading={tStrict(lang, 'safeguardingDocumentTitle')} />
+            <div class="pg-doc-groups">
+              {years.map((year) => (
+                <div class="pg-doc-group">
+                  {year > 0 && <h3 class="pg-doc-year">{year}</h3>}
+                  <DocumentList
+                    lang={lang}
+                    reports={policies.filter((report) => (report.year ?? 0) === year)}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    faqs.length > 0 && (
+      <section class="pg-section pg-section--tint">
+        <div class="pg-wrap">
+          <SectionHead heading={tStrict(lang, 'faqHeading')} />
+          <Accordion items={faqs} />
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

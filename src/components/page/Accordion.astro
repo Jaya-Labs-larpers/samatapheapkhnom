@@ -12,16 +12,62 @@ const { items } = Astro.props;
 const jsonLd = faqJsonLd(items);
 ---
 
-<div class="pg-acc">
+<div class="pg-acc" data-accordion>
   {
-    items.map((item, index) => (
-      <details open={index === 0} id={item.id}>
-        <summary lang={item.questionLang}>{item.question}</summary>
-        <p class="inline-links" lang={item.answerLang}>
-          <InlineLinks text={item.answer} />
-        </p>
-      </details>
-    ))
+    items.map((item, index) => {
+      const key = item.id || String(index);
+      const panelId = `acc-panel-${key}`;
+      return (
+        <div class="pg-acc__item" id={item.id} data-acc-item data-acc-key={key} data-open="false">
+          <button
+            type="button"
+            class="pg-acc__trigger"
+            aria-expanded="false"
+            aria-controls={panelId}
+            data-acc-trigger
+          >
+            <span lang={item.questionLang}>{item.question}</span>
+            <span class="pg-acc__icon" aria-hidden="true" />
+          </button>
+          <div class="pg-acc__panel" id={panelId} data-acc-panel aria-hidden="true">
+            <div class="pg-acc__body">
+              <p class="inline-links" lang={item.answerLang}>
+                <InlineLinks text={item.answer} />
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    })
   }
+  <script is:inline>
+    // Restore the open item before first paint so refreshing does not flash closed.
+    try {
+      const root = document.currentScript.parentElement;
+      const idx = Array.from(document.querySelectorAll('[data-accordion]')).indexOf(root);
+      const path = location.pathname.replace(/\/+$/, '') || '/';
+      const hash = location.hash.slice(1);
+      const targetKey = hash || sessionStorage.getItem(`sko-acc:${path}:${idx}`);
+      if (targetKey) {
+        for (const item of root.querySelectorAll('[data-acc-item]')) {
+          if ((item.dataset.accKey || item.id) === targetKey) {
+            item.dataset.open = 'true';
+            const btn = item.querySelector('[data-acc-trigger]');
+            const panel = item.querySelector('[data-acc-panel]');
+            if (btn) btn.setAttribute('aria-expanded', 'true');
+            if (panel) panel.removeAttribute('aria-hidden');
+            break;
+          }
+        }
+      }
+    } catch {}
+  </script>
 </div>
 {jsonLd && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
+
+<script>
+  import { initAccordions } from '~/lib/accordion';
+  import { onPageLoad } from '~/lib/page-load';
+
+  onPageLoad(initAccordions);
+</script>

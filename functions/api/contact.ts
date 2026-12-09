@@ -537,7 +537,7 @@ async function handlePost(context: FunctionContext): Promise<Response> {
 
   const html =
     `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#111a2b">` +
-    `<h2 style="margin:0 0 16px">Website inquiry — ${escapeHtml(data.formType)}</h2>` +
+    `<h2 style="margin:0 0 16px">Website inquiry: ${escapeHtml(data.formType)}</h2>` +
     `<table style="border-collapse:collapse;margin-bottom:20px">` +
     rows
       .map(

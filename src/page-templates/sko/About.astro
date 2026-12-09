@@ -78,7 +78,7 @@ const faqMore = tStrict(lang, 'faqMore');
 
   {
     hasDirector && (
-      <section class="pg-section pg-section--tint">
+      <section class="pg-section pg-section--director">
         <div class="pg-wrap">
           <SectionHead heading={tStrict(lang, 'directorMessage')} />
           <DirectorMessage lang={lang} director={director} />
@@ -91,11 +91,10 @@ const faqMore = tStrict(lang, 'faqMore');
     (hasOrgChart || team.length > 0) && (
       <section class="pg-section" id="team">
         <div class="pg-wrap">
-          <SectionHead heading={tStrict(lang, 'ourTeam')} />
-          <h3 class="pg-h3">{tStrict(lang, 'orgStructure')}</h3>
+          <SectionHead eyebrow={tStrict(lang, 'ourTeam')} heading={tStrict(lang, 'orgStructure')} />
           {hasOrgChart && <OrgChart lang={lang} chart={chart} />}
           {team.length > 0 && (
-            <div style="margin-top:2rem">
+            <div class={hasOrgChart ? 'mt-8' : undefined}>
               <TeamStructure lang={lang} team={team} />
             </div>
           )}

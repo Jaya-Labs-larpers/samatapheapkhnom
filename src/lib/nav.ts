@@ -24,7 +24,6 @@ export const mobileNav: NavItem[] = [
   { key: 'navActivities', path: '/activities' },
   { key: 'navReports', path: '/reports' },
   { key: 'navSafeguarding', path: '/safeguarding' },
-  { key: 'navPartners', path: '/partners' },
   { key: 'navFaq', path: '/faq' },
   { key: 'navContact', path: '/contact' },
 ];
@@ -42,7 +41,6 @@ export const footerColumns: FooterColumn[] = [
     headingKey: 'footerOrganisation',
     links: [
       { key: 'navAbout', path: '/about' },
-      { key: 'navPartners', path: '/partners' },
       { key: 'navSafeguarding', path: '/safeguarding' },
       { key: 'navFaq', path: '/faq' },
     ],

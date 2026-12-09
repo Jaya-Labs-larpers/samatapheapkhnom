@@ -53,7 +53,7 @@ const sizes =
           data-count={count}
           data-ac-track
         >
-          {items.map((item, index) => (
+          {items.map((item) => (
             <li class="cards__item">
               <a href={item.href} class="cards__card">
                 <div class="cards__media sk-media">
@@ -68,9 +68,6 @@ const sizes =
                   )}
                 </div>
                 <div class="cards__caption">
-                  {showDetails && (
-                    <span class="cards__index">{String(index + 1).padStart(2, '0')}</span>
-                  )}
                   <h3 class="cards__title" lang={item.titleLang}>
                     {item.title}
                   </h3>
@@ -188,6 +185,7 @@ const sizes =
   }
   .cards__item {
     scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
   .cards__card {
     position: relative;
@@ -230,16 +228,6 @@ const sizes =
     inset: auto 20px 20px;
     z-index: 1;
   }
-  .cards__index {
-    display: block;
-    margin-bottom: 8px;
-    font-family: var(--font-sans);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: normal;
-    color: var(--color-sky-200);
-    font-variant-numeric: tabular-nums;
-  }
   .cards__summary {
     margin-top: 14px;
     color: var(--color-ink-600);
@@ -252,6 +240,16 @@ const sizes =
     line-height: 1.18;
     color: #fff;
     text-wrap: balance;
+  }
+  @media (width < 40rem) {
+    .cards__title {
+      font-size: clamp(1.375rem, 1.1rem + 1.5vw, 1.625rem);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    :global(:lang(km)) .cards__title {
+      line-height: 1.4;
+    }
   }
   .cards__grid--detailed :is(.cards__card, .cards__media) {
     height: auto;
@@ -337,9 +335,6 @@ const sizes =
       max-width: none;
       align-self: center;
       padding: clamp(32px, 4vw, 64px);
-    }
-    .cards__grid[data-count='1'] .cards__index {
-      color: var(--color-blue-700);
     }
     .cards__grid[data-count='1'] .cards__title {
       color: var(--color-ink-900);

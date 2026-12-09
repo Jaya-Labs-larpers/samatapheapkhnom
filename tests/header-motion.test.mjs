@@ -39,7 +39,8 @@ function load({ y = 0, heroHeight = 800, selector: heroSelector = '[data-home-he
     document: {
       querySelector: (selector) => {
         if (selector === '[data-header]') return header;
-        if (selector !== heroSelector || !heroHeight) return null;
+        const parts = selector.split(',').map((part) => part.trim());
+        if (!parts.includes(heroSelector) || !heroHeight) return null;
         return {
           getBoundingClientRect: () => ({ bottom: heroHeight - context.window.scrollY }),
         };

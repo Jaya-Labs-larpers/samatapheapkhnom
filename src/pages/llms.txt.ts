@@ -60,7 +60,6 @@ export const GET: APIRoute = async ({ site }) => {
     { title: en.pagePrograms, path: '/programs/', description: clean(en.metaPrograms) },
     { title: en.pageActivities, path: '/activities/', description: clean(en.metaActivities) },
     cmsPageLine(impact, '/impact/', en.pageImpact),
-    { title: en.pagePartners, path: '/partners/', description: clean(en.metaPartners) },
     {
       title: en.pageContact,
       path: '/contact/',

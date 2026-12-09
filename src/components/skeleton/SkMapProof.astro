@@ -13,13 +13,19 @@ const { lang } = Astro.props;
 const settings = await getSiteSettings();
 const address = pick(settings.address, lang);
 const mapHref = safeHref(settings.mapUrl);
+const mapHeading = t(lang, 'mapWhereHeading');
 // Must match the scroll-pinned @media blocks below.
-const pinned = '(prefers-reduced-motion: no-preference) and (min-height: 38rem)';
+const pinned = '(prefers-reduced-motion: no-preference) and (min-height: 28rem)';
 ---
 
 <SkSection class="sk-proof">
   <div class="proof" data-zoom-track data-scrub-start="top 0%" data-scrub-end="bottom 100%">
     <div class="proof__stage">
+      <h2 class="proof__heading">
+        <span class="proof__word">
+          <span class="proof__word-inner">{mapHeading}</span>
+        </span>
+      </h2>
       <div class="map-zoom" data-map-zoom={pinned} data-src="/maps/sko-zoom.svg">
         <img
           class="proof__map"
@@ -88,6 +94,32 @@ const pinned = '(prefers-reduced-motion: no-preference) and (min-height: 38rem)'
   .map-zoom__pin,
   .map-zoom__credit {
     display: none;
+  }
+  .proof__heading {
+    order: 0;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.875rem, 1.25rem + 2vw, 3rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--color-ink-900);
+  }
+  .proof__word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding: 0.14em 0.06em;
+    margin: -0.14em -0.06em;
+  }
+  .proof__word-inner {
+    display: inline-block;
+  }
+  :global(:lang(km)) .proof__heading {
+    font-family: var(--font-khmer-display);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: normal;
   }
   .proof__map {
     order: 1;
@@ -170,6 +202,13 @@ const pinned = '(prefers-reduced-motion: no-preference) and (min-height: 38rem)'
       translate: 0 -50%;
       pointer-events: none;
     }
+    .proof__heading {
+      position: absolute;
+      top: clamp(24px, 4.5svh, 56px);
+      left: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
     .proof__office {
       position: absolute;
       right: 4vw;
@@ -190,7 +229,7 @@ const pinned = '(prefers-reduced-motion: no-preference) and (min-height: 38rem)'
      and it stays laid out (hidden) afterwards because its box is the zoom's
      opening frame. --anchor-x / --anchor-y place the office as a share of the
      map, --map-h is its height. */
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 38rem) {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 28rem) {
     :global(.sk-section.sk-proof) {
       overflow: clip;
     }
@@ -200,7 +239,8 @@ const pinned = '(prefers-reduced-motion: no-preference) and (min-height: 38rem)'
     .proof__stage {
       --anchor-x: 0.5;
       --anchor-y: 0.58;
-      --map-h: 100dvh;
+      --map-h: 100vh;
+      --map-h: 100lvh;
       position: sticky;
       top: 0;
       display: grid;
@@ -256,6 +296,9 @@ const pinned = '(prefers-reduced-motion: no-preference) and (min-height: 38rem)'
     .map-zoom[data-ready] .proof__map {
       visibility: hidden;
     }
+    .map-zoom[data-fallback] .proof__map {
+      will-change: transform;
+    }
 
     .map-zoom__city,
     .map-zoom__pin,
@@ -301,6 +344,22 @@ const pinned = '(prefers-reduced-motion: no-preference) and (min-height: 38rem)'
     }
     .map-zoom__credit a {
       color: inherit;
+    }
+
+    .proof__heading {
+      position: absolute;
+      top: clamp(48px, 10svh, 96px);
+      left: 0;
+      z-index: 2;
+      pointer-events: none;
+      text-shadow:
+        0 0 4px rgb(248 250 252 / 0.9),
+        0 0 14px rgb(248 250 252 / 0.8);
+    }
+    .proof__word-inner {
+      transform: translate3d(0, var(--where-y, 115%), 0);
+      will-change: transform;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* The office card is a map-app info window standing on the pin. */
@@ -381,24 +440,28 @@ const pinned = '(prefers-reduced-motion: no-preference) and (min-height: 38rem)'
   }
 
   /* Desktop: three and a half screens of scrolling, the same as phones. */
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (min-width: 64rem) {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 28rem) and (min-width: 64rem) {
     .proof {
       height: 450dvh;
     }
   }
 
   /* Phones and tablets: the same distance as desktop, sized in svh so the browser bar showing
-     or hiding never shifts the page; the frame itself is dvh so it always
-     fills what is visible. Street names would shrink with the narrow window,
+     or hiding never shifts the page; the frame itself is lvh so it always fills the screen
+     without resizing the WebGL canvas mid-scroll. Street names would shrink with the narrow window,
      so the zoom keeps at least --min-*-k pixels per map unit. */
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 38rem) and (max-width: 63.99rem) {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 28rem) and (max-width: 63.99rem) {
     .proof {
       height: 450svh;
     }
     .proof__stage {
-      --anchor-y: 0.6;
+      --anchor-y: 0.54;
       --min-city-k: 18;
       --min-street-k: 360;
+    }
+    .proof__heading {
+      top: clamp(96px, 16svh, 148px);
+      font-size: clamp(1.75rem, 1.3rem + 2.5vw, 2.25rem);
     }
     .proof__map {
       top: 48%;

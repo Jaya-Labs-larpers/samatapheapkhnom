@@ -38,6 +38,9 @@ export function initAutoCarousels(signal: AbortSignal): void {
     let pausedUntil = 0;
     let visible = false;
     let hovering = false;
+    let gestureStart: number | null = null;
+    let wheelLockedUntil = 0;
+    let clamping = false;
 
     const measure = () => {
       const max = track.scrollWidth - track.clientWidth;
@@ -139,15 +142,54 @@ export function initAutoCarousels(signal: AbortSignal): void {
       if (canPlay()) timer = window.setTimeout(tick, Math.max(DWELL_MS, pausedUntil - Date.now()));
     }
 
+    const stepBy = (delta: 1 | -1) => {
+      if (stops.length < 2) return;
+      const base = active < 0 ? 0 : active;
+      const next = Math.max(0, Math.min(stops.length - 1, base + delta));
+      if (next !== base) goTo(next);
+    };
+
     let raf = 0;
     let settle = 0;
     const onSettled = () => {
       sync();
+      if (gestureStart !== null && !clamping) {
+        const diff = active - gestureStart;
+        if (Math.abs(diff) > 1) {
+          const target = gestureStart + Math.sign(diff);
+          clamping = true;
+          gestureStart = target;
+          goTo(target);
+          window.setTimeout(() => {
+            clamping = false;
+          }, 350);
+          return;
+        }
+        gestureStart = null;
+      }
       kick();
     };
     track.addEventListener(
       'scroll',
       () => {
+        if (gestureStart !== null && !clamping && stops.length > 1) {
+          const left = track.scrollLeft;
+          const minIndex = Math.max(0, gestureStart - 1);
+          const maxIndex = Math.min(stops.length - 1, gestureStart + 1);
+          const minPos = stops[minIndex] ?? 0;
+          const maxPos = stops[maxIndex] ?? left;
+          if (left < minPos - 2 || left > maxPos + 2) {
+            const clamped = left < minPos ? minIndex : maxIndex;
+            clamping = true;
+            gestureStart = clamped;
+            track.scrollTo({ left: stops[clamped], behavior: 'smooth' });
+            setActive(clamped);
+            window.setTimeout(() => {
+              clamping = false;
+            }, 350);
+            return;
+          }
+        }
         if (!raf)
           raf = requestAnimationFrame(() => {
             raf = 0;
@@ -162,8 +204,44 @@ export function initAutoCarousels(signal: AbortSignal): void {
     );
     track.addEventListener('scrollend', onSettled, { signal });
 
-    for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown'] as const)
-      track.addEventListener(type, pauseForVisitor, { passive: true, signal });
+    const onGestureStart = () => {
+      pauseForVisitor();
+      gestureStart = active < 0 ? 0 : active;
+    };
+    track.addEventListener('pointerdown', onGestureStart, { passive: true, signal });
+    track.addEventListener('touchstart', onGestureStart, { passive: true, signal });
+    track.addEventListener(
+      'wheel',
+      (event) => {
+        if (stops.length < 2) return;
+        if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || Math.abs(event.deltaX) < 4) return;
+        event.preventDefault();
+        pauseForVisitor();
+        const now = Date.now();
+        if (now < wheelLockedUntil) return;
+        wheelLockedUntil = now + 480;
+        stepBy(event.deltaX > 0 ? 1 : -1);
+        kick();
+      },
+      { passive: false, signal },
+    );
+    track.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          pauseForVisitor();
+          stepBy(1);
+          kick();
+        } else if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          pauseForVisitor();
+          stepBy(-1);
+          kick();
+        }
+      },
+      { signal },
+    );
     root.addEventListener('mouseenter', () => ((hovering = true), kick()), { signal });
     root.addEventListener('mouseleave', () => ((hovering = false), kick()), { signal });
     root.addEventListener('focusout', () => requestAnimationFrame(kick), { signal });

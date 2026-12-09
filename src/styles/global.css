@@ -257,22 +257,6 @@ main > .sk-hero--home[data-hero-dark] {
   transition-delay: calc(var(--reveal-delay, 0ms) + 120ms + min(var(--i, 0), 10) * 35ms);
 }
 
-/* The unhurried cascade: rows rise one by one from below, each row's text
-   a beat after its name. The box carries data-reveal-ms long enough for the
-   last row to finish before reveal.ts hands it back. */
-.reveal-cascade--slow[data-reveal='pending'] > li > * {
-  translate: 0 24px;
-}
-.reveal-cascade--slow[data-reveal='shown'] > li > * {
-  transition:
-    opacity 800ms var(--ease-reveal),
-    translate 800ms var(--ease-pop);
-  transition-delay: calc(var(--reveal-delay, 0ms) + 200ms + min(var(--i, 0), 10) * 160ms);
-}
-.reveal-cascade--slow[data-reveal='shown'] > li > :last-child {
-  transition-delay: calc(var(--reveal-delay, 0ms) + 320ms + min(var(--i, 0), 10) * 160ms);
-}
-
 /* --- Dialogs -------------------------------------------------------------- */
 dialog {
   opacity: 0;
@@ -454,6 +438,10 @@ details[open] > summary > .disclosure-icon {
     color: #fff;
     border-color: rgb(255 255 255 / 0.16);
     backdrop-filter: blur(8px);
+  }
+  :root[data-lite] .btn-inverse-outline {
+    backdrop-filter: none;
+    background: rgb(11 27 48 / 0.52);
   }
   .btn-inverse-outline:hover {
     background: rgb(255 255 255 / 0.2);
@@ -741,11 +729,16 @@ details[open] > summary > .disclosure-icon {
   /* The sticky header lives inside .page-top, so the footer pushes it off
      the top as it arrives; a closing call to action and the footer then
      share the whole last screen. */
-  .closing:has(> :not(.ftr)) {
+  .closing:has(> :not(.ftr):not(script)) {
     display: flex;
     flex-direction: column;
     min-height: 100svh;
     background: var(--color-footer);
+  }
+  @media (width < 64rem) {
+    .closing:has(> :not(.ftr):not(script)) {
+      min-height: 0;
+    }
   }
 }
 

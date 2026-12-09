@@ -26,22 +26,4 @@ const jsonLd = {
 };
 ---
 
-<nav class="breadcrumbs" aria-label={t(lang, 'breadcrumbLabel')}>
-  <ol class="breadcrumbs__list">
-    {
-      items.map((crumb, index) => {
-        const isLast = index === items.length - 1;
-        return (
-          <li class="breadcrumbs__item">
-            {crumb.path && !isLast ? (
-              <a href={localizePath(crumb.path, lang)}>{crumb.label}</a>
-            ) : (
-              <span aria-current={isLast ? 'page' : undefined}>{crumb.label}</span>
-            )}
-          </li>
-        );
-      })
-    }
-  </ol>
-</nav>
 <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />

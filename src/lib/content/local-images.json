@@ -11,17 +11,29 @@
     "widths": [400, 640, 828, 1200, 1280],
     "lqip": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAQAgCdASoQAAwAA4BaJbACdAYubsIgJ8KAAPqfFfO14x28i0vc+7Xh7NQJ/+vD+8XtwWzVvtq/tXgBIRVOEMFACX/G7izx1TGag0yIHNgWU+tNNg9/EiZlbHjmyZqWQLvxMj0KqcYP5+Z6ZLl9MshxANv+PVLgAAA="
   },
+  "home-hero": {
+    "width": 1430,
+    "height": 1081,
+    "widths": [400, 640, 828, 1200, 1430],
+    "lqip": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAwAgCdASoQAAwAA4BaJYgCdH8AFxeQ7nqCYAD+8d3iRlLqqVBW3y6E83WSjunfEhBKOD0HPMAKe0MXaNLZ2xbQ5PPXr5nTHpfey/TyK2loQS6KHdl3+3MAAAA="
+  },
   "home-hero-community": {
     "width": 2000,
     "height": 1500,
     "widths": [400, 640, 828, 1200, 1600],
     "lqip": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAwAgCdASoQAAwAA4BaJbACdAYtfkm3godEAADh3AQ256ZqKu1Bo1Z/twHgbjHNhrR7S//3RCW1ko4I8VW1w5GZmpGJ9Y/armBLliGa2hB5iwbEYogk19bx2iDidE3FEAA="
   },
-  "home-hero": {
-    "width": 1430,
-    "height": 1081,
-    "widths": [400, 640, 828, 1200, 1430],
-    "lqip": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAwAgCdASoQAAwAA4BaJYgCdH8AFxeQ7nqCYAD+8d3iRlLqqVBW3y6E83WSjunfEhBKOD0HPMAKe0MXaNLZ2xbQ5PPXr5nTHpfey/TyK2loQS6KHdl3+3MAAAA="
+  "home-hero-drawings": {
+    "width": 1192,
+    "height": 763,
+    "widths": [400, 640, 828, 1192],
+    "lqip": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAwAgCdASoQAAoAA4BaJYwCdAYt9vgB3xny6AD+8uIHeKtUVzyv/sMWoqW4n2dq1IZ+FHODvynOtJDKuPcCRal6JChPu8Pb8YwfaMRUobrwRxiJrAiAAA=="
+  },
+  "home-hero-supplies": {
+    "width": 1280,
+    "height": 960,
+    "widths": [400, 640, 828, 1200, 1280],
+    "lqip": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAAAwAgCdASoQAAwAA4BaJagCdAYt9t9vVkA/YAD2djPDDmBMYTnF4MvmmudIULnoa5nav47iV44Zpa1VdmIxawup7ALc65GTc9hF39o5/g6p3kg7/8EgNgmC7+3aI3JRwY+c7Y/b6J6OlbxN+6MLxNk/gAA="
   },
   "logo-cities-alliance": {
     "width": 1146,

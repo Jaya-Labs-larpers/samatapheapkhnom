@@ -3,6 +3,7 @@ import type { Locale } from '~/lib/i18n/config';
 import type { LocaleBlocks, PortableBlock, Program } from '~/lib/content/types';
 import { getPartners, getPrograms, getStories } from '~/lib/content';
 import { ACTIVITY_LIMITS, blockText } from '~/lib/content/sections';
+import { countsUp } from '~/lib/content/stats';
 import { langAttr, localizePath, pick, t } from '~/lib/i18n/utils';
 import { resolveSeo } from '~/lib/seo';
 import { serviceJsonLd } from '~/lib/seo/page-schema';
@@ -70,7 +71,8 @@ const otherPrograms = programs.filter((entry) => entry.slug !== program.slug);
 const statCards = stats.map((stat) => {
   const item = statItem(stat, lang);
   const percent = /^\d+(\.\d+)?%$/.test(item.value) ? Number.parseFloat(item.value) : null;
-  return { ...item, percent };
+  const countTo = countsUp(stat) ? stat.value : percent !== null ? percent : null;
+  return { ...item, percent, countTo };
 });
 
 const seo = resolveSeo(program.seo, lang, {
@@ -118,20 +120,37 @@ const service = serviceJsonLd({
       <section class="pg-section">
         <div class="pg-wrap">
           <SectionHead heading={tStrict(lang, 'resultsAtAGlance')} />
-          <div class="pg-bento">
+          <div class="pg-bento" data-bento-reveal>
             {statCards[0] && (
-              <div class="pg-bento__stat pg-bento__stat--blue">
-                <span lang={statCards[0].labelLang}>{statCards[0].label}</span>
-                <div>
+              <div class="pg-bento__stat pg-bento__stat--blue" style="--i:0">
+                <span class="pg-bento__label" lang={statCards[0].labelLang}>
+                  {statCards[0].label}
+                </span>
+                <div class="pg-bento__figure">
                   {statCards[0].prefix && (
-                    <span lang={statCards[0].prefixLang}>{statCards[0].prefix}</span>
+                    <span class="pg-bento__meta" lang={statCards[0].prefixLang}>
+                      {statCards[0].prefix}
+                    </span>
                   )}
                   <b>
-                    {statCards[0].value}
+                    {statCards[0].countTo !== null ? (
+                      <span data-count-to={statCards[0].countTo} data-count-once>
+                        {statCards[0].value}
+                      </span>
+                    ) : (
+                      statCards[0].value
+                    )}
                     {statCards[0].suffix && <small>{statCards[0].suffix}</small>}
                   </b>
+                  {statCards[0].percent !== null && (
+                    <div class="pg-bento__bar" aria-hidden="true">
+                      <i style={`width:${Math.min(statCards[0].percent, 100)}%`} />
+                    </div>
+                  )}
                   {statCards[0].context && (
-                    <span lang={statCards[0].contextLang}>{statCards[0].context}</span>
+                    <span class="pg-bento__meta" lang={statCards[0].contextLang}>
+                      {statCards[0].context}
+                    </span>
                   )}
                 </div>
               </div>
@@ -146,21 +165,37 @@ const service = serviceJsonLd({
                 />
               </div>
             )}
-            {statCards.slice(1).map((stat) => (
-              <div class="pg-bento__stat">
-                <span lang={stat.labelLang}>{stat.label}</span>
-                <div>
+            {statCards.slice(1).map((stat, statIndex) => (
+              <div class="pg-bento__stat" style={`--i:${statIndex + 1}`}>
+                <span class="pg-bento__label" lang={stat.labelLang}>
+                  {stat.label}
+                </span>
+                <div class="pg-bento__figure">
+                  {stat.prefix && (
+                    <span class="pg-bento__meta" lang={stat.prefixLang}>
+                      {stat.prefix}
+                    </span>
+                  )}
+                  <b>
+                    {stat.countTo !== null ? (
+                      <span data-count-to={stat.countTo} data-count-once>
+                        {stat.value}
+                      </span>
+                    ) : (
+                      stat.value
+                    )}
+                    {stat.suffix && <small>{stat.suffix}</small>}
+                  </b>
                   {stat.percent !== null && (
                     <div class="pg-bento__bar" aria-hidden="true">
                       <i style={`width:${Math.min(stat.percent, 100)}%`} />
                     </div>
                   )}
-                  {stat.prefix && <span lang={stat.prefixLang}>{stat.prefix}</span>}
-                  <b>
-                    {stat.value}
-                    {stat.suffix && <small>{stat.suffix}</small>}
-                  </b>
-                  {stat.context && <span lang={stat.contextLang}>{stat.context}</span>}
+                  {stat.context && (
+                    <span class="pg-bento__meta" lang={stat.contextLang}>
+                      {stat.context}
+                    </span>
+                  )}
                 </div>
               </div>
             ))}
@@ -186,7 +221,7 @@ const service = serviceJsonLd({
                 quote?.value && <blockquote lang={langAttr(quote)}>{quote.value}</blockquote>
               )}
               <cite>
-                — <b>{story.personName}</b>
+                <b>{story.personName}</b>
                 {storyRole?.value && <span lang={langAttr(storyRole)}>, {storyRole.value}</span>}
               </cite>
             </div>
@@ -260,6 +295,39 @@ const service = serviceJsonLd({
     )
   }
 </BaseLayout>
+
+<script>
+  import { countUpOnEntry } from '~/lib/count-up';
+  import { onPageLoad } from '~/lib/page-load';
+
+  onPageLoad((signal) => {
+    countUpOnEntry();
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const bentos = document.querySelectorAll<HTMLElement>('[data-bento-reveal]');
+    if (reduced || typeof IntersectionObserver !== 'function') {
+      bentos.forEach((el) => el.setAttribute('data-bento-visible', ''));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.setAttribute('data-bento-visible', '');
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.15 },
+    );
+
+    bentos.forEach((el) => {
+      el.setAttribute('data-bento-ready', '');
+      observer.observe(el);
+    });
+    signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+  });
+</script>
 
 <style>
   .pg-card__index {

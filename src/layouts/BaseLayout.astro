@@ -117,7 +117,8 @@ const preloadLogo =
         // Low-end devices (data-lite) skip effects that cost every scroll frame.
         const cores = navigator.hardwareConcurrency || 8;
         const memory = navigator.deviceMemory || 8;
-        if (cores <= 2 || memory <= 2 || (cores <= 4 && memory <= 4))
+        const saveData = navigator.connection && navigator.connection.saveData;
+        if (saveData || cores <= 2 || memory <= 2 || (cores <= 4 && memory <= 4))
           root.setAttribute('data-lite', '');
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
         const consume = () => {

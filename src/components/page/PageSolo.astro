@@ -3,6 +3,7 @@ import '~/styles/pages.css';
 import type { Locale } from '~/lib/i18n/config';
 import type { Crumb } from '~/lib/breadcrumbs';
 import Breadcrumbs from '~/components/layout/Breadcrumbs.astro';
+import InlineLinks from '~/components/content/InlineLinks.astro';
 
 interface Props {
   lang: Locale;
@@ -14,13 +15,14 @@ interface Props {
   trail: Crumb[];
   /** Leave the rest of the first screen empty, so the page content starts on scroll. */
   full?: boolean;
+  class?: string;
 }
 
-const { lang, title, titleLang, intro, introLang, eyebrow, trail } = Astro.props;
+const { lang, title, titleLang, intro, introLang, eyebrow, trail, class: className } = Astro.props;
 ---
 
 <div class="pg-solo-wrap">
-  <section class="pg-solo" data-page-hero>
+  <section class:list={['pg-solo', className]} data-page-hero>
     <div class="pg-wrap">
       <div class:list={['pg-solo__grid', intro && 'pg-solo__grid--split']}>
         <div class="pg-solo__main">
@@ -34,8 +36,8 @@ const { lang, title, titleLang, intro, introLang, eyebrow, trail } = Astro.props
         {
           intro && (
             <div class="pg-solo__aside">
-              <p class="pg-solo__lead" lang={introLang}>
-                {intro}
+              <p class="pg-solo__lead inline-links" lang={introLang}>
+                <InlineLinks text={intro} />
               </p>
             </div>
           )
