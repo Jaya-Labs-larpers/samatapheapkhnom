@@ -15,7 +15,6 @@ import '~/styles/skeleton.css';
 import SkHero from '~/components/skeleton/SkHero.astro';
 import SkStoryText from '~/components/skeleton/SkStoryText.astro';
 import ImpactStats from '~/components/content/ImpactStats.astro';
-import SkSplitCta from '~/components/skeleton/SkSplitCta.astro';
 import SkPartnerMarquee from '~/components/skeleton/SkPartnerMarquee.astro';
 import SkMapProof from '~/components/skeleton/SkMapProof.astro';
 import SkPhotoCards from '~/components/skeleton/SkPhotoCards.astro';
@@ -140,15 +139,4 @@ const heroImages = [
       </section>
     )
   }
-
-  <SkSplitCta
-    slot="closing"
-    lang={lang}
-    card
-    heading={tStrict(lang, 'ctaHomeTitle')}
-    actions={[
-      { label: t(lang, 'contactUs'), href: localizePath('/contact', lang) },
-      { label: t(lang, 'seeReports'), href: localizePath('/reports', lang), outline: true },
-    ]}
-  />
 </BaseLayout>

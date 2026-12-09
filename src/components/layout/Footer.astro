@@ -4,6 +4,7 @@ import type { SiteSettings } from '~/lib/content/types';
 import { localizePath, t, text, tLang } from '~/lib/i18n/utils';
 import { footerColumns } from '~/lib/nav';
 import { safeHref } from '~/lib/safe-href';
+import { tStrict } from '~/lib/skeleton-content';
 
 interface Props {
   lang: Locale;
@@ -48,6 +49,18 @@ const orgName = text(settings.orgName, lang);
 const address = text(settings.address, lang);
 const { email, phone } = settings;
 ---
+
+<section class="ftr-cta">
+  <div class="ftr-cta__copy">
+    <h2 class="ftr-cta__heading">{tStrict(lang, 'ctaHomeTitle')}</h2>
+    <div class="ftr-cta__actions">
+      <a href={localizePath('/contact', lang)} class="ftr-cta__btn">{t(lang, 'contactUs')}</a>
+      <a href={localizePath('/reports', lang)} class="ftr-cta__btn ftr-cta__btn--ghost">
+        {t(lang, 'seeReports')}
+      </a>
+    </div>
+  </div>
+</section>
 
 <footer class="ftr">
   <div class="ftr__inner">
@@ -492,15 +505,13 @@ const { email, phone } = settings;
       font-size: 0.875rem;
     }
   }
-  /* Home: closing card + snippet sit at the top of the last screen, the link
-     columns and bottom rows at its foot; spare height goes between them. */
-  :global(.closing) > .ftr:has(.ftr__about) .ftr__top {
+  :global(.closing) > .ftr .ftr__top {
     flex: 1;
   }
   :global(.closing) > .ftr .ftr__about {
     margin-top: clamp(0.75rem, 3.5svh, 3rem);
   }
-  :global(.closing) > .ftr:has(.ftr__about) .ftr__grid {
+  :global(.closing) > .ftr .ftr__grid {
     margin-top: auto;
   }
   :global(.closing) > .ftr {
@@ -509,15 +520,15 @@ const { email, phone } = settings;
     padding-bottom: calc(clamp(0.75rem, 2.5svh, 1.5rem) + var(--safe-bottom));
   }
   @media (width < 64rem) {
-    :global(.closing) > .ftr:has(.ftr__about) {
+    :global(.closing) > .ftr {
       padding-top: 0;
     }
-    :global(.closing) > .ftr:has(.ftr__about) .ftr__inner {
+    :global(.closing) > .ftr .ftr__inner {
       justify-content: flex-start;
       gap: 2rem;
       padding-top: 0;
     }
-    :global(.closing) > .ftr:has(.ftr__about) .ftr__top {
+    :global(.closing) > .ftr .ftr__top {
       flex: 0 1 auto;
       gap: 1.75rem;
     }
@@ -525,8 +536,105 @@ const { email, phone } = settings;
       margin: 0 auto;
       padding-top: 0.5rem;
     }
-    :global(.closing) > .ftr:has(.ftr__about) .ftr__grid {
+    :global(.closing) > .ftr .ftr__grid {
       margin-top: 0;
+    }
+  }
+  .ftr-cta {
+    width: 100%;
+    box-sizing: border-box;
+    padding: clamp(24px, 8svh, 176px) var(--gutter-right) clamp(20px, 4svh, 56px) var(--gutter-left);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-blue-200) 80%, #fff) 0%,
+      var(--color-footer) 100%
+    );
+    text-align: center;
+  }
+  .ftr-cta__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(32px, 4vw, 56px);
+  }
+  .ftr-cta__heading {
+    max-width: 28ch;
+    margin: 0 auto;
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4.25rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--color-ink-900);
+    text-wrap: balance;
+  }
+  :global(:lang(km)) .ftr-cta__heading {
+    font-family: var(--font-khmer-display);
+    letter-spacing: normal;
+    line-height: 1.35;
+  }
+  .ftr-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .ftr-cta__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.875rem;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-cta);
+    background: var(--color-blue-700);
+    color: #fff;
+    font: 500 0.9375rem / 1.2 var(--font-sans);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    box-sizing: border-box;
+    transition: background-color 160ms ease-out, border-color 160ms ease-out;
+  }
+  .ftr-cta__btn:hover {
+    background: var(--color-blue-800);
+  }
+  .ftr-cta__btn--ghost {
+    border-color: rgb(14 21 51 / 0.22);
+    background: rgb(255 255 255 / 0.6);
+    color: var(--color-ink-900);
+  }
+  .ftr-cta__btn--ghost:hover {
+    border-color: var(--color-ink-900);
+    background: #fff;
+  }
+  @media (min-width: 56rem) {
+    .ftr-cta {
+      text-align: left;
+    }
+    .ftr-cta__copy {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      column-gap: 48px;
+    }
+    .ftr-cta__heading {
+      max-width: 14em;
+      margin: 0;
+      font-weight: 600;
+    }
+  }
+  @media (width < 40rem) {
+    .ftr-cta {
+      padding-block: clamp(24px, 4svh, 40px);
+    }
+    .ftr-cta__actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+    .ftr-cta__btn {
+      width: 100%;
     }
   }
 </style>
