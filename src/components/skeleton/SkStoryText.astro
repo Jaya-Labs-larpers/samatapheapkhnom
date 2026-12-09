@@ -63,13 +63,13 @@ const { lang, label, text, link } = Astro.props;
   .statement__text {
     display: flow-root;
     width: 100%;
-    margin: clamp(20px, 2.7vw, 39px) 0 0;
-    max-width: 84rem;
+    margin: clamp(16px, 2.5vw, 36px) 0 0;
+    max-width: 72rem;
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(1.375rem, 0.75rem + 1.55vw, 2.125rem);
-    line-height: 1.28;
-    letter-spacing: -0.025em;
+    font-size: clamp(1.0625rem, 0.85rem + 1.15vw, 1.875rem);
+    line-height: 1.38;
+    letter-spacing: -0.02em;
     color: var(--color-ink-900);
     text-wrap: wrap;
   }
@@ -80,18 +80,23 @@ const { lang, label, text, link } = Astro.props;
   }
   .statement__v--left {
     float: left;
-    shape-outside: polygon(0 0, 0 0, 24% 100%, 0 100%);
+    shape-outside: polygon(0 0, 0 0, 22% 100%, 0 100%);
   }
   .statement__v--right {
     float: right;
-    shape-outside: polygon(100% 0, 100% 0, 76% 100%, 100% 100%);
+    shape-outside: polygon(100% 0, 100% 0, 78% 100%, 100% 100%);
   }
   @media (width < 40rem) {
-    .statement__v--left {
-      shape-outside: polygon(0 0, 0 0, 28% 100%, 0 100%);
+    :global(.sk-section.sk-statement) {
+      padding-block: clamp(56px, 10vw, 88px) clamp(56px, 10vw, 88px);
     }
-    .statement__v--right {
-      shape-outside: polygon(100% 0, 100% 0, 72% 100%, 100% 100%);
+    .statement__text {
+      font-size: clamp(1rem, 0.88rem + 0.8vw, 1.1875rem);
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+    }
+    .statement__v {
+      display: none;
     }
   }
   .statement__action {

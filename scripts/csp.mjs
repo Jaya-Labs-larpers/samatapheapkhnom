@@ -16,7 +16,7 @@ const BASE_DIRECTIVES = [
   "img-src 'self' data: https://cdn.sanity.io",
   "font-src 'self'",
   "connect-src 'self' https://cloudflareinsights.com",
-  'frame-src https://challenges.cloudflare.com',
+  'frame-src https://challenges.cloudflare.com https://www.google.com https://maps.google.com',
   'upgrade-insecure-requests',
 ];
 

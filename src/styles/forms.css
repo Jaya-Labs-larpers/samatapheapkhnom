@@ -963,4 +963,56 @@
   .contact-next__privacy {
     color: var(--color-ink-400);
   }
+
+  .contact-map {
+    padding: clamp(2.5rem, 5vw, 4rem) var(--gutter-right) clamp(3rem, 6vw, 5rem) var(--gutter-left);
+    border-top: 1px solid var(--color-line-subtle);
+    background: var(--color-canvas);
+  }
+  .contact-map__inner {
+    max-width: var(--container-page);
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .contact-map__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .contact-map__heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.15rem + 1.2vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--color-ink-900);
+  }
+  :lang(km) .contact-map__heading {
+    font-family: var(--font-khmer-display);
+    letter-spacing: normal;
+    line-height: 1.35;
+  }
+  .contact-map__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+  .contact-map__frame {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface-subtle);
+  }
+  .contact-map__frame iframe {
+    display: block;
+    width: 100%;
+    height: clamp(300px, 48vh, 460px);
+    border: 0;
+  }
 }

@@ -4,7 +4,7 @@ import { getDirectorMessage, getOrgChart, getPage, getTeam } from '~/lib/content
 import { langAttr, localizePath, pick } from '~/lib/i18n/utils';
 import { resolveSeo } from '~/lib/seo';
 import { aboutPageJsonLd } from '~/lib/seo/page-schema';
-import { ctaActions, faqItems, tStrict } from '~/lib/skeleton-content';
+import { faqItems, tStrict } from '~/lib/skeleton-content';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import SectionedBody from '~/components/content/SectionedBody.astro';
 import DirectorMessage from '~/components/content/DirectorMessage.astro';
@@ -12,7 +12,6 @@ import OrgChart from '~/components/content/OrgChart.astro';
 import PageSolo from '~/components/page/PageSolo.astro';
 import SectionHead from '~/components/page/SectionHead.astro';
 import Accordion from '~/components/page/Accordion.astro';
-import BandCta from '~/components/page/BandCta.astro';
 import TeamStructure from '~/components/content/TeamStructure.astro';
 
 interface Props {
@@ -118,10 +117,4 @@ const faqMore = tStrict(lang, 'faqMore');
       </section>
     )
   }
-
-  <BandCta
-    heading={tStrict(lang, 'ctaAboutTitle')}
-    body={tStrict(lang, 'ctaAboutBody')}
-    actions={ctaActions(lang)}
-  />
 </BaseLayout>

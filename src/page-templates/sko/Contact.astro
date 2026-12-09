@@ -19,7 +19,10 @@ interface Props {
 const { lang } = Astro.props;
 
 const settings = await getSiteSettings();
-const mapHref = safeHref(settings.mapUrl);
+const mapShareUrl = 'https://maps.app.goo.gl/oe4hjQog3FCrfBJR6';
+const mapEmbedUrl =
+  'https://maps.google.com/maps?q=Samatapheap+Khnom+Organization+(SKO)&ll=11.5664403,104.9078324&z=16&output=embed';
+const mapHref = safeHref(settings.mapUrl) ?? mapShareUrl;
 const address = pick(settings.address, lang);
 const addressLines = (address.value ?? '')
   .split('\n')
@@ -144,4 +147,68 @@ const contactPage = contactPageJsonLd({ pathname: Astro.url.pathname, name: titl
       }
     </div>
   </div>
+
+  <section class="contact-map" aria-labelledby="contact-map-heading">
+    <div class="contact-map__inner">
+      <div class="contact-map__head">
+        <h2 id="contact-map-heading" class="contact-map__heading">
+          {tStrict(lang, 'mapWhereHeading')}
+        </h2>
+        <div class="contact-map__actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-copy-map={mapShareUrl}
+            data-copied-label={tStrict(lang, 'locationLinkCopied')}
+          >
+            {tStrict(lang, 'copyLocationLink')}
+          </button>
+          <a
+            href={mapShareUrl}
+            class="btn btn-primary"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {tStrict(lang, 'viewOnGoogleMaps')}
+          </a>
+        </div>
+      </div>
+      <div class="contact-map__frame">
+        <iframe
+          src={mapEmbedUrl}
+          title={tStrict(lang, 'mapWhereHeading')}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        />
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { onPageLoad } from '~/lib/page-load';
+    onPageLoad((signal) => {
+      const btn = document.querySelector<HTMLButtonElement>('[data-copy-map]');
+      if (!btn) return;
+      const defaultLabel = btn.textContent?.trim() ?? '';
+      let timer = 0;
+      btn.addEventListener(
+        'click',
+        async () => {
+          const url = btn.dataset.copyMap;
+          if (!url) return;
+          try {
+            await navigator.clipboard.writeText(url);
+            btn.textContent = btn.dataset.copiedLabel || defaultLabel;
+            window.clearTimeout(timer);
+            timer = window.setTimeout(() => {
+              btn.textContent = defaultLabel;
+            }, 2000);
+          } catch {}
+        },
+        { signal },
+      );
+      signal.addEventListener('abort', () => window.clearTimeout(timer));
+    });
+  </script>
 </BaseLayout>

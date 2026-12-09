@@ -4,13 +4,12 @@ import { getPrograms } from '~/lib/content';
 import { localizePath, pick } from '~/lib/i18n/utils';
 import { stripInlineLinks } from '~/lib/inline-links';
 import { canonicalUrl, collectionPageJsonLd } from '~/lib/seo/page-schema';
-import { ctaActions, statItem, tStrict } from '~/lib/skeleton-content';
+import { statItem, tStrict } from '~/lib/skeleton-content';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import EmptyState from '~/components/content/EmptyState.astro';
 import ResponsiveImage from '~/components/media/ResponsiveImage.astro';
 import PageSolo from '~/components/page/PageSolo.astro';
 import SectionHead from '~/components/page/SectionHead.astro';
-import BandCta from '~/components/page/BandCta.astro';
 
 interface Props {
   lang: Locale;
@@ -102,6 +101,4 @@ const collection = collectionPageJsonLd({
       }
     </div>
   </section>
-
-  <BandCta heading={tStrict(lang, 'ctaProgramsTitle')} actions={ctaActions(lang)} />
 </BaseLayout>

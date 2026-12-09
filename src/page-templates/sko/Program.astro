@@ -4,7 +4,7 @@ import type { LocaleBlocks, PortableBlock, Program } from '~/lib/content/types';
 import { getPartners, getPrograms, getStories } from '~/lib/content';
 import { ACTIVITY_LIMITS, blockText } from '~/lib/content/sections';
 import { countsUp } from '~/lib/content/stats';
-import { langAttr, localizePath, pick, t } from '~/lib/i18n/utils';
+import { langAttr, localizePath, pick } from '~/lib/i18n/utils';
 import { resolveSeo } from '~/lib/seo';
 import { serviceJsonLd } from '~/lib/seo/page-schema';
 import { programCard, statItem, tStrict } from '~/lib/skeleton-content';
@@ -14,7 +14,6 @@ import ResponsiveImage from '~/components/media/ResponsiveImage.astro';
 import SectionedBody from '~/components/content/SectionedBody.astro';
 import PageHero from '~/components/page/PageHero.astro';
 import SectionHead from '~/components/page/SectionHead.astro';
-import BandCta from '~/components/page/BandCta.astro';
 
 interface Props {
   lang: Locale;
@@ -274,14 +273,6 @@ const service = serviceJsonLd({
       </section>
     )
   }
-
-  <BandCta
-    heading={tStrict(lang, 'ctaProgramTitle')}
-    actions={[
-      { label: t(lang, 'contactUs'), href: localizePath('/contact', lang) },
-      { label: t(lang, 'seeReports'), href: localizePath('/reports', lang), outline: true },
-    ]}
-  />
 
   {
     activitiesLink && (

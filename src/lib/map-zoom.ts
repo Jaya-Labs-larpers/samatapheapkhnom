@@ -87,6 +87,7 @@ export function initMapZoom(signal?: AbortSignal): void {
   const host = box.parentElement ?? box;
   const header = document.querySelector<HTMLElement>('[data-header]');
   const query = window.matchMedia(box.dataset.mapZoom ?? 'not all');
+  const cssOnly = window.matchMedia('(pointer: coarse), (max-width: 63.99rem)');
   const start = parseLine(track.dataset.scrubStart, ['top', 0] as const);
   const end = parseLine(track.dataset.scrubEnd, ['bottom', 1] as const);
   // Low-end devices (set in BaseLayout's head) draw at one pixel per CSS pixel.
@@ -149,7 +150,7 @@ export function initMapZoom(signal?: AbortSignal): void {
   };
 
   const load = async () => {
-    if (renderer || loading || failed) return;
+    if (renderer || loading || failed || cssOnly.matches) return;
     loading = true;
     try {
       const response = await fetch(src);
@@ -412,13 +413,12 @@ export function initMapZoom(signal?: AbortSignal): void {
   schedule();
 
   window.addEventListener('scroll', schedule, { passive: true, signal });
-  query.addEventListener(
-    'change',
-    () => {
-      if (query.matches) void load();
-      geometry = null;
-      schedule();
-    },
-    { signal },
-  );
+  const onViewportMode = () => {
+    if (cssOnly.matches && renderer) dropCanvas();
+    else if (query.matches && !cssOnly.matches) void load();
+    geometry = null;
+    schedule();
+  };
+  query.addEventListener('change', onViewportMode, { signal });
+  cssOnly.addEventListener('change', onViewportMode, { signal });
 }
