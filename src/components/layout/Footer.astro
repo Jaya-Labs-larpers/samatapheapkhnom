@@ -55,8 +55,8 @@ const emailParts = email?.includes('@') ? email.split('@') : null;
   <div class="ftr-cta__copy">
     <h2 class="ftr-cta__heading">{tStrict(lang, 'ctaHomeTitle')}</h2>
     <div class="ftr-cta__actions">
-      <a href={localizePath('/contact', lang)} class="ftr-cta__btn">{t(lang, 'contactUs')}</a>
-      <a href={localizePath('/reports', lang)} class="ftr-cta__btn ftr-cta__btn--ghost">
+      <a href={localizePath('/contact', lang)} class="btn btn-primary">{t(lang, 'contactUs')}</a>
+      <a href={localizePath('/reports', lang)} class="btn ftr-cta__ghost">
         {t(lang, 'seeReports')}
       </a>
     </div>
@@ -489,22 +489,16 @@ const emailParts = email?.includes('@') ? email.split('@') : null;
   }
   @media (width < 40rem) {
     .ftr__mid {
-      display: flex;
       flex-direction: column;
       align-items: center;
       gap: 1rem;
     }
     .ftr__mid-links {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       justify-content: space-evenly;
       width: 100%;
       gap: 0.5rem 1rem;
     }
     .ftr__socials {
-      display: flex;
-      align-items: center;
       justify-content: center;
       width: 100%;
       gap: 0.75rem;
@@ -567,8 +561,8 @@ const emailParts = email?.includes('@') ? email.split('@') : null;
     padding: clamp(40px, 8svh, 160px) var(--gutter-right) clamp(20px, 4svh, 56px) var(--gutter-left);
     background: linear-gradient(
       180deg,
-      var(--color-canvas) 0%,
-      color-mix(in srgb, var(--color-blue-200) 58%, #fff) 38%,
+      color-mix(in srgb, var(--color-blue-200) 90%, #fff) 0%,
+      color-mix(in srgb, var(--color-blue-200) 45%, #fff) 55%,
       var(--color-footer) 100%
     );
     text-align: center;
@@ -601,32 +595,12 @@ const emailParts = email?.includes('@') ? email.split('@') : null;
     justify-content: center;
     gap: 0.75rem;
   }
-  .ftr-cta__btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 2.75rem;
-    padding: 0.625rem 1.375rem;
-    border: 1px solid transparent;
-    border-radius: var(--radius-pill);
-    background: var(--color-blue-700);
-    color: #fff;
-    font: 500 0.9375rem / 1.2 var(--font-sans);
-    letter-spacing: -0.01em;
-    text-decoration: none;
-    white-space: nowrap;
-    box-sizing: border-box;
-    transition: background-color 160ms ease-out, border-color 160ms ease-out;
-  }
-  .ftr-cta__btn:hover {
-    background: var(--color-blue-800);
-  }
-  .ftr-cta__btn--ghost {
+  .ftr-cta__ghost {
     border-color: rgb(14 21 51 / 0.22);
     background: rgb(255 255 255 / 0.6);
     color: var(--color-ink-900);
   }
-  .ftr-cta__btn--ghost:hover {
+  .ftr-cta__ghost:hover {
     border-color: var(--color-ink-900);
     background: #fff;
   }
