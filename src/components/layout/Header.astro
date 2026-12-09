@@ -197,11 +197,15 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
   /* The homepage map pushes the bar off while it holds the window
      (--hdr-tuck, ~/lib/map-zoom); the extra 32px takes the shadow with it. */
   .hdr {
-    translate: 0 calc(var(--hdr-tuck, 0) * -1 * (var(--header-h) + 32px));
+    translate: 0 calc(var(--hdr-tuck, 0) * -115%);
   }
-  .hdr:focus-within,
+  .hdr[data-tucked] {
+    pointer-events: none;
+  }
+  .hdr:has(:focus-visible),
   :global([data-menu-open]) .hdr {
     translate: none;
+    pointer-events: auto;
   }
   :global(html[data-astro-transition]) .hdr {
     transition: none;

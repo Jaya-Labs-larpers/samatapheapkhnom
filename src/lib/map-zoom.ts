@@ -262,6 +262,7 @@ export function initMapZoom(signal?: AbortSignal): void {
       const value = hidden.toFixed(3);
       if (header.style.getPropertyValue('--hdr-tuck') !== value)
         header.style.setProperty('--hdr-tuck', value);
+      header.toggleAttribute('data-tucked', hidden > 0.98);
     }
     setVar('--map-exit', exit.toFixed(3));
     setVar('--where-y', `${whereY.toFixed(2)}%`);
@@ -406,6 +407,7 @@ export function initMapZoom(signal?: AbortSignal): void {
     clearFallback();
     dropCanvas();
     header?.style.removeProperty('--hdr-tuck');
+    header?.removeAttribute('data-tucked');
   });
   schedule();
 
