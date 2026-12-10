@@ -39,7 +39,15 @@ const brand = settings.orgShortName ?? 'SKO';
 const seoTitle = tStrict(lang, 'seoHome');
 const latestActivities = activities.slice(0, 4).map((activity) => {
   const { title, titleLang, href, excerpt, excerptLang, image } = postItem(activity, lang);
-  return { title, titleLang, href, body: excerpt, bodyLang: excerptLang, image };
+  return {
+    title,
+    titleLang,
+    href,
+    linkLabel: tStrict(lang, 'readMore'),
+    body: excerpt,
+    bodyLang: excerptLang,
+    image,
+  };
 });
 const heroImages = [
   {
@@ -103,9 +111,7 @@ const heroImages = [
     showDetails
     summaries={false}
     heading={tStrict(lang, 'whatWeDo')}
-    items={programs.map((program) =>
-      programCard(program, lang, tStrict(lang, 'viewAllPrograms') || tStrict(lang, 'viewAll')),
-    )}
+    items={programs.map((program) => programCard(program, lang, tStrict(lang, 'learnMore')))}
     more={{
       label: tStrict(lang, 'viewAllPrograms') || tStrict(lang, 'viewAll'),
       href: localizePath('/programs', lang),

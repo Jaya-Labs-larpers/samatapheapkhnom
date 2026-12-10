@@ -154,6 +154,10 @@ const programItems = programs.map((program, index) => programRow(program, index,
                     <a href={item.href}>{item.title}</a>
                   </h3>
                   {item.body && <p lang={item.bodyLang}>{item.body}</p>}
+                  <span class="pg-link pg-card__link" style="margin-top:auto" aria-hidden="true">
+                    {tStrict(lang, 'learnMore')}
+                    <span aria-hidden="true">→</span>
+                  </span>
                 </div>
               </article>
             ))}

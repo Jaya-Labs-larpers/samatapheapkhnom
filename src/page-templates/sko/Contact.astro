@@ -1,9 +1,10 @@
 ---
 import type { Locale } from '~/lib/i18n/config';
 import { getSiteSettings } from '~/lib/content';
-import { langAttr, pick } from '~/lib/i18n/utils';
+import { langAttr, pick, text } from '~/lib/i18n/utils';
 import { stripInlineLinks } from '~/lib/inline-links';
 import { safeHref } from '~/lib/safe-href';
+import { localCmsImage } from '~/lib/sanity/image';
 import { contactPageJsonLd, officeOpeningHours } from '~/lib/seo/page-schema';
 import { donateHref, tStrict } from '~/lib/skeleton-content';
 import { donatePageLive } from '~/config/donation';
@@ -11,6 +12,7 @@ import BaseLayout from '~/layouts/BaseLayout.astro';
 import Breadcrumbs from '~/components/layout/Breadcrumbs.astro';
 import ContactForm from '~/components/forms/ContactForm.astro';
 import Icon from '~/components/Icon.astro';
+import ResponsiveImage from '~/components/media/ResponsiveImage.astro';
 
 interface Props {
   lang: Locale;
@@ -23,6 +25,14 @@ const mapShareUrl = 'https://maps.app.goo.gl/oe4hjQog3FCrfBJR6';
 const mapEmbedUrl =
   'https://maps.google.com/maps?q=Samatapheap+Khnom+Organization+(SKO)&ll=11.5664403,104.9078324&z=16&output=embed';
 const mapHref = safeHref(settings.mapUrl) ?? mapShareUrl;
+const orgName = text(settings.orgName, lang);
+const officePhoto = {
+  ...localCmsImage('home-hero', {
+    en: 'Samatapheap Khnom Organization team standing together in front of the Royal Palace gate in Phnom Penh',
+    km: 'ក្រុមការងារអង្គការសមត្ថភាពខ្ញុំឈរថតរូបជុំគ្នានៅមុខព្រះបរមរាជវាំង ភ្នំពេញ',
+  }),
+  hotspot: { x: 0.5, y: 0.62 },
+};
 const address = pick(settings.address, lang);
 const addressLines = (address.value ?? '')
   .split('\n')
@@ -154,33 +164,79 @@ const contactPage = contactPageJsonLd({ pathname: Astro.url.pathname, name: titl
         <h2 id="contact-map-heading" class="contact-map__heading">
           {tStrict(lang, 'mapWhereHeading')}
         </h2>
-        <div class="contact-map__actions">
-          <button
-            type="button"
-            class="btn btn-secondary"
-            data-copy-map={mapShareUrl}
-            data-copied-label={tStrict(lang, 'locationLinkCopied')}
-          >
-            {tStrict(lang, 'copyLocationLink')}
-          </button>
-          <a
-            href={mapShareUrl}
-            class="btn btn-primary"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            {tStrict(lang, 'viewOnGoogleMaps')}
-          </a>
-        </div>
       </div>
-      <div class="contact-map__frame">
-        <iframe
-          src={mapEmbedUrl}
-          title={tStrict(lang, 'mapWhereHeading')}
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          allowfullscreen
-        />
+      <div class="contact-map__stage">
+        <div class="contact-map__frame">
+          <iframe
+            src={mapEmbedUrl}
+            title={tStrict(lang, 'mapWhereHeading')}
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+          />
+        </div>
+        <aside class="contact-map__card" aria-label={orgName}>
+          <div class="contact-map__photo">
+            <ResponsiveImage
+              image={officePhoto}
+              lang={lang}
+              aspect="16/9"
+              sizes="(min-width: 56rem) 340px, 100vw"
+            />
+          </div>
+          <div class="contact-map__body">
+            <div class="contact-map__title-group">
+              <h3 class="contact-map__place">{orgName}</h3>
+              <p class="contact-map__subtitle">{tStrict(lang, 'mapCityLabel')}</p>
+            </div>
+            <div class="contact-map__card-actions">
+              <a
+                href={mapHref}
+                class="contact-map__btn contact-map__btn--primary"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <Icon name="arrow-top-right-on-square" size={16} />
+                <span>{tStrict(lang, 'viewOnGoogleMaps')}</span>
+              </a>
+              <button
+                type="button"
+                class="contact-map__btn contact-map__btn--secondary"
+                data-copy-map={mapShareUrl}
+                data-copied-label={tStrict(lang, 'locationLinkCopied')}
+              >
+                <Icon name="document-duplicate" size={16} />
+                <span data-copy-label>{tStrict(lang, 'copyLocationLink')}</span>
+              </button>
+            </div>
+            <ul class="contact-map__details">
+              {
+                address.value && (
+                  <li>
+                    <Icon name="map-pin" size={18} class="contact-map__icon" />
+                    <span lang={langAttr(address)}>{address.value}</span>
+                  </li>
+                )
+              }
+              {
+                hours.value && (
+                  <li>
+                    <Icon name="clock" size={18} class="contact-map__icon" />
+                    <span lang={langAttr(hours)}>{hours.value}</span>
+                  </li>
+                )
+              }
+              {
+                settings.phone && (
+                  <li>
+                    <Icon name="phone" size={18} class="contact-map__icon" />
+                    <a href={tel(settings.phone)}>{settings.phone}</a>
+                  </li>
+                )
+              }
+            </ul>
+          </div>
+        </aside>
       </div>
     </div>
   </section>
@@ -190,7 +246,8 @@ const contactPage = contactPageJsonLd({ pathname: Astro.url.pathname, name: titl
     onPageLoad((signal) => {
       const btn = document.querySelector<HTMLButtonElement>('[data-copy-map]');
       if (!btn) return;
-      const defaultLabel = btn.textContent?.trim() ?? '';
+      const labelEl = btn.querySelector<HTMLElement>('[data-copy-label]') ?? btn;
+      const defaultLabel = labelEl.textContent?.trim() ?? '';
       let timer = 0;
       btn.addEventListener(
         'click',
@@ -199,10 +256,12 @@ const contactPage = contactPageJsonLd({ pathname: Astro.url.pathname, name: titl
           if (!url) return;
           try {
             await navigator.clipboard.writeText(url);
-            btn.textContent = btn.dataset.copiedLabel || defaultLabel;
+            labelEl.textContent = btn.dataset.copiedLabel || defaultLabel;
+            btn.dataset.copied = 'true';
             window.clearTimeout(timer);
             timer = window.setTimeout(() => {
-              btn.textContent = defaultLabel;
+              labelEl.textContent = defaultLabel;
+              delete btn.dataset.copied;
             }, 2000);
           } catch {}
         },

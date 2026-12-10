@@ -76,6 +76,12 @@ const sizes =
                       {item.body}
                     </p>
                   )}
+                  {item.linkLabel && (
+                    <span class="cards__cta">
+                      {item.linkLabel}
+                      <span aria-hidden="true">→</span>
+                    </span>
+                  )}
                 </div>
               </a>
               {withSummary && item.body && (
@@ -299,6 +305,26 @@ const sizes =
   .cards__lede {
     display: none;
   }
+  .cards__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.625rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: rgb(255 255 255 / 0.92);
+    transition: color var(--duration-fast) var(--ease-out-soft);
+  }
+  .cards__cta span[aria-hidden='true'] {
+    transition: transform var(--duration-fast) var(--ease-out-soft);
+  }
+  .cards__card:is(:hover, :focus-visible) .cards__cta {
+    color: #fff;
+  }
+  .cards__card:is(:hover, :focus-visible) .cards__cta span[aria-hidden='true'] {
+    transform: translateX(3px);
+  }
   /* Short rows fill the width: one card becomes a wide feature, two split it. */
   @media (min-width: 40rem) {
     .ac .cards__grid[data-count='1'] {
@@ -349,6 +375,13 @@ const sizes =
       font-size: 1.0625rem;
       line-height: 1.6;
       text-wrap: pretty;
+    }
+    .cards__grid[data-count='1'] .cards__cta {
+      margin-top: 1.25rem;
+      color: var(--color-blue-700);
+    }
+    .cards__grid[data-count='1'] .cards__card:is(:hover, :focus-visible) .cards__cta {
+      color: var(--color-blue-800);
     }
     .ac .cards__grid[data-count='2'] {
       grid-auto-columns: calc((100% - 16px) / 2);

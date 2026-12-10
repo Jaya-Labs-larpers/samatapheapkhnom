@@ -261,8 +261,9 @@ const service = serviceJsonLd({
                       <a href={card.href}>{card.title}</a>
                     </h3>
                     <p lang={card.bodyLang}>{card.body}</p>
-                    <span class="pg-card__arrow" aria-hidden="true">
-                      →
+                    <span class="pg-link pg-card__link" aria-hidden="true">
+                      {card.linkLabel}
+                      <span aria-hidden="true">→</span>
                     </span>
                   </div>
                 </article>
@@ -327,15 +328,8 @@ const service = serviceJsonLd({
     font-variant-numeric: tabular-nums;
     color: var(--color-blue-700);
   }
-  .pg-card__arrow {
-    display: inline-block;
+  .pg-card__link {
     margin-top: auto;
-    padding-top: 0.25rem;
-    color: var(--color-blue-700);
-    font-weight: 600;
-    transition: transform var(--duration-fast) var(--ease-out-soft);
-  }
-  .pg-card:hover .pg-card__arrow {
-    transform: translateX(4px);
+    padding-top: 0.5rem;
   }
 </style>
