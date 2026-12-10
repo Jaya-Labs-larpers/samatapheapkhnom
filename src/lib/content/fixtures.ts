@@ -69,16 +69,6 @@ function enOnly(en: string[]): LocaleBlocks {
   return blocks(en, []);
 }
 
-/** Sok Vanny's account, told on the homepage and on the RCMD programme page. */
-const sokVannyStory = [
-  'My name is Sok Vanny. I am a 57-year-old widow living in the Andoung 6 community, Sangkat Kouk Roka, Khan Prek Pnov. I am the primary caregiver for my two young grandchildren, who were left in my care after being abandoned by their parents.',
-  'In the past, my family faced severe financial hardship and emotional distress. My only source of income came from harvesting wild vegetables and collecting snails to sell, earning barely 7,000 to 10,000 KHR per day. This was hardly enough to cover our basic daily meals, and on days I could not gather anything, we simply had no money for food.',
-  'My life began to change for the better after receiving dedicated guidance, encouragement, and support from the Samatapheap Khnom Organization (SKO) team. They helped me understand the far-reaching impacts of living in hardship, particularly the risks of lacking proper legal documentation. SKO supported and facilitated the process of obtaining a Cambodian National ID Card for me and birth certificates for my grandchildren.',
-  'These documents have been life-changing “Having birth certificates has made it significantly easier to access medical check-ups and healthcare for my grandchildren. They also allowed me to formally enroll them in school and secure vital nutrition assistance from the Voice Cambodia Organization. While having National ID Card, possessing official identification gives peace of mind, simplifies job applications, and allows to access legal micro-loans safely.',
-  'This experience restored my strength and motivated me to keep moving forward. Inspired by this transformation, I now advocate within my village, helping my neighbors understand the importance of legal identity documents.',
-  'Currently, I am gathering the necessary paperwork to apply for a Residence Book (Family Book), as the lack of this document still presents daily administrative challenges. Once my file is complete, I will seek further consultation and support from Mrs. Chhay Lim to complete the application process.',
-];
-
 /**
  * Donation FAQs — rendered on the Donate page and emitted as FAQPage
  * structured data. Written to be quoted whole: these are the questions an
@@ -298,7 +288,7 @@ export const programs: Program[] = [
       'Planète Enfants & Développement (PE&D).',
       '## Impact and results: GBV prevention and family counselling',
       'Family counselling was provided to 200 households. SKO’s family counselling has proven instrumental in resolving intra-household conflicts and fostering healthier relationships, with a notable percentage of beneficiaries reporting a reduction in domestic violence and improved emotional well-being. 97% of beneficiaries surveyed who received assistance from social workers reported feeling more capable than before of dealing with problems, or knowing better where to get help. Of beneficiaries using referral services facilitated by a social worker, 95% report they will continue to use referral services in future and are satisfied with them.',
-      "Gender awareness and empowerment through gender discussion groups reached 80% of all HALI beneficiaries, through SKO training (40 individuals) and CAFÉ training with PE&D (122 individuals). A large majority of beneficiaries consider gender-based violence a serious issue. 89% of beneficiaries report more equitable decision-making within households, and 75% of female respondents report that they make decisions on financial matters in the household — see our [women's empowerment results](/impact/). 94% of beneficiaries surveyed know where to seek assistance if they or someone they know experiences gender-based violence.",
+      "Gender awareness and empowerment through gender discussion groups reached 80% of all HALI beneficiaries, through SKO training (40 individuals) and CAFÉ training with PE&D (122 individuals). A large majority of beneficiaries consider gender-based violence a serious issue. 89% of beneficiaries report more equitable decision-making within households, and 75% of female respondents report that they make decisions on financial matters in the household (see our [women's empowerment results](/impact/)). 94% of beneficiaries surveyed know where to seek assistance if they or someone they know experiences gender-based violence.",
       'Daily engagement by social workers in the community and within households over an extended period, giving households tools for problem-solving, intra-household communication and links to existing services, has proven crucial to these results within a relatively short period (1.5 years per target area), while also drawing the community into other project activities.',
       'Group discussions for men and women, including role-playing, have proven effective at engaging participants and helping them understand gender roles and coping mechanisms against stereotypes and domestic violence.',
     ]),
@@ -596,10 +586,6 @@ export const programs: Program[] = [
       'Economic Empowerment. Builds migrant and host community members’ capacity to manage household income and expenses through microfinance, without added stress. Results across programmes: [community economic development](/impact/).',
       '## Partner',
       'UNOPS (Cities Alliance), funded by the Swiss Agency for Development and Cooperation.',
-      '## Impact and results',
-      ...sokVannyStory,
-      'Through SKO’s direct support, counselling, community engagement, and facilitation with relevant authorities, families like Sok Vanny are empowered to overcome these barriers and access the rights and services they need. This support is not only helping families obtain essential documentation but also strengthening their confidence, resilience, and ability to build a more secure future for themselves and their children. SKO’s contribution demonstrates that lasting change can begin with something as fundamental as an identity document, when families are empowered, supported, and connected to the services and opportunities available to them.',
-      'Urban poor communities, especially in informal settlements, face limited access to basic services, adequate housing, and legal documentation such as birth certificates or ID Poor registration, Cambodia’s national programme that identifies poor households for social protection support. These gaps restrict opportunities for formal employment, healthcare, education and civic participation. That is now beginning to change. This year, Sok Vanny obtained Cambodian citizenship with the support of the Samatapheap Khnom Organization (SKO), a local non-profit and implementing partner in a project aimed at strengthening resilience and inclusion among Phnom Penh’s urban poor.',
     ]),
   },
 ];
@@ -615,25 +601,6 @@ const programRef = (slug: string) => {
    surviving programme slugs so no reference resolves to null.
    ------------------------------------------------------------------------- */
 export const activities: Activity[] = [
-  {
-    _id: 'activity-1',
-    slug: 'welcome-to-the-new-sko-website',
-    publishedAt: '2026-08-02T09:00:00+07:00',
-    category: 'announcement',
-    author: 'SKO Communications',
-    featured: true,
-    title: {
-      en: 'Our new website is live',
-      km: 'គេហទំព័រថ្មីរបស់យើងបានដំណើរការហើយ',
-    },
-    excerpt: {
-      en: 'A bilingual home for our work in family care, child protection and community development in Phnom Penh.',
-      km: 'ផ្ទះពីរភាសាសម្រាប់ការងាររបស់យើងក្នុងវិស័យថែទាំគ្រួសារ ការពារកុមារ និងអភិវឌ្ឍន៍សហគមន៍នៅរាជធានីភ្នំពេញ។',
-    },
-    body: enOnly([
-      '[NEEDS SKO] Replace this with your own first post. This one exists to show the layout.',
-    ]),
-  },
   {
     _id: 'activity-2',
     slug: 'example-community-training',
@@ -672,20 +639,7 @@ export const activities: Activity[] = [
   },
 ];
 
-export const stories: Story[] = [
-  {
-    _id: 'story-1',
-    quote: { en: sokVannyStory[2] },
-    body: enOnly(sokVannyStory),
-    personName: 'Sok Vanny',
-    personRole: {
-      en: 'Resilient City and Migration Dynamics project',
-      km: 'គម្រោងភាពធន់ទីក្រុង និងសក្ដានុពលចំណាកស្រុក',
-    },
-    useSilhouette: true,
-    program: programRef('resilient-city-and-migration'),
-  },
-];
+export const stories: Story[] = [];
 
 export const partners: Partner[] = [
   {

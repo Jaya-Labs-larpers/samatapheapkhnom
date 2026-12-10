@@ -1,130 +1,207 @@
 ---
 import type { Locale } from '~/lib/i18n/config';
 import type { SiteSettings } from '~/lib/content/types';
-import { localizePath, parsePath, pick, t, text } from '~/lib/i18n/utils';
-import { footerNav } from '~/lib/nav';
-import Icon from '~/components/Icon.astro';
-import Logo from '~/components/Logo.astro';
+import { localizePath, t, text, tLang } from '~/lib/i18n/utils';
+import { footerColumns } from '~/lib/nav';
+import { safeHref } from '~/lib/safe-href';
+import { tStrict } from '~/lib/skeleton-content';
 
 interface Props {
   lang: Locale;
   settings: SiteSettings;
-  pathname: string;
+  /** The SKO summary line; only the home page shows it. */
+  about?: boolean;
 }
 
-const { lang, settings, pathname } = Astro.props;
+const { lang, settings, about = false } = Astro.props;
 
-/** The contact page is the invitation already; closing on it again would repeat the page. */
-const showClosing = parsePath(pathname).path.replace(/\/$/, '') !== '/contact';
+const phoneDigits = settings.phone?.replace(/\D/g, '') ?? '';
+const whatsappFallback =
+  phoneDigits && !/^8550+$/.test(phoneDigits) ? `https://wa.me/${phoneDigits}` : '';
 
-const orgName = text(settings.orgName, lang);
-const address = pick(settings.address, lang);
-const registration = pick(settings.registration, lang);
+const socialPlatforms = [
+  { key: 'facebook', name: 'Facebook', label: t(lang, 'menuFacebookLabel') },
+  { key: 'instagram', name: 'Instagram', label: t(lang, 'menuInstagramLabel') },
+  { key: 'whatsapp', name: 'WhatsApp', label: 'WhatsApp' },
+  { key: 'telegram', name: 'Telegram', label: t(lang, 'menuTelegramLabel') },
+] as const;
+
+const socials = socialPlatforms.map((platform) => {
+  const cmsUrl =
+    safeHref(
+      settings.socials?.find((social) => social.platform.toLowerCase() === platform.key)?.url,
+    ) ?? '';
+  const external = /^https?:\/\//.test(cmsUrl)
+    ? cmsUrl
+    : platform.key === 'whatsapp'
+      ? whatsappFallback
+      : '';
+  return {
+    ...platform,
+    href: external || localizePath('/contact', lang),
+    external: Boolean(external),
+  };
+});
 const year = new Date().getFullYear();
-
-/** CMS platform names are free text (e.g. "Facebook"); map the known ones to a sprite icon. */
-const socialIcon: Record<string, string> = {
-  facebook: 'sko-facebook',
-  telegram: 'paper-airplane',
-};
-function iconForPlatform(platform: string): string {
-  return socialIcon[platform.toLowerCase()] ?? 'link';
-}
+const aboutParts = t(lang, 'footerAbout').split(/(?<=\.)\s+(?=Since )/);
+const [aboutFirst, aboutRest] = aboutParts;
+const orgName = text(settings.orgName, lang);
+const address = text(settings.address, lang);
+const { email, phone } = settings;
+const emailParts = email?.includes('@') ? email.split('@') : null;
 ---
 
-<footer
-  class="site-footer on-inverse bg-[color:var(--color-blue-900)] pt-[60px] pb-[calc(1.75rem+var(--safe-bottom))] text-[14.5px] text-white/70"
->
-  <div class="wrap">
-    {
-      /*
-      Closing line: the invitation and the two direct ways to reach SKO, set
-      as display type, so contact is the last thing every page says.
-    */
-    }
-    {
-      showClosing && (
-        <div class="footer-closing">
-          <p class="footer-closing__title">{t(lang, 'contactUs')}</p>
-          <div class="footer-closing__links">
-            {settings.email && (
-              <a href={`mailto:${settings.email}`} class="footer-closing__link">
-                <span class="roll">
-                  <span class="roll__text" data-text={settings.email}>
-                    {settings.email}
-                  </span>
-                </span>
-              </a>
-            )}
-            {settings.phone && (
-              <a href={`tel:${settings.phone.replace(/[^+\d]/g, '')}`} class="footer-closing__link">
-                <span class="roll">
-                  <span class="roll__text" data-text={settings.phone}>
-                    {settings.phone}
-                  </span>
-                </span>
-              </a>
-            )}
-          </div>
-        </div>
-      )
-    }
+<section class="ftr-cta">
+  <div class="ftr-cta__copy">
+    <h2 class="ftr-cta__heading">{tStrict(lang, 'ctaHomeTitle')}</h2>
+    <div class="ftr-cta__actions">
+      <a href={localizePath('/contact', lang)} class="btn btn-primary">{t(lang, 'contactUs')}</a>
+      <a href={localizePath('/reports', lang)} class="btn ftr-cta__ghost">
+        {t(lang, 'seeReports')}
+      </a>
+    </div>
+  </div>
+</section>
 
-    <div class="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
-      <div class="col-span-2 md:col-span-1">
-        <Logo variant="reversed" width={220} lazy />
-
+<footer class="ftr">
+  <div class="ftr__inner">
+    <div class="ftr__top">
+      {
+        about && (
+          <p class="ftr__about" lang={tLang(lang, 'footerAbout')} data-v-text>
+            <span class="ftr__v ftr__v--left" aria-hidden="true" />
+            <span class="ftr__v ftr__v--right" aria-hidden="true" />
+            {aboutFirst}
+            {
+              aboutRest && (
+                <>
+                  <br class="ftr__br" /> {aboutRest}
+                </>
+              )
+            }
+          </p>
+        )
+      }
+      <nav class="ftr__grid" aria-label={t(lang, 'footerNavLabel')}>
         {
-          address.value && (
-            <p
-              class="mt-4 flex max-w-[34ch] gap-2 whitespace-pre-line text-[color:var(--color-sky-400)]"
-              lang={address.isFallback ? address.lang : undefined}
-            >
-              <Icon name="map-pin" size={20} class="mt-0.5 flex-none" />
-              <span class="text-white/70">{address.value}</span>
-            </p>
-          )
+          footerColumns.map((column) => (
+            <div class="ftr__col">
+              <h2 class="ftr__heading">{t(lang, column.headingKey)}</h2>
+              <ul class="ftr__list">
+                {column.links.map((link) => (
+                  <li>
+                    <a href={localizePath(link.path, lang)} class="ftr__link">
+                      {t(lang, link.key)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
         }
 
-        <p class="mt-2.5 space-y-1.5 text-[color:var(--color-sky-400)]">
-          {
-            settings.phone && (
-              <span class="flex items-center gap-2">
-                <Icon name="phone" size={20} />
-                <span class="text-white/70">{settings.phone}</span>
-              </span>
-            )
-          }
-          {
-            settings.email && (
-              <a
-                href={`mailto:${settings.email}`}
-                class="flex items-center gap-2 text-white/70 no-underline hover:text-white"
-              >
-                <Icon name="envelope" size={20} class="text-[color:var(--color-sky-400)]" />
-                {settings.email}
-              </a>
-            )
-          }
-        </p>
+        <div class="ftr__col">
+          <h2 class="ftr__heading">{t(lang, 'footerContactHeading')}</h2>
+          <address class="ftr__contact">
+            {address && <p class="ftr__address">{address}</p>}
+            {
+              email && (
+                <a href={`mailto:${email}`} class="ftr__link">
+                  {emailParts ? (
+                    <>
+                      {emailParts[0]}@<wbr />
+                      {emailParts[1]}
+                    </>
+                  ) : (
+                    email
+                  )}
+                </a>
+              )
+            }
+            {
+              phone && (
+                <a href={`tel:${phone.replace(/\s+/g, '')}`} class="ftr__link">
+                  {phone}
+                </a>
+              )
+            }
+          </address>
+        </div>
+      </nav>
+    </div>
 
+    <div class="ftr__bottom">
+      <div class="ftr__mid">
+        <div class="ftr__mid-links">
+          <a href={localizePath('/reports', lang)} class="ftr__mid-link">{t(lang, 'navReports')}</a>
+          <a href={localizePath('/safeguarding', lang)} class="ftr__mid-link">
+            {t(lang, 'navSafeguarding')}
+          </a>
+          <a href={localizePath('/privacy', lang)} class="ftr__mid-link">{t(lang, 'navPrivacy')}</a>
+        </div>
         {
-          settings.socials && settings.socials.length > 0 && (
-            <ul class="mt-4 flex list-none flex-col gap-2 p-0">
-              {settings.socials.map((social) => (
+          socials.length > 0 && (
+            <ul class="ftr__socials">
+              {socials.map((social) => (
                 <li>
                   <a
-                    href={social.url}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                    class="flex items-center gap-2 text-white/70 no-underline hover:text-white"
+                    href={social.href}
+                    class="ftr__social-link"
+                    aria-label={social.label}
+                    title={social.name}
+                    target={social.external ? '_blank' : undefined}
+                    rel={social.external ? 'noopener noreferrer' : undefined}
                   >
-                    <Icon
-                      name={iconForPlatform(social.platform)}
-                      size={20}
-                      class="text-[color:var(--color-sky-400)]"
-                    />
-                    {social.platform}
+                    {social.key === 'facebook' && (
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4v2.2H8v3h2.5V21h3Z" />
+                      </svg>
+                    )}
+                    {social.key === 'instagram' && (
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="3" width="18" height="18" rx="5" />
+                        <circle cx="12" cy="12" r="4" />
+                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                      </svg>
+                    )}
+                    {social.key === 'whatsapp' && (
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="19"
+                        height="19"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M12.03 2C6.51 2 2.02 6.49 2.02 12c0 1.76.46 3.48 1.33 4.99L2 22l5.15-1.35A9.97 9.97 0 0 0 12.03 22c5.52 0 10-4.49 10-10S17.55 2 12.03 2Zm0 18.3c-1.5 0-2.97-.4-4.26-1.17l-.31-.18-3.06.8.82-2.98-.2-.31A8.26 8.26 0 0 1 3.72 12c0-4.58 3.73-8.3 8.31-8.3 2.22 0 4.31.86 5.88 2.43A8.26 8.26 0 0 1 20.34 12c0 4.58-3.73 8.3-8.31 8.3Zm4.56-6.22c-.25-.12-1.48-.73-1.71-.81-.23-.08-.4-.12-.56.12-.17.25-.65.81-.79.98-.15.17-.29.19-.54.06-.25-.12-1.06-.39-2.01-1.24-.74-.66-1.25-1.48-1.39-1.73-.15-.25-.02-.38.11-.51.11-.11.25-.29.37-.44.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.08s.9 2.41 1.02 2.58c.12.17 1.76 2.69 4.27 3.77.6.26 1.06.41 1.42.53.6.19 1.14.16 1.57.1.48-.07 1.48-.6 1.69-1.19.21-.58.21-1.08.15-1.19-.06-.1-.23-.17-.48-.29Z" />
+                      </svg>
+                    )}
+                    {social.key === 'telegram' && (
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M20.7 4.6 3.5 11.2c-1.2.5-1.2 1.1-.2 1.4l4.4 1.4 10.2-6.4c.5-.3.9-.1.6.2l-8.3 7.5-.3 4.5c.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.6Z" />
+                      </svg>
+                    )}
                   </a>
                 </li>
               ))}
@@ -133,52 +210,421 @@ function iconForPlatform(platform: string): string {
         }
       </div>
 
-      {
-        footerNav.map((group) => (
-          <nav aria-label={t(lang, group.heading)}>
-            <h2 class="mb-4 text-[13px] tracking-[0.1em] text-white uppercase">
-              {t(lang, group.heading)}
-            </h2>
-            <ul class="list-none p-0">
-              {group.items.map((item) => (
-                <li>
-                  <a
-                    href={localizePath(item.path, lang)}
-                    class="block py-1 text-white/70 no-underline hover:text-white"
-                  >
-                    {t(lang, item.key)}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))
-      }
-    </div>
-
-    <div
-      class="mt-11 flex flex-wrap justify-between gap-5 border-t border-white/15 pt-5.5 text-[13px] text-white/55"
-    >
-      <span
-        class="flex items-center gap-1.5"
-        lang={registration.isFallback ? registration.lang : undefined}
-      >
-        {
-          registration.value && (
-            <Icon name="check-badge" size={16} class="text-[color:var(--color-sky-400)]" />
-          )
-        }
-        © {year}
-        {orgName}. {registration.value}
-      </span>
-      <span class="flex gap-4.5">
-        <a href={localizePath('/privacy', lang)} class="text-white/55 no-underline hover:text-white"
-          >{t(lang, 'navPrivacy')}</a
-        >
-        <a href={localizePath('/contact', lang)} class="text-white/55 no-underline hover:text-white"
-          >{t(lang, 'navContact')}</a
-        >
-      </span>
+      <div class="ftr__legal">
+        <p class="ftr__copy">© {year} {orgName}</p>
+      </div>
     </div>
   </div>
 </footer>
+
+<script>
+  import { onPageLoad } from '~/lib/page-load';
+  import { initVText } from '~/lib/v-text';
+
+  onPageLoad((signal) => initVText(signal));
+</script>
+
+<style>
+  .ftr {
+    box-sizing: border-box;
+    width: 100%;
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-canvas);
+    color: #000;
+    padding: clamp(2rem, 4vw, 3.5rem) var(--gutter-right) calc(1.5rem + var(--safe-bottom))
+      var(--gutter-left);
+    font-family: var(--font-sans);
+  }
+  .ftr__inner {
+    width: 100%;
+    max-width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(3rem, 6vw, 5.5rem);
+    padding-top: clamp(2.5rem, 4.5vw, 4rem);
+  }
+  .ftr__top {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2rem, 4vw, 3.25rem);
+  }
+  .ftr__about {
+    display: flow-root;
+    width: 100%;
+    max-width: 72ch;
+    margin: 0 auto;
+    text-align: center;
+    font-size: 0.96875rem;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--color-blue-700);
+    text-wrap: wrap;
+  }
+  .ftr__br {
+    display: none;
+  }
+  .ftr__v {
+    display: block;
+    width: 50%;
+    height: var(--v-h, 0px);
+  }
+  .ftr__v--left {
+    float: left;
+    shape-outside: polygon(0 0, 0 0, 22% 100%, 0 100%);
+  }
+  .ftr__v--right {
+    float: right;
+    shape-outside: polygon(100% 0, 100% 0, 78% 100%, 100% 100%);
+  }
+  @media (width < 40rem) {
+    .ftr__v--left {
+      shape-outside: polygon(0 0, 0 0, 26% 100%, 0 100%);
+    }
+    .ftr__v--right {
+      shape-outside: polygon(100% 0, 100% 0, 74% 100%, 100% 100%);
+    }
+  }
+  .ftr__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 1.5rem;
+  }
+  .ftr__col {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1rem, 1.6vw, 1.5rem);
+    min-width: 0;
+  }
+  .ftr__heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 1.05rem + 0.9vw, 1.875rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    color: #000;
+  }
+  .ftr__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ftr__link {
+    color: #000;
+    text-decoration: none;
+    font-size: 0.96875rem;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+    transition: color 160ms ease;
+  }
+  .ftr__link:hover {
+    color: var(--color-blue-700);
+  }
+  .ftr__contact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    font-style: normal;
+  }
+  .ftr__address {
+    margin: 0;
+    font-size: 0.96875rem;
+    line-height: 1.55;
+    color: var(--color-ink-700);
+    white-space: pre-line;
+  }
+  .ftr__bottom {
+    display: flex;
+    flex-direction: column;
+  }
+  .ftr__mid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    padding-block: 1.375rem;
+  }
+  .ftr__mid-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+  .ftr__mid-link {
+    color: #000;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+  .ftr__mid-link:hover {
+    color: var(--color-blue-700);
+  }
+  .ftr__socials {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ftr__social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface);
+    color: var(--color-ink-700);
+    text-decoration: none;
+    transition:
+      color 180ms ease,
+      background 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ftr__social-link svg {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ftr__social-link:hover,
+  .ftr__social-link:focus-visible {
+    color: #fff;
+    background: radial-gradient(
+      circle at 50% 35%,
+      color-mix(in srgb, var(--color-sky-200) 42%, var(--color-blue-700)),
+      var(--color-blue-700)
+    );
+    border-color: var(--color-blue-700);
+    box-shadow: inset 0 0 14px rgb(127 227 247 / 0.55);
+    transform: translateY(-2px);
+  }
+  .ftr__social-link:hover svg,
+  .ftr__social-link:focus-visible svg {
+    transform: scale(1.08);
+  }
+  .ftr__social-link:focus-visible {
+    outline: 2px solid var(--color-blue-700);
+    outline-offset: 2px;
+  }
+  .ftr__social-link:active {
+    transform: translateY(0) scale(0.96);
+  }
+  .ftr__legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding-top: 1.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-ink-400);
+  }
+  .ftr__copy {
+    margin: 0;
+  }
+  :global(:lang(km)) .ftr__heading {
+    font-family: var(--font-khmer-display);
+    font-weight: 700;
+    letter-spacing: normal;
+  }
+  @media (min-width: 64rem) {
+    .ftr__br {
+      display: inline;
+    }
+    .ftr__about {
+      max-width: 100%;
+      font-size: 0.96875rem;
+      letter-spacing: -0.01em;
+    }
+    .ftr__v--left {
+      shape-outside: polygon(0 0, 0 0, 10% 100%, 0 100%);
+    }
+    .ftr__v--right {
+      shape-outside: polygon(100% 0, 100% 0, 90% 100%, 100% 100%);
+    }
+    .ftr__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2.5rem clamp(2rem, 4vw, 4.5rem);
+    }
+    /* Same layout, spacing scaled to the window height so the whole footer
+       (and the home closing card above it) fits one screen. */
+    /* One spacing step between snippet, columns and the bottom rows. */
+    .ftr__inner {
+      justify-content: flex-start;
+      gap: clamp(1.5rem, 4.5svh, 4rem);
+      padding-top: 0;
+    }
+    .ftr__top {
+      gap: clamp(1.5rem, 4.5svh, 4rem);
+    }
+    .ftr__col {
+      gap: clamp(0.625rem, 2svh, 1.5rem);
+    }
+    .ftr__list {
+      gap: clamp(0.375rem, 1.3svh, 0.875rem);
+    }
+    .ftr__contact {
+      gap: clamp(0.375rem, 1.2svh, 0.75rem);
+    }
+    .ftr__mid {
+      padding-block: 0 clamp(0.75rem, 2svh, 1.375rem);
+    }
+    .ftr__legal {
+      padding-top: 0;
+    }
+  }
+  @media (width < 40rem) {
+    .ftr__mid {
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+    .ftr__mid-links {
+      justify-content: space-evenly;
+      width: 100%;
+      gap: 0.5rem 1rem;
+    }
+    .ftr__socials {
+      justify-content: center;
+      width: 100%;
+      gap: 0.75rem;
+    }
+    .ftr__legal {
+      justify-content: center;
+      text-align: center;
+    }
+  }
+  @media (width < 48rem) {
+    .ftr {
+      padding-top: 1.5rem;
+    }
+    .ftr__inner {
+      gap: 2.25rem;
+      padding-top: 2rem;
+    }
+    .ftr__legal {
+      font-size: 0.875rem;
+    }
+  }
+  :global(.closing) > .ftr .ftr__top {
+    flex: 1;
+  }
+  :global(.closing) > .ftr .ftr__about {
+    margin-top: clamp(0.75rem, 3.5svh, 3rem);
+  }
+  :global(.closing) > .ftr .ftr__grid {
+    margin-top: auto;
+  }
+  :global(.closing) > .ftr {
+    min-height: 0;
+    padding-top: clamp(1rem, 3svh, 2.5rem);
+    padding-bottom: calc(clamp(0.75rem, 2.5svh, 1.5rem) + var(--safe-bottom));
+  }
+  @media (width < 64rem) {
+    :global(.closing) > .ftr {
+      padding-top: 0;
+    }
+    :global(.closing) > .ftr .ftr__inner {
+      justify-content: flex-start;
+      gap: 2rem;
+      padding-top: 0;
+    }
+    :global(.closing) > .ftr .ftr__top {
+      flex: 0 1 auto;
+      gap: 1.75rem;
+    }
+    :global(.closing) > .ftr .ftr__about {
+      margin: 0 auto;
+      padding-top: 0.5rem;
+    }
+    :global(.closing) > .ftr .ftr__grid {
+      margin-top: 0;
+    }
+  }
+  .ftr-cta {
+    width: 100%;
+    box-sizing: border-box;
+    padding: clamp(40px, 8svh, 160px) var(--gutter-right) clamp(20px, 4svh, 56px) var(--gutter-left);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-blue-200) 80%, #fff) 0%,
+      var(--color-footer) 100%
+    );
+    text-align: center;
+  }
+  .ftr-cta__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(32px, 4vw, 56px);
+  }
+  .ftr-cta__heading {
+    max-width: 28ch;
+    margin: 0 auto;
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4.25rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--color-ink-900);
+    text-wrap: balance;
+  }
+  :global(:lang(km)) .ftr-cta__heading {
+    font-family: var(--font-khmer-display);
+    letter-spacing: normal;
+    line-height: 1.35;
+  }
+  .ftr-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .ftr-cta__ghost {
+    border-color: rgb(14 21 51 / 0.22);
+    background: rgb(255 255 255 / 0.6);
+    color: var(--color-ink-900);
+  }
+  .ftr-cta__ghost:hover {
+    border-color: var(--color-ink-900);
+    background: #fff;
+  }
+  @media (min-width: 56rem) {
+    .ftr-cta {
+      text-align: left;
+    }
+    .ftr-cta__copy {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      column-gap: 48px;
+    }
+    .ftr-cta__heading {
+      max-width: 14em;
+      margin: 0;
+      font-weight: 600;
+    }
+  }
+  @media (width < 40rem) {
+    .ftr-cta {
+      padding-block: clamp(32px, 5svh, 48px) clamp(20px, 3svh, 32px);
+    }
+    .ftr-cta__actions {
+      gap: 0.625rem;
+    }
+  }
+</style>

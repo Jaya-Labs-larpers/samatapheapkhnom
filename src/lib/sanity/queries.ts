@@ -41,7 +41,7 @@ const BODY = `body{ "en": en[]${BODY_BLOCK}, "km": km[]${BODY_BLOCK} }`;
 
 const FAQ = `{ question, answer }`;
 
-const IMPACT_STAT = `{ _id, label, value, displayValue, prefix, suffix, context, countUp, order }`;
+const IMPACT_STAT = `{ _id, label, value, displayValue, suffix, context, countUp, order }`;
 
 const PROGRAM_REF = `{ "slug": slug.current, title }`;
 
@@ -95,7 +95,13 @@ export const activityBySlugQuery = `*[_type == "activity" && slug.current == $sl
 }`;
 
 export const storiesQuery = `*[_type == "story" && consentConfirmed == true] | order(_createdAt desc){
-  _id, quote, body, personName, personRole, useSilhouette,
+  _id, "slug": slug.current, quote, body, personName, personRole, useSilhouette,
+  photo ${IMAGE},
+  program->${PROGRAM_REF}
+}`;
+
+export const storyBySlugQuery = `*[_type == "story" && coalesce(slug.current, _id) == $slug && consentConfirmed == true][0]{
+  _id, "slug": slug.current, quote, ${BODY}, personName, personRole, useSilhouette,
   photo ${IMAGE},
   program->${PROGRAM_REF}
 }`;

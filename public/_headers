@@ -29,6 +29,8 @@
   Cache-Control: public, max-age=2592000
 /icons/*
   Cache-Control: public, max-age=2592000
+/maps/*
+  Cache-Control: public, max-age=2592000
 
 # The workers.dev rehearsal must never be indexed. Absent from production by construction.
 https://sko-website.maplematernity-api-825.workers.dev/*

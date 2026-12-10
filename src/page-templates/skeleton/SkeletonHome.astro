@@ -1,0 +1,148 @@
+---
+import type { Locale } from '~/lib/i18n/config';
+import { langAttr, localizePath, pick, t, text } from '~/lib/i18n/utils';
+import {
+  getActivities,
+  getImpactStats,
+  getPartners,
+  getPrograms,
+  getSiteSettings,
+} from '~/lib/content';
+import { localCmsImage } from '~/lib/sanity/image';
+import { postItem, programCard, tStrict } from '~/lib/skeleton-content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import '~/styles/skeleton.css';
+import SkHero from '~/components/skeleton/SkHero.astro';
+import SkStoryText from '~/components/skeleton/SkStoryText.astro';
+import ImpactStats from '~/components/content/ImpactStats.astro';
+import SkPartnerMarquee from '~/components/skeleton/SkPartnerMarquee.astro';
+import SkMapProof from '~/components/skeleton/SkMapProof.astro';
+import SkPhotoCards from '~/components/skeleton/SkPhotoCards.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+const [settings, stats, activities, programs, partners] = await Promise.all([
+  getSiteSettings(),
+  getImpactStats(),
+  getActivities(),
+  getPrograms(),
+  getPartners(),
+]);
+
+const orgName = text(settings.orgName, lang);
+const tagline = pick(settings.tagline, lang);
+const brand = settings.orgShortName ?? 'SKO';
+const seoTitle = tStrict(lang, 'seoHome');
+const latestActivities = activities.slice(0, 4).map((activity) => {
+  const { title, titleLang, href, excerpt, excerptLang, image } = postItem(activity, lang);
+  return {
+    title,
+    titleLang,
+    href,
+    linkLabel: tStrict(lang, 'readMore'),
+    body: excerpt,
+    bodyLang: excerptLang,
+    image,
+  };
+});
+const heroImages = [
+  {
+    ...localCmsImage('home-hero-community', {
+      en: 'Community members and SKO staff pose for a group photo',
+      km: 'សមាជិកសហគមន៍ និងបុគ្គលិកអង្គការ SKO ថតរូបជុំគ្នា',
+    }),
+    hotspot: { x: 0.5, y: 0.75 },
+  },
+  {
+    ...localCmsImage('home-hero-drawings', {
+      en: 'Children hold up their colorful drawings together at a community activity',
+      km: 'កុមារលើកបង្ហាញគំនូរចម្រុះពណ៌របស់ពួកគេជុំគ្នានៅក្នុងសកម្មភាពសហគមន៍',
+    }),
+    hotspot: { x: 0.5, y: 0.45 },
+  },
+  {
+    ...localCmsImage('home-hero-supplies', {
+      en: 'Children and families sit together with school supply packs at a community event',
+      km: 'កុមារ និងគ្រួសារអង្គុយជុំគ្នាជាមួយកញ្ចប់សម្ភារៈសិក្សានៅក្នុងកម្មវិធីសហគមន៍',
+    }),
+    hotspot: { x: 0.5, y: 0.55 },
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={seoTitle ? `${seoTitle} · ${brand}` : orgName}
+  plainTitle
+  description={tStrict(lang, 'metaHome') || tagline.value || undefined}
+  ogImage={settings.ogImage}
+  darkHero
+>
+  <SkHero
+    home
+    lang={lang}
+    images={heroImages}
+    title={tagline.value ?? orgName}
+    titleLang={langAttr(tagline)}
+    actions={[
+      { label: t(lang, 'whatWeDo'), href: localizePath('/programs', lang) },
+      { label: t(lang, 'contactUs'), href: localizePath('/contact', lang), outline: true },
+    ]}
+  />
+
+  <SkStoryText
+    lang={lang}
+    label={tStrict(lang, 'homeAboutLabel') || t(lang, 'navAbout')}
+    text={tStrict(lang, 'homeHeroIntro')}
+    link={{
+      label: tStrict(lang, 'homeAboutLink') || tStrict(lang, 'learnMore'),
+      href: localizePath('/about', lang),
+    }}
+  >
+    {stats.length > 0 && <ImpactStats lang={lang} stats={stats} />}
+  </SkStoryText>
+
+  <SkPhotoCards
+    lang={lang}
+    showDetails
+    summaries={false}
+    heading={tStrict(lang, 'whatWeDo')}
+    items={programs.map((program) => programCard(program, lang, tStrict(lang, 'learnMore')))}
+    more={{
+      label: tStrict(lang, 'viewAllPrograms') || tStrict(lang, 'viewAll'),
+      href: localizePath('/programs', lang),
+    }}
+  />
+
+  <SkPhotoCards
+    lang={lang}
+    showDetails
+    still
+    summaries={false}
+    heading={t(lang, 'latestActivities')}
+    items={latestActivities}
+    more={{ label: t(lang, 'allActivities'), href: localizePath('/activities', lang) }}
+  />
+
+  <SkMapProof lang={lang} />
+
+  {
+    partners.length > 0 && (
+      <section class="sk-section">
+        <div
+          class="reveal"
+          style="display:flex;flex-direction:column;gap:clamp(1.5rem,3vw,2.5rem);padding:clamp(2rem,4vw,4rem) 0"
+        >
+          <h2 class="sk-h2 gradient-text" style="text-align:center">
+            {tStrict(lang, 'trustedBy')}
+          </h2>
+          <SkPartnerMarquee lang={lang} partners={partners} />
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

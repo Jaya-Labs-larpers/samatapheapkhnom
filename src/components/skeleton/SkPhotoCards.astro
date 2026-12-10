@@ -1,0 +1,396 @@
+---
+import type { Locale } from '~/lib/i18n/config';
+import type { SkAction, SkCardItem } from '~/lib/skeleton-content';
+import ResponsiveImage from '~/components/media/ResponsiveImage.astro';
+import SkSection from './SkSection.astro';
+
+interface Props {
+  lang: Locale;
+  heading: string;
+  items: SkCardItem[];
+  more?: SkAction | null;
+  showDetails?: boolean;
+  /** Photos sit still: no zoom on hover. */
+  still?: boolean;
+  /** False leaves each card's summary to the page it opens. */
+  summaries?: boolean;
+}
+
+const {
+  lang,
+  heading,
+  items,
+  more,
+  showDetails = false,
+  still = false,
+  summaries = true,
+} = Astro.props;
+const withSummary = showDetails && summaries;
+// Fewer than four cards grow to fill the row on wider screens.
+const count = Math.min(items.length, 4);
+const sizes =
+  count === 1
+    ? '(min-width: 64rem) 50vw, (min-width: 40rem) 90vw, 100vw'
+    : count === 2
+      ? '(min-width: 40rem) 50vw, 84vw'
+      : count === 3
+        ? '(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 84vw'
+        : '(min-width: 64rem) 25vw, (min-width: 40rem) 50vw, 84vw';
+---
+
+{
+  items.length > 0 && (
+    <SkSection class="sk-cards">
+      <div class="cards__head">
+        <h2 class="sk-h2 gradient-text">{heading}</h2>
+      </div>
+      <div
+        class:list={['ac', withSummary && 'ac--under-photo', still && 'cards--still']}
+        data-auto-carousel
+      >
+        <ul
+          class:list={['cards__grid', showDetails && 'cards__grid--detailed']}
+          data-count={count}
+          data-ac-track
+        >
+          {items.map((item) => (
+            <li class="cards__item">
+              <a href={item.href} class="cards__card">
+                <div class="cards__media sk-media">
+                  {item.image && (
+                    <ResponsiveImage
+                      image={item.image}
+                      lang={lang}
+                      alt=""
+                      aspect="4/5"
+                      sizes={sizes}
+                    />
+                  )}
+                </div>
+                <div class="cards__caption">
+                  <h3 class="cards__title" lang={item.titleLang}>
+                    {item.title}
+                  </h3>
+                  {count === 1 && item.body && (
+                    <p class="cards__lede" lang={item.bodyLang}>
+                      {item.body}
+                    </p>
+                  )}
+                  {item.linkLabel && (
+                    <span class="cards__cta">
+                      {item.linkLabel}
+                      <span aria-hidden="true">→</span>
+                    </span>
+                  )}
+                </div>
+              </a>
+              {withSummary && item.body && (
+                <p class="sk-text cards__summary" lang={item.bodyLang}>
+                  {item.body}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+        <div class="ac-dots" data-ac-dots data-label={heading} hidden />
+      </div>
+      {more && (
+        <div class="cards__more">
+          <a href={more.href} class="sk-btn cards__more-btn">
+            {more.label}
+          </a>
+        </div>
+      )}
+    </SkSection>
+  )
+}
+
+<script>
+  import { initAutoCarousels } from '~/lib/auto-carousel';
+  import { onPageLoad } from '~/lib/page-load';
+
+  onPageLoad(initAutoCarousels);
+</script>
+
+<style>
+  /* Summaries sit under each photo, so the dots are pinned just below the
+     4:5 photo instead of under the tallest summary. */
+  .ac--under-photo {
+    position: relative;
+    container-type: inline-size;
+  }
+  .ac--under-photo .ac-dots {
+    position: absolute;
+    top: calc(125cqw + 10px);
+    left: 50%;
+    translate: -50% 0;
+  }
+  .ac--under-photo:has(.ac-dots:not([hidden])) .cards__summary {
+    margin-top: 32px;
+  }
+  @media (min-width: 40rem) {
+    .ac--under-photo .ac-dots {
+      top: calc((100cqw - 16px) * 0.625 + 10px);
+    }
+  }
+  /* Tonal, not outlined: a tinted fill reads as a button without a line. */
+  .cards__more {
+    margin-top: -0.5rem;
+  }
+  .cards__more-btn {
+    background: color-mix(in srgb, var(--color-blue-700) 10%, #fff);
+    color: var(--color-blue-800);
+  }
+  .cards__more-btn:hover {
+    background: color-mix(in srgb, var(--color-blue-700) 16%, #fff);
+    color: var(--color-blue-900);
+  }
+  /* Phones: the next card peeks in from the screen edge so the row reads as
+     scrollable, and the button spans the column under it. */
+  @media (width < 40rem) {
+    .ac .cards__grid {
+      grid-auto-columns: 84%;
+      gap: 12px;
+      margin-inline: calc(-1 * var(--gutter-left)) calc(-1 * var(--gutter-right));
+      padding-inline: var(--gutter-left) var(--gutter-right);
+      scroll-padding-inline: var(--gutter-left) var(--gutter-right);
+    }
+    .ac--under-photo .ac-dots {
+      top: calc(105cqw + 10px);
+    }
+    /* Nothing to peek at: a lone card takes the full column. */
+    .ac .cards__grid:has(> :only-child) {
+      grid-auto-columns: 100%;
+    }
+    .cards__more-btn {
+      width: auto;
+    }
+  }
+  .cards__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px 32px;
+  }
+  .cards__grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    gap: 16px;
+    margin: 0;
+    padding: 0 0 4px;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .cards__grid::-webkit-scrollbar {
+    display: none;
+  }
+  .cards__item {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .cards__card {
+    position: relative;
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    color: #fff;
+    text-decoration: none;
+    isolation: isolate;
+    box-shadow: var(--shadow-card);
+    transition:
+      box-shadow var(--duration-ui) var(--ease-premium),
+      transform var(--duration-ui) var(--ease-premium);
+  }
+  .cards__media {
+    aspect-ratio: 4 / 5;
+    height: 100%;
+    border-radius: 0;
+  }
+  .cards__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cards__card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgb(7 19 36 / 0.88) 0%,
+      rgb(11 27 48 / 0.36) 38%,
+      rgb(11 27 48 / 0) 68%
+    );
+    pointer-events: none;
+  }
+  .cards__caption {
+    position: absolute;
+    inset: auto 20px 20px;
+    z-index: 1;
+  }
+  .cards__summary {
+    margin-top: 14px;
+    color: var(--color-ink-600);
+  }
+  .cards__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.0625rem, 0.9rem + 0.5vw, 1.375rem);
+    font-weight: 500;
+    line-height: 1.18;
+    min-height: calc(3 * 1.18em);
+    min-height: 3lh;
+    color: #fff;
+    text-wrap: balance;
+  }
+  @media (width < 40rem) {
+    .cards__title {
+      font-size: clamp(1.375rem, 1.1rem + 1.5vw, 1.625rem);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    :global(:lang(km)) .cards__title {
+      line-height: 1.4;
+    }
+  }
+  .cards__grid--detailed :is(.cards__card, .cards__media) {
+    height: auto;
+  }
+  .cards__card:focus-visible {
+    outline: 3px solid var(--color-blue-700);
+    outline-offset: 3px;
+  }
+  @media (min-width: 40rem) {
+    .cards__grid {
+      grid-auto-columns: calc((100% - 16px) / 2);
+    }
+  }
+  @media (horizontal-viewport-segments: 2) {
+    .cards__grid {
+      grid-auto-columns: calc((100% - max(16px, var(--fold-hinge-w, 24px))) / 2);
+      column-gap: max(16px, var(--fold-hinge-w, 24px));
+    }
+  }
+  /* A wide touch screen is a tablet on its side and keeps two. */
+  @media (min-width: 64rem) and (pointer: fine), (min-width: 87.5rem) {
+    /* Four to a row; fewer cards keep that width and sit to the left. */
+    .cards__grid {
+      grid-auto-columns: calc((100% - 3 * 16px) / 4);
+      column-gap: 16px;
+      overflow: visible;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cards__media :global(img) {
+      transition: transform 600ms var(--ease-reveal);
+    }
+    .cards__card:is(:hover, :focus-visible) {
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-2px);
+    }
+    .ac:not(.cards--still) .cards__card:is(:hover, :focus-visible) .cards__media :global(img) {
+      transform: scale(1.05);
+    }
+  }
+  /* Two card rows in a row share one gap instead of stacking two. */
+  :global(:is(.sk-cards + .sk-cards, .sk-cards + script + .sk-cards)) {
+    padding-top: 0;
+  }
+  .cards__lede {
+    display: none;
+  }
+  .cards__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.625rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: rgb(255 255 255 / 0.92);
+    transition: color var(--duration-fast) var(--ease-out-soft);
+  }
+  .cards__cta span[aria-hidden='true'] {
+    transition: transform var(--duration-fast) var(--ease-out-soft);
+  }
+  .cards__card:is(:hover, :focus-visible) .cards__cta {
+    color: #fff;
+  }
+  .cards__card:is(:hover, :focus-visible) .cards__cta span[aria-hidden='true'] {
+    transform: translateX(3px);
+  }
+  /* Short rows fill the width: one card becomes a wide feature, two split it. */
+  @media (min-width: 40rem) {
+    .ac .cards__grid[data-count='1'] {
+      grid-auto-columns: 100%;
+    }
+    .cards__grid[data-count='1'] .cards__media {
+      aspect-ratio: 16 / 9;
+    }
+    .cards__grid[data-count='1'] .cards__caption {
+      inset: auto clamp(20px, 3vw, 40px) clamp(20px, 3vw, 40px);
+      max-width: 36rem;
+    }
+    .cards__grid[data-count='1'] .cards__title {
+      min-height: 0;
+      font-size: clamp(1.5rem, 1rem + 1.4vw, 2.25rem);
+    }
+  }
+  @media (min-width: 64rem) and (pointer: fine), (min-width: 87.5rem) {
+    /* One card: a split feature, photo at its own scale beside a white panel. */
+    .ac .cards__grid[data-count='1'] {
+      grid-auto-columns: 100%;
+    }
+    .cards__grid[data-count='1'] .cards__card {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #fff;
+      color: var(--color-ink-900);
+    }
+    .cards__grid[data-count='1'] .cards__card::after {
+      display: none;
+    }
+    .cards__grid[data-count='1'] .cards__media {
+      aspect-ratio: 4 / 3;
+    }
+    .cards__grid[data-count='1'] .cards__caption {
+      position: static;
+      max-width: none;
+      align-self: center;
+      padding: clamp(32px, 4vw, 64px);
+    }
+    .cards__grid[data-count='1'] .cards__title {
+      color: var(--color-ink-900);
+    }
+    .cards__grid[data-count='1'] .cards__lede {
+      display: block;
+      margin: 16px 0 0;
+      color: var(--color-ink-600);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      text-wrap: pretty;
+    }
+    .cards__grid[data-count='1'] .cards__cta {
+      margin-top: 1.25rem;
+      color: var(--color-blue-700);
+    }
+    .cards__grid[data-count='1'] .cards__card:is(:hover, :focus-visible) .cards__cta {
+      color: var(--color-blue-800);
+    }
+    .ac .cards__grid[data-count='2'] {
+      grid-auto-columns: calc((100% - 16px) / 2);
+    }
+    .cards__grid[data-count='2'] .cards__media {
+      aspect-ratio: 3 / 2;
+    }
+    .ac .cards__grid[data-count='3'] {
+      grid-auto-columns: calc((100% - 2 * 16px) / 3);
+    }
+  }
+</style>

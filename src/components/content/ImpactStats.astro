@@ -8,9 +8,11 @@ interface Props {
   lang: Locale;
   stats: ImpactStat[];
   columns?: 3 | 4;
+  /** False keeps every figure still instead of rolling up from zero. */
+  countUp?: boolean;
 }
 
-const { lang, stats, columns = 4 } = Astro.props;
+const { lang, stats, columns = 4, countUp = true } = Astro.props;
 // A lead-in ("Nearly") sits on its own line above the figure; when one card
 // has it, every card keeps that line so the figures stay level across the row.
 const hasPrefix = stats.some((stat) => pick(stat.prefix, lang).value);
@@ -20,7 +22,7 @@ const hasPrefix = stats.some((stat) => pick(stat.prefix, lang).value);
   stats.length > 0 && (
     <div
       class:list={[
-        'reveal grid gap-px overflow-hidden rounded-[var(--radius-lg)] border border-[color:var(--color-line)] bg-[color:var(--color-line)]',
+        'reveal grid auto-rows-fr gap-x-4 gap-y-8 sm:gap-x-8 sm:gap-y-10',
         'grid-cols-2',
         columns === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
       ]}
@@ -33,8 +35,10 @@ const hasPrefix = stats.some((stat) => pick(stat.prefix, lang).value);
         const display =
           stat.displayValue ??
           (typeof stat.value === 'number' ? formatNumber(stat.value, lang) : '');
+        const labelText = label.value ?? '';
+        const longLabel = labelText.length > 35;
         return (
-          <div class="min-w-0 bg-white px-4 py-5 sm:px-6 sm:py-7">
+          <div class="flex min-w-0 flex-col pt-5 sm:pt-6">
             {hasPrefix && (
               <span
                 class="mb-1.5 block h-6 truncate text-[15px] leading-6 font-semibold text-[color:var(--color-blue-700)]"
@@ -43,9 +47,9 @@ const hasPrefix = stats.some((stat) => pick(stat.prefix, lang).value);
                 {prefix.value}
               </span>
             )}
-            <b class="block text-[length:var(--text-stat)] leading-none font-bold tracking-[var(--text-stat--letter-spacing)] text-[color:var(--color-blue-700)] tabular-nums">
-              {countsUp(stat) ? (
-                <span class="leading-none" data-count-to={stat.value}>
+            <b class="block text-[length:clamp(2.75rem,1rem+5.2vw,5.25rem)] leading-none font-semibold tracking-[-0.035em] text-[color:var(--color-ink-900)] tabular-nums">
+              {countUp && countsUp(stat) ? (
+                <span class="leading-none" data-count-to={stat.value} data-count-once>
                   {display}
                 </span>
               ) : (
@@ -54,7 +58,12 @@ const hasPrefix = stats.some((stat) => pick(stat.prefix, lang).value);
               {suffix.value && <span class="text-[0.6em] leading-none">{suffix.value}</span>}
             </b>
             <span
-              class="mt-2.5 block text-[14px] leading-[1.35] font-semibold text-[color:var(--color-ink-900)] sm:mt-3 sm:text-[15px]"
+              class:list={[
+                'stat-label mt-2.5 block leading-[1.35] font-medium text-[color:var(--color-ink-900)] sm:mt-4 sm:max-w-none sm:text-[17px] sm:tracking-normal',
+                longLabel
+                  ? ['stat-label--long text-[12.5px]', label.lang !== 'km' && 'tracking-[-0.02em]']
+                  : 'stat-label--short mx-auto max-w-[9.5em] text-[14px] text-balance',
+              ]}
               lang={label.isFallback ? label.lang : undefined}
             >
               {label.value}
@@ -76,5 +85,6 @@ const hasPrefix = stats.some((stat) => pick(stat.prefix, lang).value);
 
 <script>
   import { countUpOnEntry } from '~/lib/count-up';
-  countUpOnEntry();
+  import { onPageLoad } from '~/lib/page-load';
+  onPageLoad(() => countUpOnEntry());
 </script>

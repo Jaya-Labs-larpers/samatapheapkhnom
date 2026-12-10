@@ -1,46 +1,195 @@
 ---
-import { localeName, htmlLang, type Locale } from '~/lib/i18n/config';
+import { localeShort, htmlLang, locales, type Locale } from '~/lib/i18n/config';
 import { alternatePath, t } from '~/lib/i18n/utils';
 
 interface Props {
   lang: Locale;
-  /** Current pathname, so the toggle lands on the same page in the other language. */
+  /** Current pathname, so each link lands on the same page in its language. */
   pathname: string;
-  full?: boolean;
+  /** `header` (S02), `phone` (S02m, 44px tap target) or `footer` (S12.6). */
+  variant?: 'header' | 'phone';
 }
 
-const { lang, pathname, full = false } = Astro.props;
+const { lang, pathname, variant = 'header' } = Astro.props;
 
-/** Flag of the language the link switches TO — a single toggle, not a two-way picker. */
-const otherLocale: Locale = lang === 'en' ? 'km' : 'en';
-const label = otherLocale === 'km' ? t(lang, 'switchToKhmer') : t(lang, 'switchToEnglish');
+const label = (locale: Locale) =>
+  locale === 'km' ? t(lang, 'switchToKhmer') : t(lang, 'switchToEnglish');
 ---
 
-<a
-  href={alternatePath(pathname, otherLocale)}
-  hreflang={htmlLang[otherLocale]}
-  lang={htmlLang[otherLocale]}
-  title={label}
-  aria-label={label}
-  class:list={[
-    'inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-[color:var(--color-line-strong)] bg-white px-2.5 py-2 text-[13px] font-semibold text-[color:var(--color-ink-600)] no-underline transition-colors hover:border-[color:var(--color-blue-200)] hover:bg-[color:var(--color-blue-50)]',
-    full && 'w-full justify-center py-3',
-  ]}
+<span
+  class:list={['lang-toggle', `lang-toggle--${variant}`]}
+  role="group"
+  aria-label={t(lang, 'language')}
 >
   {
-    otherLocale === 'km' ? (
-      <span lang="en" class="leading-[14px] tracking-[0.04em]">
-        KH
-      </span>
-    ) : (
-      <img
-        src={`/flags/${otherLocale}.svg`}
-        width="20"
-        height="14"
-        alt=""
-        class="rounded-[2px] ring-1 ring-black/10"
-      />
+    variant === 'header' && (
+      <svg
+        class="lang-toggle__icon"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M2.5 12h19" />
+        <path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19Z" />
+      </svg>
     )
   }
-  {full && <span>{localeName[otherLocale]}</span>}
-</a>
+  {
+    locales.map((locale, index) => {
+      const current = locale === lang;
+      return (
+        <>
+          {variant === 'header' && index > 0 && (
+            <span class="lang-toggle__sep" aria-hidden="true">
+              /
+            </span>
+          )}
+          {current ? (
+            <span lang={htmlLang[locale]} aria-current="true" class="lang-toggle__link is-current">
+              {localeShort[locale]}
+            </span>
+          ) : (
+            <a
+              href={alternatePath(pathname, locale)}
+              hreflang={htmlLang[locale]}
+              lang={htmlLang[locale]}
+              aria-label={label(locale)}
+              title={label(locale)}
+              data-lang-link=""
+              class="lang-toggle__link"
+            >
+              {localeShort[locale]}
+            </a>
+          )}
+        </>
+      );
+    })
+  }
+</span>
+
+<style>
+  .lang-toggle {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    flex-shrink: 0;
+  }
+  .lang-toggle__icon {
+    flex-shrink: 0;
+    opacity: 0.72;
+    margin-inline-end: 0.45rem;
+  }
+  .lang-toggle__sep {
+    opacity: 0.32;
+    font-size: 12px;
+    user-select: none;
+    pointer-events: none;
+  }
+  .lang-toggle__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    text-decoration: none;
+    white-space: nowrap;
+    line-height: 1;
+    transition:
+      background-color var(--duration-fast) var(--ease-premium),
+      color var(--duration-fast) var(--ease-premium),
+      opacity var(--duration-fast) var(--ease-premium);
+  }
+  /* Overrides [lang|='km'] { line-height: 1.9 } so both scripts centre evenly. */
+  .lang-toggle__link:lang(km) {
+    line-height: 1.35;
+  }
+  .lang-toggle__link.is-current {
+    font-weight: 600;
+    cursor: default;
+    user-select: none;
+  }
+  .lang-toggle--header {
+    gap: 0.25rem;
+    font-size: 14.5px;
+  }
+  .lang-toggle--header .lang-toggle__link {
+    position: relative;
+    min-height: 36px;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    color: var(--hdr-ink, inherit);
+    font-weight: 500;
+    opacity: 0.62;
+  }
+  .lang-toggle--header .lang-toggle__link:not(.is-current):hover {
+    opacity: 1;
+    color: var(--hdr-ink-hover, inherit);
+    background-color: var(--hdr-hover-bg, rgb(9 98 183 / 0.09));
+  }
+  .lang-toggle--header .lang-toggle__link.is-current {
+    opacity: 1;
+  }
+  .lang-toggle--header .lang-toggle__link.is-current::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.45rem;
+    bottom: 5px;
+    height: 1.5px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.85;
+  }
+  .lang-toggle--phone {
+    display: inline-grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 2px;
+    height: 42px;
+    min-inline-size: 7.25rem;
+    padding: 3px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-cta);
+    background: var(--color-surface-subtle);
+    font-size: 14px;
+  }
+  .lang-toggle--phone .lang-toggle__link {
+    min-inline-size: 0;
+    height: 100%;
+    padding: 0 0.75rem;
+    border-radius: calc(var(--radius-cta) - 4px);
+    color: var(--color-ink-700);
+    font-weight: 500;
+  }
+  .lang-toggle--phone .lang-toggle__link:lang(km) {
+    font-size: 13.5px;
+  }
+  .lang-toggle--phone .lang-toggle__link:not(.is-current):hover {
+    background: rgb(255 255 255 / 0.8);
+    color: var(--color-ink-900);
+  }
+  .lang-toggle--phone .lang-toggle__link.is-current {
+    background: var(--color-blue-700);
+    color: #fff;
+  }
+  .lang-toggle__link:focus-visible {
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  import { initLanguageMemory, syncLanguageLinks } from '~/lib/lang-choice';
+  import { initLanguagePrefetch } from '~/lib/lang-prefetch';
+  import { onPageLoad } from '~/lib/page-load';
+
+  initLanguageMemory();
+  onPageLoad(() => {
+    syncLanguageLinks();
+    initLanguagePrefetch();
+  });
+</script>

@@ -1,0 +1,472 @@
+---
+import type { Locale } from '~/lib/i18n/config';
+import { getSiteSettings } from '~/lib/content';
+import { pick, t } from '~/lib/i18n/utils';
+import { safeHref } from '~/lib/safe-href';
+import SkSection from './SkSection.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const settings = await getSiteSettings();
+const address = pick(settings.address, lang);
+const mapHref = safeHref(settings.mapUrl);
+const mapHeading = t(lang, 'mapWhereHeading');
+// Must match the scroll-pinned @media blocks below.
+const pinned = '(prefers-reduced-motion: no-preference) and (min-height: 28rem)';
+---
+
+<SkSection class="sk-proof">
+  <div class="proof" data-zoom-track data-scrub-start="top 0%" data-scrub-end="bottom 100%">
+    <div class="proof__stage">
+      <h2 class="proof__heading">
+        <span class="proof__word">
+          <span class="proof__word-inner">{mapHeading}</span>
+        </span>
+      </h2>
+      <div class="map-zoom" data-map-zoom={pinned} data-src="/maps/sko-zoom.svg">
+        <img
+          class="proof__map"
+          src="/maps/sko-zoom-still.svg"
+          alt=""
+          width="1000"
+          height="896"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="map-zoom__city" aria-hidden="true">
+          {t(lang, 'mapCityLabel')}
+        </span>
+        <span class="map-zoom__pin" aria-hidden="true"></span>
+        <p class="map-zoom__credit">
+          ©{' '}
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            OpenStreetMap
+          </a>{' '}
+          contributors
+        </p>
+      </div>
+      {
+        (address.value || mapHref) && (
+          <div class="proof__office">
+            <span class="proof__office-eyebrow">{t(lang, 'contactVisit')}</span>
+            {address.value && (
+              <p class="proof__office-address" lang={address.isFallback ? address.lang : undefined}>
+                {address.value}
+              </p>
+            )}
+            {mapHref && (
+              <a class="sk-btn" href={mapHref} rel="noopener noreferrer" target="_blank">
+                {t(lang, 'viewOnGoogleMaps')}
+              </a>
+            )}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</SkSection>
+
+<script>
+  import { initMapZoom } from '~/lib/map-zoom';
+  import { onPageLoad } from '~/lib/page-load';
+  onPageLoad((signal) => initMapZoom(signal));
+</script>
+
+<style>
+  .proof {
+    display: grid;
+    gap: clamp(24px, 4vw, 56px);
+    align-items: center;
+  }
+  /* Phones and tablets: map and office card simply follow one another. */
+  .proof__stage,
+  .map-zoom {
+    display: contents;
+  }
+  .map-zoom__city,
+  .map-zoom__pin,
+  .map-zoom__credit {
+    display: none;
+  }
+  .proof__heading {
+    order: 0;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.875rem, 1.25rem + 2vw, 3rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--color-ink-900);
+  }
+  .proof__word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding: 0.14em 0.06em;
+    margin: -0.14em -0.06em;
+  }
+  .proof__word-inner {
+    display: inline-block;
+  }
+  :global(:lang(km)) .proof__heading {
+    font-family: var(--font-khmer-display);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: normal;
+  }
+  .proof__map {
+    order: 1;
+    display: block;
+    width: min(100%, 520px);
+    height: auto;
+    justify-self: center;
+    mask-image: radial-gradient(closest-side, #000 70%, transparent);
+  }
+  .proof__office {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 22rem;
+  }
+  .proof__office-eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--color-blue-700);
+  }
+  .proof__office-address {
+    margin: 0 0 6px;
+    white-space: pre-line;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-ink-900);
+  }
+
+  @media (max-width: 63.99rem) {
+    .proof {
+      gap: 20px;
+    }
+    .proof__map {
+      width: min(86%, 420px);
+    }
+  }
+
+  /* Desktop: one screen. The map is the background, kept to its own
+     proportions, anchored to the window's right edge and faded out at the top
+     and bottom so the sections either side run into it without a seam. */
+  @media (min-width: 64rem) {
+    :global(.sk-section.sk-proof) {
+      padding-block: 0;
+      overflow: clip;
+    }
+    .proof {
+      display: block;
+    }
+    .proof__stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: calc(100svh - var(--header-h));
+      padding-block: clamp(24px, 4svh, 56px);
+      box-sizing: border-box;
+    }
+    /* As wide as the window: `left` is a share of the stage. */
+    .map-zoom {
+      position: absolute;
+      top: 0;
+      left: calc((100% - 100vw) / 2);
+      z-index: 0;
+      display: block;
+      width: 100vw;
+      height: 100%;
+      overflow: hidden;
+      mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+    }
+    .proof__map {
+      position: absolute;
+      top: 50%;
+      right: -4vw;
+      width: auto;
+      max-width: none;
+      height: 125%;
+      translate: 0 -50%;
+      pointer-events: none;
+    }
+    .proof__heading {
+      position: absolute;
+      top: clamp(24px, 4.5svh, 56px);
+      left: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .proof__office {
+      position: absolute;
+      right: 4vw;
+      bottom: 12%;
+      z-index: 2;
+      padding: 20px 22px;
+      border-radius: var(--radius-lg);
+      background: rgb(255 255 255 / 0.92);
+      box-shadow: 0 12px 32px rgb(14 21 51 / 0.12);
+    }
+  }
+
+  /* Scroll-pinned, as the story above it: the stage holds still while the map
+     flies from Cambodia to Phnom Penh to the office (~/lib/map-zoom). The map
+     fills the whole window (the header is pushed off meanwhile), styled as a
+     map app, and once it lets go its foot fades into the next section.
+     Until the layered map has loaded, the still stands in, in the same place,
+     and it stays laid out (hidden) afterwards because its box is the zoom's
+     opening frame. --anchor-x / --anchor-y place the office as a share of the
+     map, --map-h is its height. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 28rem) {
+    :global(.sk-section.sk-proof) {
+      overflow: clip;
+    }
+    .proof {
+      display: block;
+    }
+    .proof__stage {
+      --anchor-x: 0.5;
+      --anchor-y: 0.58;
+      --map-h: 100vh;
+      --map-h: 100lvh;
+      position: sticky;
+      top: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: var(--map-h) auto;
+      align-items: start;
+      height: auto;
+      min-height: 0;
+      padding-block: 0;
+    }
+    .map-zoom {
+      grid-area: 1 / 1;
+      position: relative;
+      top: auto;
+      left: auto;
+      display: block;
+      width: auto;
+      height: var(--map-h);
+      margin-inline: calc((100% - 100vw) / 2);
+      overflow: hidden;
+      background: var(--color-canvas);
+      mask-image: none;
+    }
+    .map-zoom::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: clamp(72px, 16%, 160px);
+      background: linear-gradient(rgb(248 250 252 / 0), var(--color-canvas));
+      opacity: var(--map-exit, 0);
+      pointer-events: none;
+    }
+    /* The WebGL map (~/lib/map-zoom), drawn over the still once ready. */
+    .map-zoom :global(.map-zoom__gl) {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .proof__map {
+      position: absolute;
+      top: 46%;
+      right: auto;
+      left: 50%;
+      width: auto;
+      max-width: none;
+      height: 112%;
+      translate: -50% -50%;
+      mask-image: none;
+      pointer-events: none;
+    }
+    .map-zoom[data-ready] .proof__map {
+      visibility: hidden;
+    }
+    .map-zoom[data-fallback] .proof__map {
+      will-change: transform;
+    }
+
+    .map-zoom__city,
+    .map-zoom__pin,
+    .map-zoom__credit {
+      display: block;
+      position: absolute;
+      pointer-events: none;
+    }
+    .map-zoom__city {
+      left: calc(var(--anchor-x) * 100%);
+      top: calc(var(--anchor-y) * 100%);
+      translate: -50% calc(-100% - 52px);
+      opacity: var(--city, 0);
+      font-size: clamp(1.25rem, 0.8rem + 1vw, 1.75rem);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #202124;
+      text-shadow:
+        0 0 2px #fff,
+        0 0 6px #fff,
+        0 0 12px #fff;
+    }
+    /* A map-app marker: its tip sits on the office. */
+    .map-zoom__pin {
+      left: calc(var(--anchor-x) * 100%);
+      top: calc(var(--anchor-y) * 100%);
+      width: 27px;
+      height: 43px;
+      translate: -50% -100%;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27 43'%3E%3Cpath fill='%23ea4335' stroke='%23c5221f' d='M13.5.5C6.3.5.5 6.2.5 13.2c0 9.3 11.1 18.6 12.2 28.4.1.5.4.9.8.9s.7-.4.8-.9C15.4 31.8 26.5 22.5 26.5 13.2 26.5 6.2 20.7.5 13.5.5z'/%3E%3Ccircle cx='13.5' cy='13.5' r='4.6' fill='%23b31412'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+      filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.3));
+      opacity: var(--pin, 0);
+    }
+    .map-zoom__credit {
+      top: 8px;
+      right: 12px;
+      margin: 0;
+      font-size: 11px;
+      color: #5f6368;
+      opacity: var(--osm, 0);
+      pointer-events: auto;
+    }
+    .map-zoom__credit a {
+      color: inherit;
+    }
+
+    .proof__heading {
+      position: absolute;
+      top: clamp(48px, 10svh, 96px);
+      left: 0;
+      z-index: 2;
+      pointer-events: none;
+      text-shadow:
+        0 0 4px rgb(248 250 252 / 0.9),
+        0 0 14px rgb(248 250 252 / 0.8);
+    }
+    .proof__word-inner {
+      transform: translate3d(0, var(--where-y, 115%), 0);
+      will-change: transform;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* The office card is a map-app info window standing on the pin. */
+    .proof__office {
+      position: absolute;
+      top: calc(var(--anchor-y) * var(--map-h));
+      right: auto;
+      bottom: auto;
+      left: calc((100% - 100vw) / 2 + var(--anchor-x) * 100vw);
+      z-index: 2;
+      gap: 4px;
+      width: max-content;
+      max-width: min(22rem, 100vw - var(--gutter-left) - var(--gutter-right));
+      margin: 0;
+      padding: 14px 16px 16px;
+      box-sizing: border-box;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow:
+        0 1px 3px rgb(60 64 67 / 0.3),
+        0 8px 24px 4px rgb(60 64 67 / 0.2);
+      translate: -50% calc(-100% - 56px);
+      opacity: var(--street, 0);
+      visibility: hidden;
+    }
+    .proof__office::after {
+      content: '';
+      position: absolute;
+      bottom: -7px;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      background: #fff;
+      box-shadow: 3px 3px 4px rgb(60 64 67 / 0.12);
+      translate: -50% 0;
+      rotate: 45deg;
+    }
+    .proof__stage[data-office] .proof__office {
+      visibility: visible;
+    }
+    .proof__office-eyebrow {
+      font-size: 16px;
+      font-weight: 500;
+      color: #202124;
+    }
+    .proof__office-address {
+      margin: 0 0 10px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #5f6368;
+    }
+    .proof__office .sk-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 0 18px 0 14px;
+      border: 0;
+      border-radius: 999px;
+      background: #1a73e8;
+      box-shadow: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+    }
+    .proof__office .sk-btn:hover {
+      background: #1765cc;
+      box-shadow: 0 1px 3px rgb(60 64 67 / 0.3);
+    }
+    .proof__office .sk-btn::before {
+      content: '';
+      width: 18px;
+      height: 18px;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    }
+  }
+
+  /* Desktop: three and a half screens of scrolling, the same as phones. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 28rem) and (min-width: 64rem) {
+    .proof {
+      height: 450dvh;
+    }
+  }
+
+  /* Phones and tablets: the same distance as desktop, sized in svh so the browser bar showing
+     or hiding never shifts the page; the frame itself is lvh so it always fills the screen
+     without resizing the WebGL canvas mid-scroll. Street names would shrink with the narrow window,
+     so the zoom keeps at least --min-*-k pixels per map unit. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 28rem) and (max-width: 63.99rem) {
+    .proof {
+      height: 260svh;
+    }
+    .proof__stage {
+      --anchor-y: 0.54;
+      --min-city-k: 18;
+      --min-street-k: 360;
+    }
+    .proof__heading {
+      top: clamp(96px, 16svh, 148px);
+      font-size: clamp(1.75rem, 1.3rem + 2.5vw, 2.25rem);
+    }
+    .proof__map {
+      top: 48%;
+      width: min(122%, 720px);
+      height: auto;
+    }
+  }
+</style>

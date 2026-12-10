@@ -1,4 +1,5 @@
 import type { Locale } from './config';
+import { redesignEn, redesignKm } from './strings.redesign';
 
 /**
  * UI chrome strings. Page and article content comes from Sanity — this file is
@@ -34,6 +35,7 @@ const en = {
   switchToKhmer: 'Switch to Khmer',
   switchToEnglish: 'Switch to English',
   breadcrumbLabel: 'Breadcrumb',
+  paginationLabel: 'Pagination',
   mainNavLabel: 'Main navigation',
   footerNavLabel: 'Footer navigation',
 
@@ -45,7 +47,6 @@ const en = {
   next: 'Next',
   download: 'Download',
   backTo: 'Back to',
-  partnerWithUs: 'Partner with us',
   contactUs: 'Contact us',
   seeReports: 'See our reports',
   ourPrograms: 'Our programs',
@@ -55,6 +56,8 @@ const en = {
 
   // --- Section headings -----------------------------------------------------
   faqHeading: 'Questions and answers',
+  faqCtaEmail: 'Email',
+  faqCtaEnquiry: 'Enquiry',
   faqMore: 'More common questions about SKO',
   latestActivities: 'Latest activities',
   whatWeDo: 'What we do',
@@ -62,14 +65,27 @@ const en = {
   directorMessage: 'Message from the Director',
   orgStructure: 'SKO’s Structure',
   ourTeam: 'Our team',
+  teamTabListLabel: 'Departments',
+  teamTabPrograms: 'Programs',
+  teamTabProjects: 'Projects',
+  teamTabField: 'Field Team',
+  teamTabFinance: 'Finance',
+  teamVolunteerTitle: 'Volunteer & Internship',
+  teamVolunteerSub: 'Open for volunteers and interns',
+  aboutApproach: 'Our approach',
+  aboutPartnerships: 'Partnerships',
+  aboutLeadership: 'Leadership and governance',
+  inThisSection: 'In this section',
+  impactProjects: 'Project results',
   relatedProgram: 'Related program',
   programLabel: 'Program',
   otherPrograms: 'Other programs',
+  ourImpact: 'Our impact',
   resultsAtAGlance: 'Results at a glance',
   allActivities: 'All activities',
 
   // --- Page titles (section indexes; page bodies come from the CMS) ---------
-  pageActivities: 'Family strengthening in action: activities & news',
+  pageActivities: 'Activities',
   pagePrograms: 'Our family support programs',
   pageImpact: 'Impact & results',
   pageReports: 'Annual reports & financials',
@@ -80,6 +96,7 @@ const en = {
   pagePrivacy: 'Privacy',
   pageFaq: 'Common questions',
   navFaq: 'FAQ',
+  navShowSections: 'Show sections',
 
   // --- Footer ---------------------------------------------------------------
   footerOrganisation: 'Organisation',
@@ -93,6 +110,8 @@ const en = {
   formEmail: 'Email',
   formOrganization: 'Organization',
   formCountry: 'Country',
+  formCountrySearch: 'Search country',
+  formCountryEmpty: 'No matching country',
   formPhone: 'Phone',
   formSubject: 'Subject',
   formMessage: 'Message',
@@ -138,7 +157,7 @@ const en = {
   seoHome: 'Support for Vulnerable Families in Phnom Penh',
   metaHome:
     'Samatapheap Khnom Organization (SKO): a Cambodian NGO supporting vulnerable families in Phnom Penh since 2007 through social work and child protection.',
-  homeAboutLink: 'Our approach to family preservation',
+  homeAboutLink: 'Our Approach',
   viewAllPrograms: 'All our family support programs',
   allPartners: 'All partners and funders',
   seoPrograms: 'Family Support Programs in Phnom Penh: Our Work',
@@ -165,23 +184,22 @@ const en = {
   // These sit here rather than in a component so nothing English can leak onto
   // a Khmer page. In Phase 4 they move into Sanity `page` documents so staff
   // can edit them; the keys stay as the fallback.
-  homeEyebrow: 'Phnom Penh, Cambodia · Since 2007',
+  homeEyebrow: 'Phnom Penh, Cambodia Since 2007',
+  homeAboutLabel: 'About SKO',
   homeHeroIntro:
     "Samatapheap Khnom Organization (SKO) is a Cambodian local NGO supporting vulnerable families, children and communities in Phnom Penh's urban poor and migrant communities since 2007. SKO is recognized as Cambodia's leading expert in family care and social work.",
   introPrograms:
     "SKO runs four family support programs in Phnom Penh's urban poor communities, all delivered through one approach, the Family Development Program: social work services so that a child grows up safe, in a family, in their own community.",
   introActivities:
-    "News from SKO's family strengthening programs in Phnom Penh: community counselling, [family counselling](/programs/housing-and-living-conditions-hali/) at home, training with local authorities, and stories from the families we work with, month by month.",
+    "Family strengthening in action: news from SKO's programs in Phnom Penh, including community counselling, [family counselling](/programs/housing-and-living-conditions-hali/) at home, training with local authorities, and stories from the families we work with, month by month.",
   introImpact: 'What we have done, how we count it, and what the families we work with say.',
   introReports:
     'SKO publishes its annual reports, audited financial statements and its Safeguarding & Child Protection Policy in full. Registered with the Ministry of Interior since 2007, we account for our social work as an [NGO in Cambodia](/faq/) to the families we serve, our partners and our donors.',
   introPartners:
     "SKO's NGO work in Cambodia is delivered with international NGOs, foundations, UN agencies and government partners: Planète Enfants & Développement, Family Fund for Children Organization, UNOPS (Cities Alliance) and the Swiss Agency for Development and Cooperation. As a [social work NGO](/about/) we hold quarterly meetings with partners to work through shared challenges.",
   introContact:
-    'SKO is a local NGO in Phnom Penh, Cambodia: visit us at Office #8AE1, Street 138, Sangkat Veal Vong, Khan 7 Makara, call {phone}, or send a message about [our family support programs](/programs/), [partnerships](/partners/) or volunteering. We read every message.',
+    'SKO is a local NGO in Phnom Penh, Cambodia: visit us at Office #8AE1, Street 138, Sangkat Veal Vong, Khan 7 Makara, call {phone}, or send a message about [our family support programs](/programs/), partnerships or volunteering. We read every message.',
   ctaHomeTitle: 'Want to learn more about SKO?',
-  ctaHomeBody:
-    'Get in touch with questions about our work or partnerships. Our annual and audit reports are published in full.',
   ctaAboutTitle: 'Questions about how we work?',
   ctaAboutBody:
     'Our annual and audit reports are published in full. Ask us anything they do not cover.',
@@ -190,6 +208,10 @@ const en = {
   ctaImpactTitle: 'Ask how we reach more families.',
   ctaPartnersTitle: 'Fund or partner with our community development work.',
   viewOnGoogleMaps: 'Open in Google Maps',
+  copyLocationLink: 'Copy Location Link',
+  locationLinkCopied: 'Copied',
+  mapCityLabel: 'Phnom Penh',
+  mapWhereHeading: 'Our location',
   contactCall: 'Call',
   contactCallAction: 'Tap to call',
   contactEmail: 'Email',
@@ -218,12 +240,12 @@ const en = {
   formPreferEmail: 'Email',
   formPreferPhone: 'Phone',
   formRole: 'Your role',
-  formPartnershipType: 'Kind of partnership',
-  partnershipFunding: 'Funding',
-  partnershipTechnical: 'Technical support',
-  partnershipReferrals: 'Referrals',
-  partnershipCorporate: 'Corporate giving',
-  partnershipOther: 'Other',
+  helpPartnership: 'Partnership',
+  helpFunding: 'Funding',
+  helpVolunteer: 'Volunteer',
+  helpConcern: 'Report a concern',
+  helpMedia: 'Media',
+  helpOther: 'Others',
   formVolunteerType: 'I would like to',
   volunteerTypeVolunteer: 'Volunteer',
   volunteerTypeIntern: 'Do an internship',
@@ -249,12 +271,45 @@ const en = {
   languageEnglish: 'English',
   languageKhmer: 'Khmer',
   publishedOn: 'Published',
+
+  // --- Reports & Safeguarding editorial copy --------------------------------
+  reportsOverviewTitle: 'Accountability & governance',
+  reportsOverviewLead:
+    'SKO is registered with the Cambodian Ministry of Interior under Permit No. 457 (សជណ) since 20 April 2007. We publish our annual programme reports, independent financial audits, and core policies openly for the families we serve, our local partners, and our donors.',
+  reportsItem1Title: 'Annual programme reports',
+  reportsItem1Body:
+    'Activities, family outcomes, and lessons learned across our four Family Development Programs in 14 Khans and 105 Sangkats of Phnom Penh.',
+  reportsItem2Title: 'Audited financial statements',
+  reportsItem2Body:
+    'Independent external financial audits covering donor grants, direct family support spending, and operational accountability.',
+  reportsItem3Title: 'Core organisational policies',
+  reportsItem3Body:
+    'Publicly published safeguarding and child protection standards that guide every staff member, volunteer, and partner.',
+  reportsDocumentsTitle: 'Published documents',
+
+  safeguardingCommitmentTitle: 'Our commitment to keeping children safe',
+  safeguardingCommitmentBody:
+    'Every child has the right to grow up safe from abuse, neglect, and exploitation. SKO maintains a zero-tolerance approach to child harm across all home visits, community sessions, children’s clubs, and partner activities in Phnom Penh.',
+  safeguardingPillar1Title: 'Applies to everyone',
+  safeguardingPillar1Body:
+    'All SKO staff, board members, volunteers, interns, visitors, and partner organisations must follow our Child Safeguarding Policy at all times.',
+  safeguardingPillar2Title: 'Screening & training',
+  safeguardingPillar2Body:
+    'Everyone who may come into contact with children completes safeguarding screening, signs our Code of Conduct, and receives ongoing training.',
+  safeguardingPillar3Title: 'Dignity & privacy',
+  safeguardingPillar3Body:
+    'Case files are kept strictly confidential, and we obtain informed consent before recording or sharing any family story or photograph.',
+  safeguardingReportTitle: 'How to report a concern',
+  safeguardingReportBody:
+    'If you witness, suspect, or hear about any concern regarding a child’s safety or the conduct of anyone connected with SKO, please contact our safeguarding focal point directly. Every report is treated seriously and confidentially.',
+  safeguardingFocalRole: 'Senior Team Leader & Safeguarding Focal Point',
+  safeguardingDocumentTitle: 'Policy document',
 } as const;
 
-export type UIKey = keyof typeof en;
+export type UIKey = keyof typeof en | keyof typeof redesignEn;
 
 /** [KHMER REVIEW REQUIRED] — see note at the top of this file. */
-const km: Record<UIKey, string> = {
+const km: Record<keyof typeof en, string> = {
   navHome: 'ទំព័រដើម',
   navAbout: 'អំពីយើង',
   navWork: 'ការងាររបស់យើង',
@@ -278,6 +333,7 @@ const km: Record<UIKey, string> = {
   switchToKhmer: 'ប្តូរទៅភាសាខ្មែរ',
   switchToEnglish: 'ប្តូរទៅភាសាអង់គ្លេស',
   breadcrumbLabel: 'ផ្លូវរុករក',
+  paginationLabel: 'ទំព័រ',
   mainNavLabel: 'ម៉ឺនុយមេ',
   footerNavLabel: 'ម៉ឺនុយបាតទំព័រ',
 
@@ -288,7 +344,6 @@ const km: Record<UIKey, string> = {
   next: 'បន្ទាប់',
   download: 'ទាញយក',
   backTo: 'ត្រឡប់ទៅ',
-  partnerWithUs: 'ក្លាយជាដៃគូ',
   contactUs: 'ទាក់ទងមកយើង',
   seeReports: 'មើលរបាយការណ៍',
   ourPrograms: 'កម្មវិធីរបស់យើង',
@@ -297,20 +352,35 @@ const km: Record<UIKey, string> = {
   tapToEnlarge: 'ចុចដើម្បីពង្រីក',
 
   faqHeading: 'សំណួរដែលសួរញឹកញាប់',
-  faqMore: '',
+  faqCtaEmail: 'អ៊ីមែល',
+  faqCtaEnquiry: 'ផ្ញើសំណួរ',
+  faqMore: 'សំណួរទូទៅបន្ថែមអំពី SKO',
   latestActivities: 'សកម្មភាពថ្មីៗ',
   whatWeDo: 'អ្វីដែលយើងធ្វើ',
   trustedBy: 'ដៃគូរបស់យើង',
   directorMessage: 'សាររបស់នាយកប្រតិបត្តិ',
   orgStructure: 'រចនាសម្ព័ន្ធ SKO',
   ourTeam: 'ក្រុមការងាររបស់យើង',
+  teamTabListLabel: 'ផ្នែកការងារ',
+  teamTabPrograms: 'កម្មវិធី',
+  teamTabProjects: 'គម្រោង',
+  teamTabField: 'ក្រុមសហគមន៍',
+  teamTabFinance: 'ហិរញ្ញវត្ថុ',
+  teamVolunteerTitle: 'អ្នកស្ម័គ្រចិត្ត និងកម្មសិក្សា',
+  teamVolunteerSub: 'បើកទទួលអ្នកស្ម័គ្រចិត្ត និងកម្មសិក្សាការី',
+  aboutApproach: 'វិធីសាស្ត្ររបស់យើង',
+  aboutPartnerships: 'ភាពជាដៃគូ',
+  aboutLeadership: 'ភាពជាអ្នកដឹកនាំ និងអភិបាលកិច្ច',
+  inThisSection: 'ក្នុងផ្នែកនេះ',
+  impactProjects: 'លទ្ធផលតាមគម្រោង',
   relatedProgram: 'កម្មវិធីពាក់ព័ន្ធ',
   programLabel: 'កម្មវិធី',
   otherPrograms: 'កម្មវិធីផ្សេងទៀត',
+  ourImpact: 'ផលប្រយោជន៍របស់យើង',
   resultsAtAGlance: 'លទ្ធផលសង្ខេប',
   allActivities: 'សកម្មភាពទាំងអស់',
 
-  pageActivities: 'សកម្មភាព និងព័ត៌មាន',
+  pageActivities: 'សកម្មភាព',
   pagePrograms: 'ការងាររបស់យើង',
   pageImpact: 'លទ្ធផល និងផលប្រយោជន៍',
   pageReports: 'របាយការណ៍ប្រចាំឆ្នាំ និងហិរញ្ញវត្ថុ',
@@ -321,6 +391,7 @@ const km: Record<UIKey, string> = {
   pagePrivacy: 'ឯកជនភាព',
   pageFaq: 'សំណួរដែលសួរញឹកញាប់',
   navFaq: 'សំណួរ​ចម្លើយ',
+  navShowSections: 'បង្ហាញផ្នែកក្នុងទំព័រ',
 
   footerOrganisation: 'អង្គការ',
   footerTransparency: 'តម្លាភាព',
@@ -332,6 +403,8 @@ const km: Record<UIKey, string> = {
   formEmail: 'អ៊ីមែល',
   formOrganization: 'អង្គការ',
   formCountry: 'ប្រទេស',
+  formCountrySearch: 'ស្វែងរកប្រទេស',
+  formCountryEmpty: 'រកមិនឃើញប្រទេស',
   formPhone: 'លេខទូរស័ព្ទ',
   formSubject: 'ប្រធានបទ',
   formMessage: 'សារ',
@@ -371,15 +444,15 @@ const km: Record<UIKey, string> = {
 
   seoHome: '',
   metaHome: '',
-  homeAboutLink: '',
-  viewAllPrograms: '',
-  allPartners: '',
+  homeAboutLink: 'វិធីសាស្ត្ររបស់យើង',
+  viewAllPrograms: 'មើលកម្មវិធីគាំទ្រគ្រួសារទាំងអស់',
+  allPartners: 'មើលដៃគូ និងម្ចាស់ជំនួយទាំងអស់',
   seoPrograms: '',
   metaPrograms: '',
-  programsSectionTitle: '',
+  programsSectionTitle: 'កម្មវិធីទាំងបួន ក្រោមកម្មវិធីអភិវឌ្ឍន៍គ្រួសារតែមួយ',
   seoActivities: '',
   metaActivities: '',
-  activitiesFromProgram: '',
+  activitiesFromProgram: 'សកម្មភាពពីកម្មវិធីនេះ',
   seoPartners: '',
   metaPartners: '',
   seoContact: '',
@@ -388,7 +461,8 @@ const km: Record<UIKey, string> = {
   seoReports: '',
   metaReports: '',
 
-  homeEyebrow: 'ភ្នំពេញ កម្ពុជា · តាំងពីឆ្នាំ ២០០៧',
+  homeEyebrow: 'ភ្នំពេញ កម្ពុជា តាំងពីឆ្នាំ ២០០៧',
+  homeAboutLabel: 'អំពី SKO',
   homeHeroIntro:
     'អង្គការសមត្ថភាពខ្ញុំ (SKO) ជាអង្គការក្រៅរដ្ឋាភិបាលក្នុងស្រុករបស់កម្ពុជា ដែលធ្វើការគាំទ្រកុមារ គ្រួសារ និងសហគមន៍ងាយរងគ្រោះ ជាពិសេសនៅសហគមន៍ក្រីក្រទីក្រុង និងសហគមន៍ចំណាកស្រុក។ SKO ត្រូវបានទទួលស្គាល់ថាជាអ្នកជំនាញឈានមុខគេនៅកម្ពុជា ក្នុងវិស័យថែទាំគ្រួសារ និងសង្គមកិច្ច។',
   introPrograms:
@@ -400,8 +474,6 @@ const km: Record<UIKey, string> = {
   introPartners: 'ស្ថាប័ន និងអង្គការដែលយើងធ្វើការជាមួយ។',
   introContact: 'សំណួរ ភាពជាដៃគូ ការស្ម័គ្រចិត្ត។ យើងអានរាល់សារ។',
   ctaHomeTitle: 'ចង់ស្វែងយល់បន្ថែមអំពី SKO មែនទេ?',
-  ctaHomeBody:
-    'ទាក់ទងមកយើង ប្រសិនបើអ្នកមានសំណួរអំពីការងារ ឬភាពជាដៃគូរបស់យើង។ របាយការណ៍ប្រចាំឆ្នាំ និងសវនកម្មរបស់យើងត្រូវបានផ្សព្វផ្សាយពេញលេញ។',
   ctaAboutTitle: 'មានសំណួរអំពីរបៀបដែលយើងធ្វើការមែនទេ?',
   ctaAboutBody:
     'របាយការណ៍ប្រចាំឆ្នាំ និងសវនកម្មរបស់យើងត្រូវបានផ្សព្វផ្សាយពេញលេញ។ សូមសួរយើងអំពីអ្វីដែលមិនមានក្នុងនោះ។',
@@ -410,6 +482,10 @@ const km: Record<UIKey, string> = {
   ctaImpactTitle: 'សួរពីរបៀបដែលយើងទៅដល់គ្រួសារកាន់តែច្រើន។',
   ctaPartnersTitle: 'ធ្វើការជាមួយយើង។',
   viewOnGoogleMaps: 'បើកក្នុង Google Maps',
+  copyLocationLink: 'ចម្លងតំណទីតាំង',
+  locationLinkCopied: 'បានចម្លង',
+  mapCityLabel: 'ភ្នំពេញ',
+  mapWhereHeading: 'ទីតាំងរបស់យើង',
   contactCall: 'ទូរស័ព្ទ',
   contactCallAction: 'ចុចដើម្បីហៅ',
   contactEmail: 'អ៊ីមែល',
@@ -439,12 +515,12 @@ const km: Record<UIKey, string> = {
   formPreferEmail: 'អ៊ីមែល',
   formPreferPhone: 'ទូរស័ព្ទ',
   formRole: 'តួនាទីរបស់អ្នក',
-  formPartnershipType: 'ប្រភេទភាពជាដៃគូ',
-  partnershipFunding: 'មូលនិធិ',
-  partnershipTechnical: 'ជំនួយបច្ចេកទេស',
-  partnershipReferrals: 'ការបញ្ជូនករណី',
-  partnershipCorporate: 'ការចូលរួមពីក្រុមហ៊ុន',
-  partnershipOther: 'ផ្សេងៗ',
+  helpPartnership: 'ភាពជាដៃគូ',
+  helpFunding: 'មូលនិធិ',
+  helpVolunteer: 'ស្ម័គ្រចិត្ត',
+  helpConcern: 'រាយការណ៍កង្វល់',
+  helpMedia: 'ប្រព័ន្ធផ្សព្វផ្សាយ',
+  helpOther: 'ផ្សេងៗ',
   formVolunteerType: 'ខ្ញុំចង់',
   volunteerTypeVolunteer: 'ស្ម័គ្រចិត្ត',
   volunteerTypeIntern: 'ធ្វើកម្មសិក្សា',
@@ -469,6 +545,43 @@ const km: Record<UIKey, string> = {
   languageEnglish: 'ភាសាអង់គ្លេស',
   languageKhmer: 'ភាសាខ្មែរ',
   publishedOn: 'ចុះផ្សាយ',
+
+  reportsOverviewTitle: 'គណនេយ្យភាព និងអភិបាលកិច្ច',
+  reportsOverviewLead:
+    'អង្គការ SKO បានចុះបញ្ជីជាមួយក្រសួងមហាផ្ទៃ លិខិតលេខ ៤៥៧ (សជណ) តាំងពីថ្ងៃទី ២០ ខែមេសា ឆ្នាំ ២០០៧។ យើងផ្សព្វផ្សាយរបាយការណ៍កម្មវិធីប្រចាំឆ្នាំ របាយការណ៍សវនកម្មហិរញ្ញវត្ថុឯករាជ្យ និងគោលការណ៍ស្នូលដោយបើកចំហ ជូនគ្រួសារដែលយើងគាំទ្រ ដៃគូ និងម្ចាស់ជំនួយ។',
+  reportsItem1Title: 'របាយការណ៍កម្មវិធីប្រចាំឆ្នាំ',
+  reportsItem1Body:
+    'សកម្មភាព លទ្ធផលគ្រួសារ និងបទពិសោធន៍ការងារ តាមរយៈកម្មវិធីអភិវឌ្ឍន៍គ្រួសារទាំងបួន ក្នុងខណ្ឌទាំង ១៤ និងសង្កាត់ ១០៥ នៃរាជធានីភ្នំពេញ។',
+  reportsItem2Title: 'របាយការណ៍ហិរញ្ញវត្ថុដែលបានធ្វើសវនកម្ម',
+  reportsItem2Body:
+    'សវនកម្មហិរញ្ញវត្ថុឯករាជ្យ ដែលបង្ហាញពីមូលនិធិជំនួយ ការចំណាយលើការគាំទ្រគ្រួសារដោយផ្ទាល់ និងតម្លាភាពប្រតិបត្តិការ។',
+  reportsItem3Title: 'គោលការណ៍ស្នូលរបស់អង្គការ',
+  reportsItem3Body:
+    'គោលការណ៍ការពារកុមារដែលផ្សព្វផ្សាយជាសាធារណៈ សម្រាប់ណែនាំបុគ្គលិក អ្នកស្ម័គ្រចិត្ត និងដៃគូទាំងអស់។',
+  reportsDocumentsTitle: 'ឯកសារដែលបានផ្សព្វផ្សាយ',
+
+  safeguardingCommitmentTitle: 'ការប្តេជ្ញាចិត្តរបស់យើងក្នុងការការពារកុមារ',
+  safeguardingCommitmentBody:
+    'កុមារគ្រប់រូបមានសិទ្ធិធំធាត់ដោយសុវត្ថិភាព ផុតពីការរំលោភបំពាន ការធ្វេសប្រហែស និងការកេងប្រវ័ញ្ច។ អង្គការ SKO អនុវត្តគោលការណ៍មិនអត់ឱនជាដាច់ខាតចំពោះគ្រោះថ្នាក់លើកុមារ ក្នុងរាល់ការចុះសួរសុខទុក្ខគ្រួសារ សកម្មភាពសហគមន៍ ក្លឹបកុមារ និងការងារជាមួយដៃគូ។',
+  safeguardingPillar1Title: 'អនុវត្តចំពោះគ្រប់គ្នា',
+  safeguardingPillar1Body:
+    'បុគ្គលិក ក្រុមប្រឹក្សាភិបាល អ្នកស្ម័គ្រចិត្ត កម្មសិក្សាការី ភ្ញៀវ និងអង្គការដៃគូទាំងអស់ ត្រូវគោរពតាមគោលការណ៍ការពារកុមាររបស់ SKO ជានិច្ច។',
+  safeguardingPillar2Title: 'ការត្រួតពិនិត្យ និងការបណ្តុះបណ្តាល',
+  safeguardingPillar2Body:
+    'អ្នកដែលអាចមានទំនាក់ទំនងជាមួយកុមារ ត្រូវឆ្លងកាត់ការត្រួតពិនិត្យសុវត្ថិភាព ចុះហត្ថលេខាលើក្រមសីលធម៌ និងទទួលការបណ្តុះបណ្តាលជាប្រចាំ។',
+  safeguardingPillar3Title: 'សេចក្តីថ្លៃថ្នូរ និងឯកជនភាព',
+  safeguardingPillar3Body:
+    'ឯកសារករណីគ្រួសារត្រូវបានរក្សាទុកជាការសម្ងាត់ ហើយយើងតែងតែស្នើសុំការយល់ព្រមជាមុន មុននឹងថត ឬចែករំលែករឿងរ៉ាវ និងរូបភាព។',
+  safeguardingReportTitle: 'របៀបរាយការណ៍កង្វល់',
+  safeguardingReportBody:
+    'ប្រសិនបើអ្នកឃើញ សង្ស័យ ឬឮអំពីកង្វល់ណាមួយទាក់ទងនឹងសុវត្ថិភាពកុមារ ឬអាកប្បកិរិយារបស់អ្នកដែលពាក់ព័ន្ធនឹង SKO សូមទាក់ទងអ្នកសម្របសម្រួលសុវត្ថិភាពកុមាររបស់យើងដោយផ្ទាល់។ រាល់របាយការណ៍ត្រូវបានដោះស្រាយយ៉ាងម៉ត់ចត់ និងរក្សាការសម្ងាត់។',
+  safeguardingFocalRole: 'នាយកក្រុមជាន់ខ្ពស់ និងអ្នកទទួលបន្ទុកការពារកុមារ',
+  safeguardingDocumentTitle: 'ឯកសារគោលការណ៍',
 };
 
-export const ui: Record<Locale, Record<UIKey, string>> = { en, km };
+/** Keys missing in Khmer are empty or absent; `t()` falls back to English. */
+export const uiEn: Record<UIKey, string> = { ...en, ...redesignEn };
+export const ui: Record<Locale, Partial<Record<UIKey, string>>> = {
+  en: uiEn,
+  km: { ...km, ...redesignKm },
+};

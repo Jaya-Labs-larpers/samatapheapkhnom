@@ -32,7 +32,7 @@ const description = t(lang, 'metaPartners') || stripInlineLinks(t(lang, 'introPa
 const partnerList = partnersJsonLd({ name: title, partners });
 ---
 
-<BaseLayout headerOverlay lang={lang} title={title} description={description} jsonLd={partnerList}>
+<BaseLayout lang={lang} title={title} description={description} jsonLd={partnerList}>
   <PageHero
     lang={lang}
     title={heading}
@@ -47,7 +47,7 @@ const partnerList = partnersJsonLd({ name: title, partners });
         ) : (
           groups.map((group) => (
             <div class="mb-10">
-              <h2 class="mb-4 font-mono text-[11px] font-semibold tracking-[0.1em] text-[color:var(--color-ink-400)] uppercase">
+              <h2 class="mb-4 text-[14px] font-semibold text-[color:var(--color-ink-400)]">
                 {categoryLabels[group]?.[lang] ?? group}
               </h2>
               <PartnerWall

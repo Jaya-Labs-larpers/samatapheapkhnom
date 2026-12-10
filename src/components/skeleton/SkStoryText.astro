@@ -1,0 +1,140 @@
+---
+import type { Locale } from '~/lib/i18n/config';
+import SkSection from './SkSection.astro';
+
+interface Props {
+  lang: Locale;
+  label: string;
+  text: string;
+  link?: { label: string; href: string };
+}
+
+const { lang, label, text, link } = Astro.props;
+---
+
+<SkSection class="sk-statement">
+  <div class="statement reveal">
+    <h2 class="sk-eyebrow statement__label">{label}</h2>
+    <p class="statement__text" lang={lang} data-v-text>
+      <span class="statement__v statement__v--left" aria-hidden="true"></span>
+      <span class="statement__v statement__v--right" aria-hidden="true"></span>
+      {text}
+    </p>
+    {
+      link && (
+        <a href={link.href} class="sk-btn statement__action">
+          {link.label}
+        </a>
+      )
+    }
+  </div>
+  {
+    Astro.slots.has('default') && (
+      <div class="statement__figures">
+        <slot />
+      </div>
+    )
+  }
+</SkSection>
+
+<script>
+  import { onPageLoad } from '~/lib/page-load';
+  import { initVText } from '~/lib/v-text';
+
+  onPageLoad((signal) => initVText(signal));
+</script>
+
+<style>
+  :global(.sk-section.sk-statement) {
+    padding-block: clamp(96px, 13vw, 189px) clamp(112px, 17.8vw, 257px);
+  }
+  :global(.sk-section.sk-statement > .sk-wrap) {
+    max-width: min(90rem, 100%);
+  }
+  .statement {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .statement__label {
+    font-size: clamp(1rem, 0.8rem + 0.5vw, 1.25rem);
+  }
+  .statement__text {
+    display: flow-root;
+    width: 100%;
+    margin: clamp(16px, 2.5vw, 36px) 0 0;
+    max-width: 72rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.0625rem, 0.85rem + 1.15vw, 1.875rem);
+    line-height: 1.38;
+    letter-spacing: -0.02em;
+    color: var(--color-ink-900);
+    text-wrap: wrap;
+  }
+  .statement__v {
+    display: block;
+    width: 50%;
+    height: var(--v-h, 0px);
+  }
+  .statement__v--left {
+    float: left;
+    shape-outside: polygon(0 0, 0 0, 22% 100%, 0 100%);
+  }
+  .statement__v--right {
+    float: right;
+    shape-outside: polygon(100% 0, 100% 0, 78% 100%, 100% 100%);
+  }
+  @media (width < 40rem) {
+    :global(.sk-section.sk-statement) {
+      padding-block: clamp(56px, 10vw, 88px) clamp(56px, 10vw, 88px);
+    }
+    .statement__text {
+      font-size: clamp(1rem, 0.88rem + 0.8vw, 1.1875rem);
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+    }
+    .statement__v {
+      display: none;
+    }
+  }
+  .statement__action {
+    margin-top: clamp(28px, 3.5vw, 50px);
+  }
+  /* The figures carry the statement's centre line: same measure, centred
+     columns, smaller than the statement so it stays the lead. */
+  :global(.sk-section.sk-statement:has(.statement__figures)) {
+    padding-bottom: clamp(40px, 6vw, 96px);
+  }
+  .statement__figures {
+    max-width: 72.875rem;
+    margin: clamp(48px, 5.5vw, 88px) auto 0;
+    text-align: center;
+  }
+  .statement__figures :global(.grid) {
+    gap: clamp(32px, 4vw, 48px) clamp(16px, 3vw, 40px);
+  }
+  .statement__figures :global(.grid > div) {
+    padding-top: 0;
+  }
+  @media (width < 40rem) {
+    .statement__figures :global(.grid) {
+      grid-auto-rows: 1fr;
+      gap: 28px 10px;
+    }
+    .statement__figures :global(.grid > div) {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      align-items: start;
+    }
+  }
+  .statement__figures :global(b) {
+    font-size: clamp(2.5rem, 1.4rem + 3.2vw, 4.25rem);
+    color: var(--color-blue-800);
+  }
+  :global(:lang(km)) .statement__text {
+    letter-spacing: normal;
+    line-height: 1.55;
+  }
+</style>

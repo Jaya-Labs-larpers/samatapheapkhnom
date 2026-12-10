@@ -10,7 +10,7 @@ One rule: **rehearse on workers.dev, pass the checks there, and only then touch 
 
 | Piece               | Where                                                                                                                                                                                                                                                                                                                         |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Worker config       | `wrangler.jsonc`. Top level is the rehearsal (`sko-website` on workers.dev); `env.production` is `sko-website-production` on `www.samatapheapkhnom.org`.                                                                                                                                                                  |
+| Worker config       | `wrangler.jsonc`. Top level is the rehearsal (`sko-website` on workers.dev); `env.production` is `sko-website-production` on `www.samatapheapkhnom.org`.                                                                                                                                                                      |
 | Worker script       | `worker/index.ts`. Only `/api/*` reaches it (`assets.run_worker_first`). It answers `/api/contact` through `functions/api/contact.ts` and hands everything else back to static assets.                                                                                                                                        |
 | Static site         | `dist/`, built by `npm run build`. Missing pages get the nearest `404.html`; `scripts/not-found.mjs` copies the Khmer page to `dist/km/404.html` so `/km/*` misses are Khmer.                                                                                                                                                 |
 | Headers and caching | `public/_headers`. Applies to static responses only; the Worker sets its own headers on `/api/*`.                                                                                                                                                                                                                             |
@@ -26,17 +26,17 @@ at `/about/`, redirecting `/about` once. Do not change either side alone.
 
 ## Commands
 
-| Command                                          | What it does                                                                                                                                            |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run check`                                  | The one command: tests, typecheck, build with CSP and structural checks. CI runs it; nothing deploys unless it passes.                                  |
-| `npm run preview`                                | Builds, then serves `dist/` with the Worker under `wrangler dev`. The honest local preview; the form endpoint exists only here, not under `astro dev`.  |
-| `npx wrangler deploy --dry-run --env production` | Validates the production config and bundle without deploying.                                                                                           |
-| `npm run deploy:rehearsal`                       | Deploys the top-level environment to workers.dev. The empty `--env ""` is deliberate: once a named environment exists Wrangler needs it.                |
-| `npm run deploy:production`                      | Deploys `env.production` from your machine. Normally Workers Builds does this on every push to `main`.                                                  |
+| Command                                          | What it does                                                                                                                                                                                                                                                                                                      |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`                                  | The one command: tests, typecheck, build with CSP and structural checks. CI runs it; nothing deploys unless it passes.                                                                                                                                                                                            |
+| `npm run preview`                                | Builds, then serves `dist/` with the Worker under `wrangler dev`. The honest local preview; the form endpoint exists only here, not under `astro dev`.                                                                                                                                                            |
+| `npx wrangler deploy --dry-run --env production` | Validates the production config and bundle without deploying.                                                                                                                                                                                                                                                     |
+| `npm run deploy:rehearsal`                       | Deploys the top-level environment to workers.dev. The empty `--env ""` is deliberate: once a named environment exists Wrangler needs it.                                                                                                                                                                          |
+| `npm run deploy:production`                      | Deploys `env.production` from your machine. Normally Workers Builds does this on every push to `main`.                                                                                                                                                                                                            |
 | `npm run check:edge -- <base-url>`               | Live checks: routes, both 404 pages, headers, caching, API behaviour, indexing state. Add `--indexable` on the day production stops shipping `noindex`, and `--expect-build` straight after deploying `dist/` (the Workers Builds deploy command does). The production Worker's cron runs the same checks hourly. |
-| `npx wrangler versions list --env production`    | Deployed versions.                                                                                                                                      |
-| `npx wrangler rollback --env production`         | Restores the previous Worker and its files. It does not undo DNS, Redirect Rules, secrets or KV contents.                                               |
-| `npx wrangler secret put NAME --env production`  | Sets a runtime secret. A person runs this from their own terminal.                                                                                      |
+| `npx wrangler versions list --env production`    | Deployed versions.                                                                                                                                                                                                                                                                                                |
+| `npx wrangler rollback --env production`         | Restores the previous Worker and its files. It does not undo DNS, Redirect Rules, secrets or KV contents.                                                                                                                                                                                                         |
+| `npx wrangler secret put NAME --env production`  | Sets a runtime secret. A person runs this from their own terminal.                                                                                                                                                                                                                                                |
 
 ## Rehearsal (workers.dev)
 
@@ -110,11 +110,11 @@ After cutover nobody deploys from a laptop.
 The production Worker runs these itself (`worker/scheduled.ts`, schedules in `wrangler.jsonc`). The
 rehearsal runs none.
 
-| Schedule (UTC)  | Job                                                                                          |
-| --------------- | -------------------------------------------------------------------------------------------- |
-| `15 * * * *`    | Uptime: the `check:edge` checks against `SITE_URL`.                                          |
-| `45 * * * *`    | Content sync (below).                                                                        |
-| `0 19 * * *`    | Nightly rebuild through the deploy hook, 02:00 Asia/Phnom_Penh, so expired job posts drop off. |
+| Schedule (UTC) | Job                                                                                            |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| `15 * * * *`   | Uptime: the `check:edge` checks against `SITE_URL`.                                            |
+| `45 * * * *`   | Content sync (below).                                                                          |
+| `0 19 * * *`   | Nightly rebuild through the deploy hook, 02:00 Asia/Phnom_Penh, so expired job posts drop off. |
 
 A failing job throws, so it shows as an error under the Worker's Logs, and emails `ALERT_TO_EMAIL`
 through Resend once that secret and the Resend secrets are set. Secrets, set from your own

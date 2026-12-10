@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import ts from "typescript";
 
 test("production rejects development configuration while explicit previews remain usable", async () => {
@@ -190,4 +190,22 @@ test("the marker check runs outside production, where the Khmer rule does not", 
     markerFailures('<html lang="km"><p lang="en">Fallback</p></html>'),
     [],
   );
+});
+
+test("redesigned page templates do not hard-code noindex", async () => {
+  const dirs = ["src/page-templates/sko", "src/page-templates/skeleton"];
+  for (const dir of dirs) {
+    const entries = await readdir(new URL(`../${dir}`, import.meta.url));
+    for (const file of entries.filter((name) => name.endsWith(".astro"))) {
+      const source = await readFile(
+        new URL(`../${dir}/${file}`, import.meta.url),
+        "utf8",
+      );
+      assert.doesNotMatch(
+        source,
+        /<BaseLayout\b[^>]*\bnoindex(?=\s|>)/,
+        `${dir}/${file} hard-codes noindex`,
+      );
+    }
+  }
 });
