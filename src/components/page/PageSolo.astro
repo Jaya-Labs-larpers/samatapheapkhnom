@@ -24,21 +24,24 @@ const { lang, title, titleLang, intro, introLang, eyebrow, trail, class: classNa
 <div class="pg-solo-wrap">
   <section class:list={['pg-solo', className]} data-page-hero>
     <div class="pg-wrap">
-      <div class:list={['pg-solo__grid', intro && 'pg-solo__grid--split']}>
+      <div class:list={['pg-solo__grid', (intro || Astro.slots.has('aside')) && 'pg-solo__grid--split']}>
         <div class="pg-solo__main">
           <Breadcrumbs lang={lang} trail={trail} />
           {eyebrow && <span class="pg-tag pg-solo__eyebrow">{eyebrow}</span>}
-          <h1 class="pg-solo__title" lang={titleLang}>
+          <h1 class:list={['pg-solo__title', title.length > 22 && 'is-long']} lang={titleLang}>
             {title}
           </h1>
           <slot />
         </div>
         {
-          intro && (
+          (intro || Astro.slots.has('aside')) && (
             <div class="pg-solo__aside">
-              <p class="pg-solo__lead inline-links" lang={introLang}>
-                <InlineLinks text={intro} />
-              </p>
+              {intro && (
+                <p class:list={['pg-solo__lead inline-links', intro.length > 200 && 'is-long']} lang={introLang}>
+                  <InlineLinks text={intro} />
+                </p>
+              )}
+              <slot name="aside" />
             </div>
           )
         }

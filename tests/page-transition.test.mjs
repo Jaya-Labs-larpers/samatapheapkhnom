@@ -21,18 +21,23 @@ test('header snapshots hold their end state until the transition ends', () => {
   assert.match(pair, /animation-fill-mode:\s*both/);
 });
 
-test('mobile menu curtain glides upward beneath the header to reveal the new page', () => {
-  const headerGroup = rule('::view-transition-group(site-header)');
-  const menuGroup = rule('::view-transition-group(mobile-menu)');
-  const menuOld = rule('::view-transition-old(mobile-menu):only-child');
-  assert.match(headerGroup, /z-index:\s*20/);
-  assert.match(menuGroup, /z-index:\s*15/);
-  assert.match(menuGroup, /overflow:\s*clip/);
-  assert.match(menuOld, /animation:\s*menu-curtain-up/);
-  assert.match(
-    css,
-    /html\[data-menu-return\]::view-transition-new\(root\)\s*\{\s*animation:\s*none;/,
+test('page transitions pair Astro ClientRouter + prefetch with a crisp 140ms crossfade and progress bar', async () => {
+  assert.match(css, /--page-fade:\s*140ms/);
+  assert.match(css, /html\[data-connection='slow'\]\s+::view-transition-group\(\*\)/);
+  assert.match(css, /\.nav-progress\[data-state='complete'\]/);
+  const transitions = await readFile(
+    new URL('../src/lib/page-transitions.ts', import.meta.url),
+    'utf8',
   );
+  assert.match(transitions, /'astro:before-preparation'/);
+  assert.match(transitions, /'astro:after-swap'/);
+  const layout = await readFile(
+    new URL('../src/layouts/BaseLayout.astro', import.meta.url),
+    'utf8',
+  );
+  assert.match(layout, /ClientRouter/);
+  const config = await readFile(new URL('../astro.config.mjs', import.meta.url), 'utf8');
+  assert.match(config, /prefetchAll:\s*true/);
 });
 
 // The home header's slide-down intro is for landing on the site. Arriving at

@@ -83,8 +83,8 @@ export function initMapZoom(signal?: AbortSignal): void {
   const track = box?.closest<HTMLElement>('[data-zoom-track]');
   const src = box?.dataset.src;
   if (!box || !track || !src) return;
-  // The fades go on the stage, so the office card beside the map sees them too.
-  const host = box.parentElement ?? box;
+  // The fades go on the stage, so the heading and office card see them too.
+  const host = box.closest<HTMLElement>('.proof__stage') ?? box.parentElement ?? box;
   const header = document.querySelector<HTMLElement>('[data-header]');
   const query = window.matchMedia(box.dataset.mapZoom ?? 'not all');
   const cssOnly = window.matchMedia('(pointer: coarse), (max-width: 63.99rem)');
@@ -104,6 +104,7 @@ export function initMapZoom(signal?: AbortSignal): void {
   let drawn = '';
   let fallbackTransform = '';
   let warmed = false;
+  let wasActive = false;
   const stillImg = box.querySelector<HTMLImageElement>('img');
   const written = new Map<string, string>();
   // Every write to the stage restyles all of it, so unchanged values are skipped.
@@ -159,10 +160,7 @@ export function initMapZoom(signal?: AbortSignal): void {
       const root = parsed.documentElement;
       if (!(root instanceof SVGSVGElement) || signal?.aborted) return;
       const [x, y] = (root.getAttribute('data-sko') ?? '').split(' ').map(Number);
-      sko = [
-        Number.isFinite(x) ? x! : DEFAULT_SKO[0],
-        Number.isFinite(y) ? y! : DEFAULT_SKO[1],
-      ];
+      sko = [Number.isFinite(x) ? x! : DEFAULT_SKO[0], Number.isFinite(y) ? y! : DEFAULT_SKO[1]];
       const surface = document.createElement('canvas');
       surface.className = 'map-zoom__gl';
       surface.setAttribute('aria-hidden', 'true');
@@ -241,24 +239,34 @@ export function initMapZoom(signal?: AbortSignal): void {
   const update = () => {
     raf = 0;
     const active = query.matches;
+    if (!active) {
+      if (wasActive) {
+        wasActive = false;
+        header?.style.removeProperty('--hdr-tuck');
+        header?.removeAttribute('data-tucked');
+        setVar('--map-exit', '0.000');
+        setVar('--where-y', '0.00%');
+        host.removeAttribute('data-office');
+        clearFallback();
+      }
+      return;
+    }
+    wasActive = true;
     // Reads first, then writes, so a frame never forces a layout.
-    if (active && !geometry) measure();
+    if (!geometry) measure();
     const viewport = window.innerHeight;
-    const hostTop = active ? host.getBoundingClientRect().top : 0;
-    const boxHeight = active ? (geometry?.height ?? box.offsetHeight) : 0;
+    const hostTop = host.getBoundingClientRect().top;
+    const boxHeight = geometry?.height ?? box.offsetHeight;
     const tall = geometry?.headerHeight ?? header?.offsetHeight ?? 0;
     const trackBox = track.getBoundingClientRect();
 
     let hidden = 0;
-    let exit = 0;
-    let whereY = 0;
-    if (active) {
-      if (tall) hidden = clamp(Math.min(tall - hostTop, hostTop + boxHeight) / tall);
-      exit = clamp((viewport - hostTop - boxHeight) / EXIT_RAMP);
-      const enter = between(viewport - hostTop, viewport * 0.35, viewport * 0.92);
-      const leave = between(viewport - hostTop - boxHeight, 0, 180);
-      whereY = (1 - enter) * 115 - leave * 115;
-    }
+    if (tall) hidden = clamp(Math.min(tall - hostTop, hostTop + boxHeight) / tall);
+    const exit = clamp((viewport - hostTop - boxHeight) / EXIT_RAMP);
+    const enter = between(viewport - hostTop, viewport * 0.35, viewport * 0.92);
+    const leave = between(viewport - hostTop - boxHeight, 0, 180);
+    const whereY = (1 - enter) * 115 - leave * 115;
+
     if (header) {
       const value = hidden.toFixed(3);
       if (header.style.getPropertyValue('--hdr-tuck') !== value)
@@ -268,22 +276,8 @@ export function initMapZoom(signal?: AbortSignal): void {
     setVar('--map-exit', exit.toFixed(3));
     setVar('--where-y', `${whereY.toFixed(2)}%`);
 
-    if (!active) {
-      clearFallback();
-      return;
-    }
     if (!geometry) return;
-    const {
-      k0,
-      x0,
-      y0,
-      stillCenterX,
-      stillCenterY,
-      anchorX,
-      anchorY,
-      kCity,
-      kStreet,
-    } = geometry;
+    const { k0, x0, y0, stillCenterX, stillCenterY, anchorX, anchorY, kCity, kStreet } = geometry;
     const progress = scrubProgress(trackBox, viewport, start, end);
     const toCity = between(progress, ...TO_CITY);
     const toStreet = between(progress, ...TO_STREET);
@@ -352,6 +346,7 @@ export function initMapZoom(signal?: AbortSignal): void {
   };
 
   function schedule() {
+    if (!query.matches && !wasActive) return;
     if (!raf) raf = requestAnimationFrame(update);
   }
 
@@ -414,7 +409,7 @@ export function initMapZoom(signal?: AbortSignal): void {
 
   window.addEventListener('scroll', schedule, { passive: true, signal });
   const onViewportMode = () => {
-    if (cssOnly.matches && renderer) dropCanvas();
+    if ((!query.matches || cssOnly.matches) && renderer) dropCanvas();
     else if (query.matches && !cssOnly.matches) void load();
     geometry = null;
     schedule();

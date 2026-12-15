@@ -128,7 +128,7 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
             <span class="mmenu__lang">
               <LanguageToggle lang={lang} pathname={pathname} variant="phone" />
             </span>
-            <a href={localizePath('/contact?topic=volunteer', lang)} class="mmenu__cta">
+            <a href={localizePath('/contact?topic=volunteer', lang)} class="btn btn-primary mmenu__cta">
               {t(lang, 'navVolunteer')}
             </a>
           </div>
@@ -167,39 +167,22 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
     --hdr-control-h: 44px;
     /* Background, ink and logo change together or the swap looks broken. */
     --hdr-fade: 140ms;
+    --hdr-fade: 160ms;
     --hdr-delay: 0s;
     transition:
-      background-color var(--hdr-fade) ease var(--hdr-delay),
-      border-color var(--hdr-fade) ease var(--hdr-delay),
-      color var(--hdr-fade) ease var(--hdr-delay),
-      box-shadow var(--hdr-fade) ease var(--hdr-delay);
+      translate 260ms ease-out,
+      background-color var(--hdr-fade) ease,
+      border-color var(--hdr-fade) ease,
+      color var(--hdr-fade) ease,
+      box-shadow var(--hdr-fade) ease;
   }
-  .hdr:has(> .mmenu:not([hidden])) {
+  .hdr:has(> .mmenu[data-state='open']) {
+    background: #fff;
+    border-bottom-color: var(--color-line-subtle);
     box-shadow: none;
   }
-  /* The ink changes as the menu's edge passes behind it. The delays follow
-     --menu-return and --ease-menu: retime them together. */
-  .hdr:has(> .mmenu[data-state='open']) {
-    --hdr-fade: 80ms;
-    --hdr-delay: 70ms;
-  }
-  .hdr:has(> .mmenu:not([hidden], [data-state='open'])),
-  :global(html[data-menu-return-fallback='lift']) .hdr {
-    --hdr-fade: 100ms;
-    --hdr-delay: 345ms;
-  }
-  /* Leaving with the menu open: its snapshot is the white behind the bar. */
-  .hdr:has(> .mmenu[data-transition-curtain]) {
-    background: transparent;
-    border-bottom-color: transparent;
-    transition: none;
-  }
-  /* The homepage map pushes the bar off while it holds the window
-     (--hdr-tuck, ~/lib/map-zoom); the extra 32px takes the shadow with it. */
-  .hdr {
-    translate: 0 calc(var(--hdr-tuck, 0) * -115%);
-  }
-  .hdr[data-tucked] {
+  .hdr[data-hidden] {
+    translate: 0 -115%;
     pointer-events: none;
   }
   .hdr:has(:focus-visible),
@@ -230,7 +213,7 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
   .hdr :global(.hdr__logo) {
     grid-area: 1 / 1;
     display: block;
-    height: 64px;
+    height: 56px;
     width: auto;
     max-width: 100%;
     object-fit: contain;
@@ -324,7 +307,7 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
     box-sizing: border-box;
     height: 42px;
     padding: 0 1.25rem;
-    border: 0;
+    border: 1px solid var(--color-blue-700);
     border-radius: 999px;
     background: var(--color-blue-700);
     color: #fff;
@@ -334,10 +317,12 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
     line-height: 1;
     text-decoration: none;
     white-space: nowrap;
-    transition: background-color var(--duration-ui) var(--ease-premium);
+    transition: 320ms var(--ease-premium);
+    transition-property: background-color, border-color, color;
   }
   .hdr__pill:hover {
-    background: var(--color-blue-800);
+    background: transparent;
+    color: var(--color-blue-700);
   }
 
   .hdr__pill:focus-visible {
@@ -378,78 +363,60 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
     transform: translate3d(0, -5px, 0) rotate(-45deg);
   }
 
-  /* Explicit viewport height because translate/backdrop-filter on .hdr makes
-     .hdr the containing block for fixed descendants, collapsing inset-bottom. */
+  /* Straight-to-the-point dropdown sheet directly under the bar: fast 160ms
+     fade+drop with a light backdrop, zero full-screen curtain drag. */
   .mmenu {
     position: fixed;
-    top: 0;
+    top: var(--header-h);
     left: 0;
     right: 0;
-    height: 100vh;
-    height: 100dvh;
+    height: calc(100vh - var(--header-h));
+    height: calc(100dvh - var(--header-h));
     z-index: 1;
-    overflow: hidden;
     color: var(--hdr-ink);
+    background: rgb(14 21 51 / 0);
     visibility: hidden;
-    transition: visibility 0s linear 500ms;
+    transition:
+      background-color 160ms ease-out,
+      visibility 0s linear 160ms;
   }
   .mmenu[data-state='open'] {
+    background: rgb(14 21 51 / 0.24);
     visibility: visible;
-    transition: visibility 0s;
-  }
-  .mmenu[data-transition-curtain] {
-    view-transition-name: mobile-menu;
-  }
-  .mmenu[data-transition-curtain] .mmenu__sheet {
-    view-transition-name: mobile-menu-links;
-  }
-  /* The white surface runs from the very top; the links are clipped below the
-     bar so they never cross the logo. Both travel one screen, in step. */
-  .mmenu::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: #fff;
-    border-bottom: 1px solid var(--color-line);
+    transition:
+      background-color 160ms ease-out,
+      visibility 0s;
   }
   .mmenu__sheet {
-    position: absolute;
-    inset: var(--header-h) 0 0;
+    position: relative;
+    max-height: 100%;
     overflow: hidden;
+    background: #fff;
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    box-shadow: 0 18px 40px rgb(14 21 51 / 0.14);
+    contain: layout style;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 160ms cubic-bezier(0.165, 0.84, 0.44, 1),
+      transform 160ms cubic-bezier(0.165, 0.84, 0.44, 1);
   }
-  .mmenu::before,
-  .mmenu__scroll {
-    transform: translateY(-100vh);
-    transform: translateY(-100dvh);
-    transition: transform 500ms var(--ease-menu);
-  }
-  .mmenu[data-state='open']::before,
-  .mmenu[data-state='open'] .mmenu__scroll {
+  .mmenu[data-state='open'] .mmenu__sheet {
+    opacity: 1;
     transform: none;
   }
   .mmenu__scroll {
-    height: 100%;
+    max-height: calc(100vh - var(--header-h));
+    max-height: calc(100dvh - var(--header-h));
     overflow-y: auto;
     overscroll-behavior: contain;
+    touch-action: pan-y;
   }
   .mmenu__body {
     display: flex;
     flex-direction: column;
-    min-height: 100%;
     box-sizing: border-box;
-    padding: 0.75rem var(--gutter-right) calc(1.75rem + var(--safe-bottom)) var(--gutter-left);
-    opacity: 0;
-    transform: translateY(-10px);
-    transition:
-      opacity 370ms var(--ease-menu),
-      transform 420ms var(--ease-menu);
-  }
-  .mmenu[data-state='open'] .mmenu__body {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity 345ms var(--ease-out-soft) 155ms,
-      transform 370ms var(--ease-out-soft) 130ms;
+    padding: 0.5rem var(--gutter-right) calc(1.5rem + var(--safe-bottom)) var(--gutter-left);
   }
   .mmenu__list {
     margin: 0;
@@ -482,29 +449,10 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
     padding-top: 1.5rem;
   }
   .mmenu__cta {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     width: 100%;
-    box-sizing: border-box;
     min-height: clamp(2.75rem, 11vw, 3.375rem);
-    padding: clamp(0.75rem, 2.8vw, 1.125rem) clamp(0.5rem, 2.5vw, 1.5rem);
-    border: 1px solid var(--color-line-strong);
-    border-radius: var(--radius-cta);
-    color: var(--hdr-ink);
-    font-size: clamp(0.8125rem, 3.8vw, 1.125rem);
-    font-weight: 500;
-    line-height: 1;
-    text-align: center;
-    text-decoration: none;
-    white-space: nowrap;
-    transition:
-      background-color var(--duration-ui) var(--ease-ui),
-      border-color var(--duration-ui) var(--ease-ui);
-  }
-  .mmenu__cta:hover {
-    border-color: var(--color-blue-200);
-    background: var(--color-blue-50);
+    padding-inline: 0.5rem;
+    font-size: clamp(0.8125rem, 3.8vw, 1rem);
   }
   .mmenu__lang {
     display: flex;
@@ -526,16 +474,14 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
     box-shadow: none;
   }
 
-  /* Over the home photo the bar has no background of its own: the menu is the
-     white surface, sliding behind the logo so bar and menu move as one. */
+  /* Over the home photo the bar is transparent until scrolled or the menu opens. */
   @media (scripting: enabled) {
-    .hdr[data-home]:not([data-solid]) {
+    .hdr[data-home]:not([data-solid]):not(:has(> .mmenu[data-state='open'])) {
       box-shadow: none;
       background: transparent;
       border-bottom-color: transparent;
     }
-    :global(html:not([data-menu-return-fallback='hold']))
-      .hdr[data-home]:not([data-solid]):has(> .mmenu:not([data-state='open'])) {
+    .hdr[data-home]:not([data-solid]):has(> .mmenu:not([data-state='open'])) {
       --hdr-ink: #fff;
       --hdr-ink-hover: #fff;
       --hdr-hover-bg: rgb(255 255 255 / 0.18);
@@ -641,6 +587,7 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
       height: var(--hdr-control-h);
       padding-inline: 0.75rem;
       margin-inline: -0.5rem;
+      border: 0;
       background: none;
       box-shadow: none;
       color: var(--hdr-ink);

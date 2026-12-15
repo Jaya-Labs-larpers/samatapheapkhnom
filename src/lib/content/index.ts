@@ -164,9 +164,22 @@ export async function getTeam(): Promise<TeamMember[]> {
   return team.filter((member) => titled(member.name));
 }
 
+const normalizeStatLabel = (en?: string) =>
+  en
+    ?.replace(/\bKhans\b/g, 'Communes')
+    .replace(/\bKhan\b/g, 'Commune')
+    .replace(/\bSangkats\b/g, 'Districts')
+    .replace(/\bSangkat\b/g, 'District');
+
 export async function getImpactStats(): Promise<ImpactStat[]> {
   const stats = await fetchOr(q.impactStatsQuery, {}, fixtures.impactStats);
-  return stats.filter((stat) => titled(stat.label));
+  return stats
+    .filter((stat) => titled(stat.label))
+    .map((stat) =>
+      stat.label?.en
+        ? { ...stat, label: { ...stat.label, en: normalizeStatLabel(stat.label.en) } }
+        : stat,
+    );
 }
 
 export type * from './types';

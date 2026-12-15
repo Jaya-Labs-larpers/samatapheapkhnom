@@ -109,29 +109,8 @@ const { lang, label, text, link } = Astro.props;
   }
   .statement__figures {
     max-width: 72.875rem;
+    width: 100%;
     margin: clamp(48px, 5.5vw, 88px) auto 0;
-    text-align: center;
-  }
-  .statement__figures :global(.grid) {
-    gap: clamp(32px, 4vw, 48px) clamp(16px, 3vw, 40px);
-  }
-  .statement__figures :global(.grid > div) {
-    padding-top: 0;
-  }
-  @media (width < 40rem) {
-    .statement__figures :global(.grid) {
-      grid-auto-rows: 1fr;
-      gap: 28px 10px;
-    }
-    .statement__figures :global(.grid > div) {
-      display: grid;
-      grid-template-rows: auto 1fr;
-      align-items: start;
-    }
-  }
-  .statement__figures :global(b) {
-    font-size: clamp(2.5rem, 1.4rem + 3.2vw, 4.25rem);
-    color: var(--color-blue-800);
   }
   :global(:lang(km)) .statement__text {
     letter-spacing: normal;

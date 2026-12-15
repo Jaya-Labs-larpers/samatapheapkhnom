@@ -1,20 +1,11 @@
 ---
 import SkSection from './SkSection.astro';
 
-type Icon = 'programs' | 'partner' | 'volunteer' | 'contact';
-
 interface Props {
-  items: { label: string; href: string; icon: Icon }[];
+  items: { label: string; href: string }[];
 }
 
 const { items } = Astro.props;
-
-const paths: Record<Icon, string> = {
-  programs: 'M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v5H4zM13 14h7v5h-7z',
-  partner: 'M4 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0M10 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0',
-  volunteer: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z',
-  contact: 'M4 6h16v12H4zM4 7l8 6 8-6',
-};
 ---
 
 <SkSection class="sk-quick">
@@ -24,38 +15,26 @@ const paths: Record<Icon, string> = {
     </div>
     <ul class="quick">
       {
-        items.map((item) => (
+        items.map((item, index) => (
           <li>
             <a href={item.href} class="quick__tile">
-              <span class="quick__icon" aria-hidden="true">
+              <span class="quick__top" aria-hidden="true">
+                <span class="quick__index">{String(index + 1).padStart(2, '0')}</span>
                 <svg
-                  width="26"
-                  height="26"
+                  class="quick__arrow"
+                  width="18"
+                  height="18"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="1.7"
+                  stroke-width="1.75"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                 >
-                  <path d={paths[item.icon]} />
+                  <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </span>
               <span class="quick__label">{item.label}</span>
-              <svg
-                class="quick__arrow"
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
             </a>
           </li>
         ))
@@ -67,16 +46,16 @@ const paths: Record<Icon, string> = {
 <style>
   .intro {
     display: grid;
-    gap: 16px;
+    gap: 12px;
   }
   .intro__panel {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 20px;
+    gap: 14px;
     box-sizing: border-box;
-    padding: clamp(28px, 4vw, 64px);
-    border-radius: 28px;
+    padding: 22px 20px;
+    border-radius: 22px;
     background: var(--color-surface-subtle);
     border: 1px solid var(--color-line);
   }
@@ -86,80 +65,104 @@ const paths: Record<Icon, string> = {
   }
   .quick {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .quick > li {
+    display: flex;
   }
   .quick__tile {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    justify-content: space-between;
+    gap: 18px;
+    width: 100%;
+    min-height: 92px;
     box-sizing: border-box;
-    height: 100%;
-    min-height: 150px;
-    padding: 22px 20px;
-    border-radius: 20px;
+    padding: 16px;
+    border-radius: 18px;
     background: var(--color-surface-subtle);
     border: 1px solid var(--color-line);
     color: var(--color-ink-900);
     text-decoration: none;
     transition:
-      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-      background-color 0.25s ease,
-      border-color 0.25s ease;
+      background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .quick__icon {
-    display: grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    border: 1.5px solid currentColor;
-    color: var(--color-blue-800);
+  .quick__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--color-ink-400);
+    transition: color 320ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .quick__label {
-    margin-top: auto;
-    padding-inline-end: 28px;
-    font-size: 18px;
+  .quick__index {
+    font-size: 0.75rem;
     font-weight: 600;
-    line-height: 1.3;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
   }
   .quick__arrow {
-    position: absolute;
-    inset-inline-end: 20px;
-    bottom: 24px;
-    color: var(--color-blue-700);
-    transition: translate 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    flex-shrink: 0;
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .quick__label {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.28;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
   }
   .quick__tile:is(:hover, :focus-visible) {
-    transform: translateY(-4px);
-    background: var(--color-blue-50);
+    background: var(--color-blue-700);
     border-color: var(--color-blue-700);
+    color: #fff;
+  }
+  .quick__tile:is(:hover, :focus-visible) .quick__top {
+    color: rgb(255 255 255 / 0.8);
   }
   .quick__tile:is(:hover, :focus-visible) .quick__arrow {
-    translate: 4px 0;
+    transform: translateX(3px);
+  }
+  .quick__tile:active {
+    transform: scale(0.985);
   }
   @media (min-width: 64rem) {
     .intro {
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-      gap: 24px;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 20px;
+    }
+    .intro__panel {
+      gap: 20px;
+      padding: clamp(32px, 4vw, 56px);
+      border-radius: 28px;
     }
     .quick {
       gap: 16px;
     }
     .quick__tile {
-      min-height: 210px;
+      min-height: 148px;
+      padding: 24px 22px;
+      border-radius: 20px;
+    }
+    .quick__label {
+      font-size: 1.125rem;
     }
   }
   @media (prefers-reduced-motion: reduce) {
     .quick__tile,
+    .quick__top,
     .quick__arrow {
       transition: none;
     }
-    .quick__tile:is(:hover, :focus-visible) {
+    .quick__tile:is(:hover, :focus-visible) .quick__arrow,
+    .quick__tile:active {
       transform: none;
     }
   }

@@ -1,29 +1,34 @@
 /**
- * Scroll-snap carousels that advance on their own: each slide holds for
- * DWELL_MS, then the track glides to the next and wraps to the first. Any
- * touch, wheel, key or dot press hands control to the visitor; play resumes
- * RESUME_MS after they stop. Only tracks that overflow play or show dots, so a
- * desktop row that fits stays still.
+ * GPU-composited paged carousel controller.
  *
- *   [data-auto-carousel] > [data-ac-track] (slides as children)
+ * Uses `transform: translate3d()` inside an `overflow: hidden` viewport instead
+ * of native `overflow-x: auto` momentum scrolling so every swipe, drag, or
+ * trackpad scroll gesture advances strictly one slide — never skipping photos
+ * on fast/hard flicks.
+ *
+ *   [data-auto-carousel] > [data-ac-viewport] > [data-ac-track] (slides)
  *                        > [data-ac-dots data-label="…"] (dots built here)
  */
 
-const DWELL_MS = 3000;
-const RESUME_MS = 3000;
+const DWELL_MS = 4500;
+const RESUME_MS = 6000;
+const SLIDE_TRANSITION = 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)';
+const WHEEL_THRESHOLD = 4;
+const WHEEL_IDLE_MS = 90;
+const WHEEL_RAMP_MS = 140;
+const WHEEL_SPIKE_MIN = 14;
 const bound = new WeakSet<HTMLElement>();
-const hasScrollEnd = typeof window !== 'undefined' && 'onscrollend' in window;
 
 export function initAutoCarousels(signal: AbortSignal): void {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-auto-carousel]')) {
-    // Each component that holds a carousel loads this script; bind once.
     if (bound.has(root)) continue;
     bound.add(root);
     const track = root.querySelector<HTMLElement>('[data-ac-track]');
+    const viewport = root.querySelector<HTMLElement>('[data-ac-viewport]') ?? track?.parentElement;
     const dotsWrap = root.querySelector<HTMLElement>('[data-ac-dots]');
-    if (!track || !dotsWrap) continue;
+    if (!track || !viewport || !dotsWrap) continue;
     const slides = Array.from(track.children) as HTMLElement[];
     if (slides.length < 2) continue;
 
@@ -32,47 +37,70 @@ export function initAutoCarousels(signal: AbortSignal): void {
     worm.setAttribute('aria-hidden', 'true');
 
     let stops: number[] = [];
+    let slideStride = 300;
     let dots: HTMLButtonElement[] = [];
-    let active = -1;
+    let active = 0;
     let timer = 0;
     let pausedUntil = 0;
     let visible = false;
     let hovering = false;
-    let gestureStart: number | null = null;
-    let wheelLockedUntil = 0;
-    let clamping = false;
+    let dragging = false;
+    let pointerId: number | null = null;
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+    let dragX = 0;
+    let dragAxis: 'x' | 'y' | null = null;
+    let suppressClickUntil = 0;
+    let wheelActive = false;
+    let wheelDir = 0;
+    let wheelIdleTimer = 0;
+    let wheelRampUntil = 0;
+    let wheelPrevAbs = 0;
+    let wheelMinAfterDecay = Infinity;
+    let wheelDecaying = false;
 
     const measure = () => {
-      const max = track.scrollWidth - track.clientWidth;
+      const style = getComputedStyle(viewport);
+      const innerWidth =
+        viewport.clientWidth -
+        (Number.parseFloat(style.paddingLeft) || 0) -
+        (Number.parseFloat(style.paddingRight) || 0);
+      const max = Math.round(track.scrollWidth - innerWidth);
       if (max < 2) return [];
-      // Slides snap to the scroll padding, not the track's edge.
-      const pad = Number.parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
-      const origin = track.getBoundingClientRect().left - track.scrollLeft + pad;
+      const baseLeft = slides[0]!.offsetLeft;
       const positions = slides.map((slide) =>
-        Math.min(max, Math.max(0, Math.round(slide.getBoundingClientRect().left - origin))),
+        Math.min(max, Math.max(0, Math.round(slide.offsetLeft - baseLeft))),
       );
-      return positions.filter((pos, i) => i === 0 || pos - positions[i - 1]! > 2);
+      const unique = positions.filter((pos, i) => i === 0 || pos - positions[i - 1]! > 2);
+      if (unique.length >= 2) slideStride = Math.max(120, unique[1]! - unique[0]!);
+      return unique;
     };
 
     const placeWorm = (from: number, to: number) => {
       const step = dots[1] ? dots[1].offsetLeft - dots[0]!.offsetLeft : 0;
       const forward = to >= from;
-      // The leading edge moves first and the trailing one follows, so the lit
-      // dot stretches across to its neighbour before letting go.
       worm.style.setProperty('--lead', forward ? '0ms' : '120ms');
       worm.style.setProperty('--trail', forward ? '120ms' : '0ms');
       worm.style.left = `${to * step}px`;
       worm.style.right = `${(dots.length - 1 - to) * step}px`;
     };
 
+    const applyOffset = (px: number, animate: boolean) => {
+      track.style.transition = animate && !reduced.matches ? SLIDE_TRANSITION : 'none';
+      track.style.transform = px === 0 && stops.length < 2 ? '' : `translate3d(${-px}px, 0, 0)`;
+    };
+
     const setActive = (index: number) => {
-      if (index === active) return;
-      placeWorm(active < 0 ? index : active, index);
+      const prev = active;
       active = index;
-      dots.forEach((dot, i) => {
-        if (i === index) dot.setAttribute('aria-current', 'true');
-        else dot.removeAttribute('aria-current');
-      });
+      if (dots.length > 0) {
+        placeWorm(prev, index);
+        dots.forEach((dot, i) => {
+          if (i === index) dot.setAttribute('aria-current', 'true');
+          else dot.removeAttribute('aria-current');
+        });
+      }
     };
 
     const pauseForVisitor = () => {
@@ -80,43 +108,20 @@ export function initAutoCarousels(signal: AbortSignal): void {
       window.clearTimeout(timer);
     };
 
-    const goTo = (index: number) => {
-      track.scrollTo({ left: stops[index], behavior: reduced.matches ? 'auto' : 'smooth' });
-      setActive(index);
+    const goTo = (index: number, animate = true) => {
+      if (stops.length < 2) {
+        applyOffset(0, false);
+        return;
+      }
+      const clamped = Math.max(0, Math.min(stops.length - 1, index));
+      setActive(clamped);
+      applyOffset(stops[clamped]!, animate);
     };
 
-    const build = () => {
-      const next = measure();
-      const changed = next.length !== stops.length;
-      stops = next;
-      dotsWrap.hidden = stops.length < 2;
-      if (!changed) return;
-      const label = dotsWrap.dataset.label ?? '';
-      dots = stops.map((_, i) => {
-        const dot = document.createElement('button');
-        dot.type = 'button';
-        dot.className = 'ac-dots__dot';
-        dot.setAttribute('aria-label', `${label} ${i + 1} / ${stops.length}`.trim());
-        dot.addEventListener('click', () => {
-          pauseForVisitor();
-          goTo(i);
-          kick();
-        });
-        return dot;
-      });
-      dotsWrap.replaceChildren(...dots, worm);
-      active = -1;
-      sync();
-    };
-
-    const sync = () => {
+    const stepBy = (delta: 1 | -1) => {
       if (stops.length < 2) return;
-      const left = track.scrollLeft;
-      const nearest = stops.reduce(
-        (best, pos, i) => (Math.abs(pos - left) < Math.abs(stops[best]! - left) ? i : best),
-        0,
-      );
-      setActive(nearest);
+      const next = Math.max(0, Math.min(stops.length - 1, active + delta));
+      goTo(next, true);
     };
 
     const canPlay = () =>
@@ -124,6 +129,8 @@ export function initAutoCarousels(signal: AbortSignal): void {
       stops.length > 1 &&
       visible &&
       !hovering &&
+      !dragging &&
+      !wheelActive &&
       !document.hidden &&
       !root.querySelector(':focus-visible');
 
@@ -134,7 +141,8 @@ export function initAutoCarousels(signal: AbortSignal): void {
         timer = window.setTimeout(tick, wait);
         return;
       }
-      goTo((active + 1) % stops.length);
+      goTo((active + 1) % stops.length, true);
+      kick();
     };
 
     function kick() {
@@ -142,90 +150,212 @@ export function initAutoCarousels(signal: AbortSignal): void {
       if (canPlay()) timer = window.setTimeout(tick, Math.max(DWELL_MS, pausedUntil - Date.now()));
     }
 
-    const stepBy = (delta: 1 | -1) => {
-      if (stops.length < 2) return;
-      const base = active < 0 ? 0 : active;
-      const next = Math.max(0, Math.min(stops.length - 1, base + delta));
-      if (next !== base) goTo(next);
+    const build = () => {
+      const next = measure();
+      const changed = next.length !== stops.length;
+      stops = next;
+      dotsWrap.hidden = stops.length < 2;
+      if (stops.length < 2) {
+        active = 0;
+        track.style.transition = '';
+        track.style.transform = '';
+        return;
+      }
+      if (changed) {
+        const label = dotsWrap.dataset.label ?? '';
+        dots = stops.map((_, i) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'ac-dots__dot';
+          dot.setAttribute('aria-label', `${label} ${i + 1} / ${stops.length}`.trim());
+          dot.addEventListener('click', () => {
+            pauseForVisitor();
+            goTo(i, true);
+            kick();
+          });
+          return dot;
+        });
+        dotsWrap.replaceChildren(...dots, worm);
+      }
+      const clamped = Math.max(0, Math.min(stops.length - 1, active));
+      setActive(clamped);
+      applyOffset(stops[clamped]!, false);
     };
 
-    let raf = 0;
-    let settle = 0;
-    const onSettled = () => {
-      sync();
-      if (gestureStart !== null && !clamping) {
-        const diff = active - gestureStart;
-        if (Math.abs(diff) > 1) {
-          const target = gestureStart + Math.sign(diff);
-          clamping = true;
-          gestureStart = target;
-          goTo(target);
-          window.setTimeout(() => {
-            clamping = false;
-          }, 350);
-          return;
-        }
-        gestureStart = null;
-      }
-      kick();
-    };
-    track.addEventListener(
-      'scroll',
-      () => {
-        if (gestureStart !== null && !clamping && stops.length > 1) {
-          const left = track.scrollLeft;
-          const minIndex = Math.max(0, gestureStart - 1);
-          const maxIndex = Math.min(stops.length - 1, gestureStart + 1);
-          const minPos = stops[minIndex] ?? 0;
-          const maxPos = stops[maxIndex] ?? left;
-          if (left < minPos - 2 || left > maxPos + 2) {
-            const clamped = left < minPos ? minIndex : maxIndex;
-            clamping = true;
-            gestureStart = clamped;
-            track.scrollTo({ left: stops[clamped], behavior: 'smooth' });
-            setActive(clamped);
-            window.setTimeout(() => {
-              clamping = false;
-            }, 350);
-            return;
-          }
-        }
-        if (!raf)
-          raf = requestAnimationFrame(() => {
-            raf = 0;
-            sync();
-          });
-        if (!hasScrollEnd) {
-          window.clearTimeout(settle);
-          settle = window.setTimeout(onSettled, 150);
-        }
+    viewport.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (stops.length < 2) return;
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        pointerId = event.pointerId;
+        startX = event.clientX;
+        startY = event.clientY;
+        startTime = performance.now();
+        dragX = 0;
+        dragAxis = null;
+        dragging = true;
+        pauseForVisitor();
       },
       { passive: true, signal },
     );
-    track.addEventListener('scrollend', onSettled, { signal });
 
-    const onGestureStart = () => {
-      pauseForVisitor();
-      gestureStart = active < 0 ? 0 : active;
-    };
-    track.addEventListener('pointerdown', onGestureStart, { passive: true, signal });
-    track.addEventListener('touchstart', onGestureStart, { passive: true, signal });
-    track.addEventListener(
-      'wheel',
+    viewport.addEventListener(
+      'pointermove',
       (event) => {
-        if (stops.length < 2) return;
-        if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || Math.abs(event.deltaX) < 4) return;
-        event.preventDefault();
-        pauseForVisitor();
-        const now = Date.now();
-        if (now < wheelLockedUntil) return;
-        wheelLockedUntil = now + 480;
-        stepBy(event.deltaX > 0 ? 1 : -1);
-        kick();
+        if (pointerId === null || event.pointerId !== pointerId || stops.length < 2) return;
+        const dx = event.clientX - startX;
+        const dy = event.clientY - startY;
+        if (dragAxis === null) {
+          if (Math.hypot(dx, dy) < 6) return;
+          if (Math.abs(dx) > Math.abs(dy)) {
+            dragAxis = 'x';
+            try {
+              viewport.setPointerCapture(pointerId);
+            } catch {}
+          } else {
+            dragAxis = 'y';
+            dragging = false;
+            pointerId = null;
+            return;
+          }
+        }
+        if (dragAxis !== 'x') return;
+
+        dragX = dx;
+        const atStart = active === 0 && dx > 0;
+        const atEnd = active === stops.length - 1 && dx < 0;
+        const clampedDx = Math.max(-slideStride, Math.min(slideStride, dx));
+        const visualDx = atStart || atEnd ? clampedDx * 0.28 : clampedDx;
+        applyOffset(stops[active]! - visualDx, false);
+      },
+      { passive: true, signal },
+    );
+
+    const finishDrag = (event: PointerEvent) => {
+      if (pointerId === null || event.pointerId !== pointerId) return;
+      const wasHorizontal = dragAxis === 'x';
+      const moved = dragX;
+      const elapsed = Math.max(1, performance.now() - startTime);
+      pointerId = null;
+      dragAxis = null;
+      dragX = 0;
+      dragging = false;
+      try {
+        if (viewport.hasPointerCapture(event.pointerId)) {
+          viewport.releasePointerCapture(event.pointerId);
+        }
+      } catch {}
+
+      if (wasHorizontal) {
+        if (Math.abs(moved) > 8) suppressClickUntil = performance.now() + 300;
+        const velocity = Math.abs(moved) / elapsed;
+        const shouldAdvance =
+          Math.abs(moved) > slideStride * 0.16 || (Math.abs(moved) > 20 && velocity > 0.25);
+        if (shouldAdvance) {
+          stepBy(moved < 0 ? 1 : -1);
+        } else {
+          goTo(active, true);
+        }
+      }
+      kick();
+    };
+
+    viewport.addEventListener('pointerup', finishDrag, { passive: true, signal });
+    viewport.addEventListener('pointercancel', finishDrag, { passive: true, signal });
+
+    viewport.addEventListener(
+      'touchmove',
+      (event) => {
+        if (dragAxis === 'x') event.preventDefault();
       },
       { passive: false, signal },
     );
-    track.addEventListener(
+
+    viewport.addEventListener(
+      'click',
+      (event) => {
+        if (performance.now() < suppressClickUntil) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      },
+      { capture: true, signal },
+    );
+
+    viewport.addEventListener(
+      'dragstart',
+      (event) => {
+        if (stops.length > 1) event.preventDefault();
+      },
+      { signal },
+    );
+
+    viewport.addEventListener(
+      'wheel',
+      (event) => {
+        if (stops.length < 2) return;
+        const absX = Math.abs(event.deltaX);
+        const absY = Math.abs(event.deltaY);
+        if (absX <= absY || absX < WHEEL_THRESHOLD) return;
+
+        event.preventDefault();
+        pauseForVisitor();
+
+        const now = Date.now();
+        const dir = event.deltaX > 0 ? 1 : -1;
+        window.clearTimeout(wheelIdleTimer);
+        wheelIdleTimer = window.setTimeout(() => {
+          wheelActive = false;
+          wheelDir = 0;
+          wheelDecaying = false;
+          wheelPrevAbs = 0;
+          wheelMinAfterDecay = Infinity;
+          kick();
+        }, WHEEL_IDLE_MS);
+
+        const triggerWheelStep = () => {
+          wheelActive = true;
+          wheelDir = dir;
+          wheelRampUntil = now + WHEEL_RAMP_MS;
+          wheelPrevAbs = absX;
+          wheelMinAfterDecay = Infinity;
+          wheelDecaying = false;
+          stepBy(dir);
+        };
+
+        if (!wheelActive) {
+          triggerWheelStep();
+          return;
+        }
+
+        if (dir !== wheelDir && absX >= WHEEL_THRESHOLD * 2) {
+          triggerWheelStep();
+          return;
+        }
+
+        if (now < wheelRampUntil) {
+          if (absX > wheelPrevAbs) wheelPrevAbs = absX;
+          return;
+        }
+
+        if (absX < wheelPrevAbs * 0.85) {
+          wheelDecaying = true;
+          wheelMinAfterDecay = Math.min(wheelMinAfterDecay, absX);
+          wheelPrevAbs = absX;
+          return;
+        }
+
+        if (wheelDecaying && absX >= WHEEL_SPIKE_MIN && absX > wheelMinAfterDecay * 1.45) {
+          triggerWheelStep();
+          return;
+        }
+
+        wheelPrevAbs = absX;
+      },
+      { passive: false, signal },
+    );
+
+    root.addEventListener(
       'keydown',
       (event) => {
         if (event.key === 'ArrowRight') {
@@ -242,6 +372,7 @@ export function initAutoCarousels(signal: AbortSignal): void {
       },
       { signal },
     );
+
     root.addEventListener('mouseenter', () => ((hovering = true), kick()), { signal });
     root.addEventListener('mouseleave', () => ((hovering = false), kick()), { signal });
     root.addEventListener('focusout', () => requestAnimationFrame(kick), { signal });
@@ -256,15 +387,18 @@ export function initAutoCarousels(signal: AbortSignal): void {
       },
       { threshold: 0.5 },
     );
-    seen.observe(track);
+    seen.observe(viewport);
+
     const resized = new ResizeObserver(() => {
       build();
       kick();
     });
-    resized.observe(track);
+    resized.observe(viewport);
+
     signal.addEventListener('abort', () => {
       bound.delete(root);
       window.clearTimeout(timer);
+      window.clearTimeout(wheelIdleTimer);
       seen.disconnect();
       resized.disconnect();
     });

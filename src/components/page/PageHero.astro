@@ -43,7 +43,7 @@ const {
     <div class="pg-hero__panel">
       <Breadcrumbs lang={lang} trail={trail} />
       {eyebrow && <span class="pg-kicker pg-hero__eyebrow">{eyebrow}</span>}
-      <h1 class="pg-hero__title" lang={titleLang}>
+      <h1 class:list={['pg-hero__title', title.length > 30 && 'is-long']} lang={titleLang}>
         {title}
       </h1>
       {

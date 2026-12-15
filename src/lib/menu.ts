@@ -1,35 +1,14 @@
-/** Full-screen phone menu under the bar: menu button toggles, Esc closes, focus stays inside. */
+/** Straight-to-the-point mobile menu below the bar: fast open/close, Esc closes, focus stays inside. */
 const FOCUSABLE = 'a[href], button:not([disabled])';
 const DESKTOP = '(min-width: 64rem) and (pointer: fine), (min-width: 87.5rem)';
-const CLOSE_MS = 500;
-export const MENU_RETURN_KEY = 'sko-menu-return';
+const CLOSE_MS = 160;
 const MODIFIERS = ['metaKey', 'ctrlKey', 'shiftKey', 'altKey'] as const;
-
-function isNavigationLink(event: MouseEvent, anchor: HTMLAnchorElement): boolean {
-  if (event.defaultPrevented || event.button !== 0) return false;
-  if (MODIFIERS.some((key) => event[key])) return false;
-  if ((anchor.target && anchor.target !== '_self') || anchor.hasAttribute('download')) return false;
-  if (anchor.origin && anchor.origin !== window.location.origin) return false;
-  return anchor.pathname !== window.location.pathname || anchor.search !== window.location.search;
-}
 
 function isSamePageLink(event: MouseEvent, anchor: HTMLAnchorElement): boolean {
   if (event.button !== 0 || MODIFIERS.some((key) => event[key])) return false;
   if ((anchor.target && anchor.target !== '_self') || anchor.hash) return false;
   if (anchor.origin !== window.location.origin) return false;
   return anchor.pathname === window.location.pathname && anchor.search === window.location.search;
-}
-
-function markMenuReturn(): void {
-  try {
-    sessionStorage.setItem(MENU_RETURN_KEY, String(Date.now()));
-  } catch {}
-}
-
-function clearMenuReturn(): void {
-  try {
-    sessionStorage.removeItem(MENU_RETURN_KEY);
-  } catch {}
 }
 
 export function initMenus(signal?: AbortSignal): void {
@@ -51,7 +30,6 @@ export function initMenus(signal?: AbortSignal): void {
     if (label) mobileOpen.setAttribute('aria-label', label);
     document.documentElement.toggleAttribute('data-menu-open', open);
     if (open) {
-      delete mobilePanel.dataset.transitionCurtain;
       mobilePanel.inert = false;
       mobilePanel.hidden = false;
       void mobilePanel.offsetWidth;
@@ -61,7 +39,6 @@ export function initMenus(signal?: AbortSignal): void {
       if (restoreFocus) mobileOpen.focus({ preventScroll: true });
       mobilePanel.inert = true;
       delete mobilePanel.dataset.state;
-      delete mobilePanel.dataset.transitionCurtain;
       closeTimer = window.setTimeout(
         () => {
           mobilePanel.hidden = true;
@@ -80,16 +57,13 @@ export function initMenus(signal?: AbortSignal): void {
       return;
     }
     if (!isOpen()) return;
-    if (isNavigationLink(event, anchor)) {
-      if (!reduceMotion.matches) markMenuReturn();
-      return;
-    }
-    // A reload would drop the menu at once; let it roll up instead.
     if (isSamePageLink(event, anchor)) {
       event.preventDefault();
       window.scrollTo({ top: 0 });
+      setMobile(false, false);
+      return;
     }
-    setMobile(false, false);
+    // Keep the sheet steady until astro:before-swap / pageswap so the old page never flashes behind it.
   };
 
   mobilePanel.addEventListener('click', handleLinkClick);
@@ -135,29 +109,12 @@ export function initMenus(signal?: AbortSignal): void {
     document.documentElement.removeAttribute('data-menu-open');
     mobilePanel.inert = true;
     delete mobilePanel.dataset.state;
-    delete mobilePanel.dataset.transitionCurtain;
     mobilePanel.hidden = true;
   };
 
   desktop.addEventListener('change', () => setMobile(false, false), { signal });
-
-  // When leaving from an open full-screen menu, keep it captured as its own
-  // transition layer so the new page reveals as the menu glides back up.
-  window.addEventListener(
-    'pageswap',
-    (event) => {
-      const vt = (event as Event & { viewTransition?: ViewTransition | null }).viewTransition;
-      if (isOpen() && !reduceMotion.matches) {
-        markMenuReturn();
-        if (vt) mobilePanel.dataset.transitionCurtain = '';
-        return;
-      }
-      clearMenuReturn();
-      closeImmediately();
-    },
-    { signal },
-  );
-
+  document.addEventListener('astro:before-swap', closeImmediately, { signal });
+  window.addEventListener('pageswap', closeImmediately, { signal });
   window.addEventListener(
     'pageshow',
     (event) => {

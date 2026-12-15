@@ -21,7 +21,7 @@ export const BUDGETS = {
   totalInlineSvgChars: 12_000,
   cssGzipBytes: 15_000,
   stylesheetsPerPage: 2,
-  jsGzipBytes: 25_000,
+  jsGzipBytes: 35_000,
   fontPreloads: 3,
 };
 

@@ -50,6 +50,15 @@ const strings = {
   errorBody: t(lang, 'formErrorBody'),
   fallbackEmail,
 };
+const messageHints = {
+  formMessageHint: t(lang, 'formMessageHint'),
+  formMessageHintDonate: t(lang, 'formMessageHintDonate'),
+  formMessageHintVolunteer: t(lang, 'formMessageHintVolunteer'),
+  formMessageHintPartner: t(lang, 'formMessageHintPartner'),
+  formMessageHintQuestion: t(lang, 'formMessageHintQuestion'),
+  formMessageHintMedia: t(lang, 'formMessageHintMedia'),
+  formMessageHintConcern: t(lang, 'formMessageHintConcern'),
+};
 ---
 
 <div class:list={['form-panel', className]}>
@@ -64,6 +73,7 @@ const strings = {
     data-endpoint="/api/contact"
     data-enabled={contactEnabled ? 'true' : 'false'}
     data-strings={JSON.stringify(strings)}
+    data-message-hints={JSON.stringify(messageHints)}
   >
     <div class="form-panel-body">
       <input type="hidden" name="formType" value="general" />
@@ -541,6 +551,7 @@ const strings = {
 
     loadTurnstile();
   };
+  document.addEventListener('astro:page-load', initForms);
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initForms, { once: true });
   } else {
@@ -551,27 +562,58 @@ const strings = {
 <script>
   import { onPageLoad } from '~/lib/page-load';
   import { initCountryPicker } from '~/lib/country-picker';
+  import { resolveContactTopic, resolveHelpWithSelection } from '~/lib/contact-topic';
 
-  // Links elsewhere on the site arrive as /contact/?topic=partner and so on;
-  // the topic decides which inbox the message is filed to.
-  const TOPICS = ['general', 'partner', 'volunteer', 'media', 'donate'];
   onPageLoad((signal) => {
     const requested = new URLSearchParams(window.location.search).get('topic') ?? '';
-    const topic = TOPICS.includes(requested) ? requested : 'general';
+    const resolved = resolveContactTopic(requested);
     document.querySelectorAll<HTMLFormElement>('form[data-form-type]').forEach((form) => {
-      const field = form.elements.namedItem('formType');
-      if (field instanceof HTMLInputElement) field.value = topic;
-      form.dataset.topic = topic;
+      let hints: Record<string, string> = {};
+      try {
+        hints = JSON.parse(form.dataset.messageHints ?? '{}');
+      } catch {
+        hints = {};
+      }
 
+      const typeField = form.elements.namedItem('formType');
       const helpSelect = form.elements.namedItem('helpWith');
+      const messageField = form.elements.namedItem('message');
+
+      const applyState = (formType: string, messageHintKey: string) => {
+        if (typeField instanceof HTMLInputElement) typeField.value = formType;
+        form.dataset.topic = formType;
+        if (messageField instanceof HTMLTextAreaElement) {
+          const hint = hints[messageHintKey] ?? hints.formMessageHint;
+          if (hint) messageField.placeholder = hint;
+        }
+      };
+
+      applyState(resolved.formType, resolved.messageHintKey);
+
       if (helpSelect instanceof HTMLSelectElement) {
         helpSelect.querySelector('option[value=""]')?.remove();
-        helpSelect.selectedIndex = -1;
+        if (resolved.helpWith) {
+          helpSelect.value = resolved.helpWith;
+          if (helpSelect.value !== resolved.helpWith) helpSelect.selectedIndex = -1;
+        } else {
+          helpSelect.selectedIndex = -1;
+        }
+
+        helpSelect.addEventListener(
+          'change',
+          () => {
+            const next = resolveHelpWithSelection(helpSelect.value);
+            applyState(next.formType, next.messageHintKey);
+          },
+          { signal },
+        );
+
         form.addEventListener(
           'reset',
           () => {
             setTimeout(() => {
               helpSelect.selectedIndex = -1;
+              applyState('general', 'formMessageHint');
             }, 0);
           },
           { signal },

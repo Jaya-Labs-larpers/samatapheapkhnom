@@ -1,0 +1,62 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<div class="office-map">
+  <img
+    class="office-map__preview"
+    src="/maps/sko-phnom-penh-static.svg"
+    alt=""
+    width="800"
+    height="600"
+    decoding="async"
+    fetchpriority="low"
+    draggable="false"
+  />
+  <iframe
+    title={title}
+    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d59283.467858678974!2d104.88808324467387!3d11.553267763972807!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3109514d50069089%3A0xa8e37f0fb3457f28!2sSamatapheap%20Khnom%20Organization%20(SKO)!5e0!3m2!1sen!2skh!4v1797150151250!5m2!1sen!2skh"
+    width="100%"
+    height="100%"
+    style="border:0;width:100%;height:100%;"
+    allowfullscreen=""
+    loading="lazy"
+    referrerpolicy="strict-origin-when-cross-origin"
+  ></iframe>
+</div>
+
+<style>
+  .office-map {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    width: 100%;
+    height: 100%;
+    background: #f8eedb;
+  }
+  .office-map__preview,
+  iframe {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+    height: 100%;
+    min-height: 100%;
+  }
+  .office-map__preview {
+    z-index: 0;
+    object-fit: cover;
+    pointer-events: none;
+    user-select: none;
+  }
+  iframe {
+    z-index: 1;
+    border: 0;
+  }
+</style>

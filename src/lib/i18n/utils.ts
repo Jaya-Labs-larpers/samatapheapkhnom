@@ -143,3 +143,11 @@ export function formatFileSize(bytes: number | null | undefined): string {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+/** Split a multiline address into lines and comma-separated keep-together chunks. */
+export function splitAddressLines(value: string | null | undefined): string[][] {
+  if (!value) return [];
+  return value
+    .split('\n')
+    .map((line) => (line.includes(',') ? line.split(/(?<=,)\s+/) : [line]));
+}

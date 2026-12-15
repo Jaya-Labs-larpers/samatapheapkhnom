@@ -261,10 +261,9 @@ const service = serviceJsonLd({
                       <a href={card.href}>{card.title}</a>
                     </h3>
                     <p lang={card.bodyLang}>{card.body}</p>
-                    <span class="pg-link pg-card__link" aria-hidden="true">
+                    <a href={card.href} class="pg-link pg-card__link" tabindex="-1" aria-hidden="true">
                       {card.linkLabel}
-                      <span aria-hidden="true">→</span>
-                    </span>
+                    </a>
                   </div>
                 </article>
               );

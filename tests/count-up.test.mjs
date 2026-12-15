@@ -274,3 +274,25 @@ test('reduced motion, or no IntersectionObserver, leaves every figure alone', ()
   load({ observer: false }).countUp.countUpOnEntry(rootOf(share));
   assert.equal(share.textContent, '97%');
 });
+
+test('fast scroll past the top snaps an armed figure to its final value instead of sticking at 0', () => {
+  const { countUp, observers } = load();
+  const khans = figure('14', 14);
+  khans.dataset.countOnce = '';
+  countUp.countUpOnEntry(rootOf(khans));
+  assert.equal(khans.textContent, '0');
+
+  observers[0].leave(-200, khans);
+  assert.equal(khans.textContent, '14');
+});
+
+test('calling countUpOnEntry twice never overwrites countTemplate with 0', async () => {
+  const { countUp, observers, tick } = load();
+  const khans = figure('14', 14);
+  countUp.countUpOnEntry(rootOf(khans));
+  countUp.countUpOnEntry(rootOf(khans));
+  observers[0].enter(0.2, khans);
+  await settle();
+  roll(tick, countUp.COUNT_UP_MS + 100);
+  assert.equal(khans.textContent, '14');
+});

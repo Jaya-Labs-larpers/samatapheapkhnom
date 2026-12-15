@@ -1,15 +1,16 @@
 ---
 import type { Locale } from '~/lib/i18n/config';
-import { langAttr, localizePath, pick, t, text } from '~/lib/i18n/utils';
+import { langAttr, localizePath, pick, t, tLang, text } from '~/lib/i18n/utils';
 import {
   getActivities,
   getImpactStats,
   getPartners,
   getPrograms,
   getSiteSettings,
+  getStories,
 } from '~/lib/content';
 import { localCmsImage } from '~/lib/sanity/image';
-import { postItem, programCard, tStrict } from '~/lib/skeleton-content';
+import { programCard, tStrict } from '~/lib/skeleton-content';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import '~/styles/skeleton.css';
 import SkHero from '~/components/skeleton/SkHero.astro';
@@ -18,6 +19,9 @@ import ImpactStats from '~/components/content/ImpactStats.astro';
 import SkPartnerMarquee from '~/components/skeleton/SkPartnerMarquee.astro';
 import SkMapProof from '~/components/skeleton/SkMapProof.astro';
 import SkPhotoCards from '~/components/skeleton/SkPhotoCards.astro';
+import SkNews from '~/components/skeleton/SkNews.astro';
+import SkStory from '~/components/skeleton/SkStory.astro';
+import SkSupport from '~/components/skeleton/SkSupport.astro';
 
 interface Props {
   lang: Locale;
@@ -25,30 +29,19 @@ interface Props {
 
 const { lang } = Astro.props;
 
-const [settings, stats, activities, programs, partners] = await Promise.all([
+const [settings, stats, activities, programs, partners, stories] = await Promise.all([
   getSiteSettings(),
   getImpactStats(),
   getActivities(),
   getPrograms(),
   getPartners(),
+  getStories(),
 ]);
 
 const orgName = text(settings.orgName, lang);
 const tagline = pick(settings.tagline, lang);
 const brand = settings.orgShortName ?? 'SKO';
 const seoTitle = tStrict(lang, 'seoHome');
-const latestActivities = activities.slice(0, 4).map((activity) => {
-  const { title, titleLang, href, excerpt, excerptLang, image } = postItem(activity, lang);
-  return {
-    title,
-    titleLang,
-    href,
-    linkLabel: tStrict(lang, 'readMore'),
-    body: excerpt,
-    bodyLang: excerptLang,
-    image,
-  };
-});
 const heroImages = [
   {
     ...localCmsImage('home-hero-community', {
@@ -86,11 +79,13 @@ const heroImages = [
     home
     lang={lang}
     images={heroImages}
-    title={tagline.value ?? orgName}
-    titleLang={langAttr(tagline)}
+    title={t(lang, 'homeHeroTitle')}
+    titleLang={tLang(lang, 'homeHeroTitle')}
+    intro={tagline.value}
+    introLang={langAttr(tagline)}
     actions={[
-      { label: t(lang, 'whatWeDo'), href: localizePath('/programs', lang) },
-      { label: t(lang, 'contactUs'), href: localizePath('/contact', lang), outline: true },
+      { label: t(lang, 'whatWeDo'), href: localizePath('/programs', lang), outline: true },
+      { label: t(lang, 'contactUs'), href: localizePath('/contact', lang) },
     ]}
   />
 
@@ -111,24 +106,18 @@ const heroImages = [
     showDetails
     summaries={false}
     heading={tStrict(lang, 'whatWeDo')}
-    items={programs.map((program) => programCard(program, lang, tStrict(lang, 'learnMore')))}
+    items={programs.map((program) => programCard(program, lang, t(lang, 'readMore')))}
     more={{
       label: tStrict(lang, 'viewAllPrograms') || tStrict(lang, 'viewAll'),
       href: localizePath('/programs', lang),
     }}
   />
 
-  <SkPhotoCards
-    lang={lang}
-    showDetails
-    still
-    summaries={false}
-    heading={t(lang, 'latestActivities')}
-    items={latestActivities}
-    more={{ label: t(lang, 'allActivities'), href: localizePath('/activities', lang) }}
-  />
+  {stories[0] && <SkStory lang={lang} story={stories[0]} />}
 
   <SkMapProof lang={lang} />
+
+  <SkSupport lang={lang} />
 
   {
     partners.length > 0 && (
@@ -137,7 +126,7 @@ const heroImages = [
           class="reveal"
           style="display:flex;flex-direction:column;gap:clamp(1.5rem,3vw,2.5rem);padding:clamp(2rem,4vw,4rem) 0"
         >
-          <h2 class="sk-h2 gradient-text" style="text-align:center">
+          <h2 class="sk-h2 gradient-text text-center">
             {tStrict(lang, 'trustedBy')}
           </h2>
           <SkPartnerMarquee lang={lang} partners={partners} />
@@ -145,4 +134,5 @@ const heroImages = [
       </section>
     )
   }
+  <SkNews lang={lang} activities={activities} />
 </BaseLayout>

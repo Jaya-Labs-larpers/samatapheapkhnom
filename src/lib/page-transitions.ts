@@ -1,57 +1,98 @@
 /**
- * The page crossfade itself is pure CSS (global.css). This covers the two
- * moments CSS cannot see: a click whose page is slow to arrive, and a visitor
- * on a connection where the extra frames are not worth it.
+ * Coordinates Astro's <ClientRouter /> + built-in prefetch with connection awareness
+ * and a subtle top progress bar (shown only when navigation takes >120ms).
  */
 const SHOW_AFTER_MS = 120;
-const MODIFIERS = ['metaKey', 'ctrlKey', 'shiftKey', 'altKey'] as const;
+const COMPLETE_MS = 250;
 
-let timer: number | undefined;
+let showTimer: number | undefined;
+let hideTimer: number | undefined;
+
+type Connection = {
+  saveData?: boolean;
+  effectiveType?: string;
+  downlink?: number;
+  rtt?: number;
+  addEventListener?: (type: string, fn: () => void) => void;
+};
+
+const getConnection = (): Connection | undefined =>
+  (navigator as Navigator & { connection?: Connection }).connection;
+
+const connectionState = (): 'fast' | 'slow' | 'save-data' => {
+  const conn = getConnection();
+  if (!conn) return 'fast';
+  if (conn.saveData) return 'save-data';
+  if (typeof conn.rtt === 'number' && conn.rtt === 0) return 'fast';
+  const type = conn.effectiveType;
+  if (
+    type === 'slow-2g' ||
+    type === '2g' ||
+    type === '3g' ||
+    (!type && typeof conn.downlink === 'number' && conn.downlink > 0 && conn.downlink < 1.5)
+  ) {
+    return 'slow';
+  }
+  return 'fast';
+};
+
+const syncConnection = (): boolean => {
+  const state = connectionState();
+  document.documentElement.dataset.connection = state;
+  return state !== 'fast';
+};
 
 const bar = (): HTMLElement => {
   let element = document.querySelector<HTMLElement>('.nav-progress');
   if (!element) {
     element = document.createElement('div');
     element.className = 'nav-progress';
+    element.setAttribute('role', 'progressbar');
     element.setAttribute('aria-hidden', 'true');
     document.body.append(element);
   }
   return element;
 };
 
-function reset(): void {
-  clearTimeout(timer);
-  document.querySelector('.nav-progress')?.removeAttribute('data-state');
+function startProgress(): void {
+  clearTimeout(showTimer);
+  clearTimeout(hideTimer);
+  showTimer = window.setTimeout(() => {
+    bar().setAttribute('data-state', 'loading');
+  }, SHOW_AFTER_MS);
 }
 
-function isPageLink(event: MouseEvent): boolean {
-  if (event.defaultPrevented || event.button !== 0) return false;
-  if (MODIFIERS.some((key) => event[key])) return false;
-  const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
-  if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) {
-    return false;
+function finishProgress(): void {
+  clearTimeout(showTimer);
+  clearTimeout(hideTimer);
+  const el = document.querySelector<HTMLElement>('.nav-progress');
+  if (!el) return;
+  if (el.getAttribute('data-state') === 'loading') {
+    el.setAttribute('data-state', 'complete');
+    hideTimer = window.setTimeout(() => el.removeAttribute('data-state'), COMPLETE_MS);
+  } else {
+    el.removeAttribute('data-state');
   }
-  if (link.origin !== location.origin) return false;
-  return link.pathname !== location.pathname || link.search !== location.search;
 }
 
-const slowConnection = (): boolean => {
-  const connection = (
-    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
-  ).connection;
-  return Boolean(connection?.saveData) || /^(slow-)?2g$/.test(connection?.effectiveType ?? '');
-};
+syncConnection();
+getConnection()?.addEventListener?.('change', syncConnection);
 
-document.addEventListener('click', (event) => {
-  if (!isPageLink(event)) return;
-  reset();
-  // A prerendered page swaps in before this fires, so the bar only ever
-  // appears when the visitor is genuinely waiting.
-  timer = window.setTimeout(() => bar().setAttribute('data-state', 'loading'), SHOW_AFTER_MS);
+document.addEventListener('astro:before-preparation', startProgress);
+document.addEventListener('astro:after-swap', () => {
+  syncConnection();
+  finishProgress();
 });
+document.addEventListener('astro:page-load', finishProgress);
 
 window.addEventListener('pageswap', (event) => {
-  if (event.viewTransition && slowConnection()) event.viewTransition.skipTransition();
+  if (event.viewTransition && syncConnection()) event.viewTransition.skipTransition();
 });
 
-window.addEventListener('pageshow', reset);
+window.addEventListener('pagereveal', (event) => {
+  const vt = (event as Event & { viewTransition?: ViewTransition | null }).viewTransition;
+  if (vt && syncConnection()) vt.skipTransition();
+  finishProgress();
+});
+
+window.addEventListener('pageshow', finishProgress);

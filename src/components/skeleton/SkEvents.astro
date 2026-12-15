@@ -61,7 +61,7 @@ const tabbed = tabs.length > 1;
                     </h3>
                     <p class="events__date">{row.date}</p>
                   </div>
-                  <span class="events__go">{readMore}</span>
+                  <a class="events__go" href={row.href} tabindex="-1" aria-hidden="true">{readMore}</a>
                 </li>
               ))}
             </ul>
@@ -156,23 +156,38 @@ const tabbed = tabs.length > 1;
     color: var(--color-ink-600);
   }
   .events__go {
+    position: relative;
+    z-index: 2;
     grid-column: 2;
     justify-self: start;
-    padding: 0.75rem 1.125rem;
-    border: 1px solid var(--color-line-strong);
-    border-radius: var(--radius-cta);
+    padding: 0 0 5px;
     font-size: 0.9375rem;
     font-weight: 500;
-    line-height: 1;
-    color: var(--color-blue-800);
-    transition:
-      background-color var(--duration-ui) var(--ease-ui),
-      border-color var(--duration-ui) var(--ease-ui),
-      color var(--duration-ui) var(--ease-ui);
+    line-height: 1.25;
+    color: var(--color-ink-700);
+    text-decoration: none;
+    transition: color 180ms ease-out;
   }
-  .events__go:is(:hover, :focus-visible) {
-    border-color: var(--color-blue-200);
-    background: var(--color-blue-50);
+  .events__go::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: rgb(14 21 51 / 0.34);
+    transition:
+      background-color 180ms ease-out,
+      box-shadow 180ms ease-out;
+  }
+  .events__go:hover,
+  .events__row:has(.events__link:focus-visible) .events__go {
+    color: var(--color-blue-700);
+  }
+  .events__go:hover::after,
+  .events__row:has(.events__link:focus-visible) .events__go::after {
+    background: var(--color-blue-600);
+    box-shadow: 0 0 8px rgb(74 107 219 / 0.45);
   }
   @media (min-width: 40rem) {
     .events__row {

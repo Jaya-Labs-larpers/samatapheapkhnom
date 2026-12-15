@@ -7,41 +7,29 @@ const page = await read('src/page-templates/sko/Impact.astro');
 const body = await read('src/components/content/SectionedBody.astro');
 const css = await read('src/styles/pages.css');
 
-test('all impact stats render in one unified list without the old mapbox or stat-bar split', () => {
-  assert.doesNotMatch(page, /pg-mapbox|pg-stat-bar|pg-stat-grid|pg-stat-card|mapIds/);
-  assert.doesNotMatch(css, /\.pg-mapbox|\.pg-stat-bar|\.pg-stat-grid|\.pg-stat-card/);
-  assert.match(page, /pg-results__content[\s\S]*pg-results__grid[\s\S]*pg-results__map/);
+test('the impact page leads with the Phnom Penh map and lists coverage once', () => {
+  assert.match(page, /\/maps\/phnom-penh-sko\.svg/);
+  assert.doesNotMatch(page, /cambodia-phnom-penh|pg-results|data-scrub/);
+  assert.doesNotMatch(css, /\.pg-results/);
+  assert.equal(page.match(/PHNOM_PENH_DISTRICTS\.map/g).length, 1);
 });
 
-test('the Cambodia map sits outside any box on the right of the 2x2 stats grid', () => {
-  assert.match(
-    page,
-    /<img src="\/maps\/cambodia-phnom-penh\.svg" alt="" width="1000" height="896"/,
-  );
-  const block = css.slice(
-    css.indexOf('.pg-section--results .pg-head {'),
-    css.indexOf('.pg-prose {'),
-  );
-  assert.doesNotMatch(block, /box-shadow|border-radius/);
-  assert.doesNotMatch(block, /font-size:\s*calc\(var\(--text-h2\)\s*\*\s*1\.6\)/);
-  assert.doesNotMatch(css, /\.pg-section--results \.pg-wrap \{\s*max-width:\s*82rem/);
-  assert.match(block, /grid-template-columns:\s*minmax\(0,\s*1\.12fr\)\s+minmax\(0,\s*0\.88fr\)/);
-  assert.match(block, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+test('district commune counts add up to the communes figure', async () => {
+  const data = await read('src/data/phnom-penh-coverage.ts');
+  const counts = [...data.matchAll(/communeCount: (\d+)/g)].map((match) => Number(match[1]));
+  assert.equal(counts.length, 5);
+  assert.equal(counts.reduce((sum, count) => sum + count, 0), 25);
 });
 
-test('results section stays static at full size with no scroll-zoom animation', () => {
-  assert.doesNotMatch(page, /pg-results-track|pg-results-stage|data-scrub/);
-  const block = css.slice(
-    css.indexOf('.pg-section--results .pg-head {'),
-    css.indexOf('.pg-prose {'),
-  );
-  assert.doesNotMatch(block, /view-timeline|pg-results-.*-zoom|min-block-size:\s*260dvh/);
+test('the figures read as sentences above the district list', () => {
+  assert.match(page, /impact__story[\s\S]*since\.value[\s\S]*familyCount[\s\S]*communes\.value[\s\S]*class="coverage"/);
 });
 
-test('numeric impact stats animate once per load', () => {
-  assert.match(page, /countsUp\(stat\)/);
-  assert.match(page, /data-count-to=\{stat\.countTo\} data-count-once/);
-  assert.match(page, /countUpOnEntry\(\)/);
+test('the impact page has the same title band as the other pages', async () => {
+  const header = await read('src/components/layout/Header.astro');
+  assert.match(page, /<PageSolo[\s\S]*title=\{heading\}[\s\S]*slot="aside"[\s\S]*<\/PageSolo>/);
+  assert.doesNotMatch(header, /data-map-hero/);
+  assert.match(css, /\.impact__map \{[^}]*height: calc\(100svh - var\(--header-h\) - 13rem\)/);
 });
 
 test('impact pairs the intro text with the family-support photos', () => {

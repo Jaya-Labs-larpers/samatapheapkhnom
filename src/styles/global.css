@@ -51,9 +51,16 @@
 }
 
 :root {
-  --page-fade: 200ms;
-  --menu-return: 500ms;
-  --ease-menu: cubic-bezier(0.6, 0, 0.2, 1);
+  --page-fade: 140ms;
+}
+
+@keyframes page-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes page-fade-in {
@@ -65,20 +72,11 @@
   }
 }
 
-@keyframes menu-curtain-up {
-  to {
-    transform: translateY(-100%);
-  }
-}
-
-/* The old page stays opaque under the new one rather than fading out too:
-   the result is the same crossfade, but nothing behind both snapshots can
-   show through mid-way, which on navy pages read as a pale flash. */
 ::view-transition-group(root) {
   animation: none;
 }
 ::view-transition-old(root) {
-  animation: none;
+  animation: page-fade-out 110ms ease-out both;
   mix-blend-mode: normal;
 }
 ::view-transition-new(root) {
@@ -101,42 +99,6 @@
   animation-timing-function: ease-out;
   animation-fill-mode: both;
 }
-::view-transition-group(mobile-menu) {
-  z-index: 15;
-  overflow: clip;
-  animation: none;
-}
-::view-transition-old(mobile-menu):only-child {
-  animation: menu-curtain-up var(--menu-return) var(--ease-menu) both;
-  mix-blend-mode: normal;
-}
-/* The links rise with the white surface but stay clipped below the bar. */
-@keyframes menu-links-up {
-  to {
-    transform: translateY(-100dvh);
-  }
-}
-::view-transition-group(mobile-menu-links) {
-  z-index: 16;
-  overflow: clip;
-  animation: none;
-}
-::view-transition-old(mobile-menu-links):only-child {
-  animation: menu-links-up var(--menu-return) var(--ease-menu) both;
-  mix-blend-mode: normal;
-}
-html[data-menu-return]::view-transition-old(root) {
-  opacity: 0;
-}
-html[data-menu-return]::view-transition-new(root) {
-  animation: none;
-}
-html[data-menu-return]::view-transition-old(site-header),
-html[data-menu-return]::view-transition-new(site-header) {
-  /* As the rising menu's edge passes the bar. */
-  animation-duration: 100ms;
-  animation-delay: 345ms;
-}
 ::view-transition-group(cookie-panel) {
   z-index: 30;
   animation: none;
@@ -150,18 +112,13 @@ html[data-menu-return]::view-transition-new(site-header) {
   opacity: 0;
 }
 
-html[data-menu-return-fallback]::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 39;
-  background: #fff;
-  pointer-events: none;
-  clip-path: inset(0 0 0 0);
-  transition: clip-path var(--menu-return) var(--ease-menu);
-}
-html[data-menu-return-fallback='lift']::after {
-  clip-path: inset(0 0 100% 0);
+html[data-connection='slow'] ::view-transition-group(*),
+html[data-connection='slow'] ::view-transition-old(*),
+html[data-connection='slow'] ::view-transition-new(*),
+html[data-connection='save-data'] ::view-transition-group(*),
+html[data-connection='save-data'] ::view-transition-old(*),
+html[data-connection='save-data'] ::view-transition-new(*) {
+  animation: none !important;
 }
 
 /* The sticky header is lifted into its own transition layer, exposing body
@@ -195,18 +152,20 @@ main > .sk-hero--home[data-hero-dark] {
 }
 
 /* Shown only while a clicked page is slow to arrive (~/lib/page-transitions):
-   it creeps towards 70% and never claims to finish, because the next page
-   replaces it. */
+   creeps towards 70% while waiting, then completes to 100% and fades out. */
 .nav-progress {
   position: fixed;
   inset: 0 0 auto;
   z-index: 200;
   height: 2px;
-  background: var(--color-blue-700);
+  background: linear-gradient(90deg, var(--color-blue-700), var(--color-sky-300, #7dd3fc));
   transform: scaleX(0);
   transform-origin: left;
   opacity: 0;
   pointer-events: none;
+  transition:
+    transform 300ms ease-out,
+    opacity 150ms ease-in-out;
 }
 .nav-progress[data-state='loading'] {
   opacity: 1;
@@ -215,14 +174,28 @@ main > .sk-hero--home[data-hero-dark] {
     transform 8s cubic-bezier(0.1, 0.5, 0.1, 1),
     opacity 150ms ease-out;
 }
+.nav-progress[data-state='complete'] {
+  opacity: 0;
+  transform: scaleX(1);
+  transition:
+    transform 120ms ease-out,
+    opacity 200ms ease-out 100ms;
+}
 
 :root {
   --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-pop: cubic-bezier(0.34, 1.3, 0.64, 1);
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
-  --reveal-rise: 16px;
-  --reveal-fade: 560ms;
-  --reveal-move: 560ms;
+  --reveal-rise: 12px;
+  --reveal-fade: 480ms;
+  --reveal-move: 480ms;
+}
+@media (max-width: 63.99rem) {
+  :root {
+    --reveal-rise: 8px;
+    --reveal-fade: 420ms;
+    --reveal-move: 420ms;
+  }
 }
 [data-reveal='pending'] {
   opacity: 0;
@@ -232,6 +205,13 @@ main > .sk-hero--home[data-hero-dark] {
   transition:
     opacity var(--reveal-fade) ease var(--reveal-delay, 0ms),
     translate var(--reveal-move) var(--ease-settle) var(--reveal-delay, 0ms);
+}
+img[data-img-fade='pending'] {
+  opacity: 0;
+}
+img[data-img-fade='loaded'] {
+  opacity: 1;
+  transition: opacity 260ms ease-out;
 }
 @keyframes header-slide-down {
   from {
@@ -325,8 +305,7 @@ details[open] > summary > .disclosure-icon {
   ::view-transition-new(*) {
     animation: none !important;
   }
-  .nav-progress,
-  html[data-menu-return-fallback]::after {
+  .nav-progress {
     display: none;
   }
   dialog,
@@ -364,14 +343,17 @@ details[open] > summary > .disclosure-icon {
   }
 
   /* --- Buttons ----------------------------------------------------------- */
-  .btn {
+  :is(.btn, .sk-btn, .pg-btn, .pg-acc__cta, .pg-dl) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0.625rem 1.375rem;
-    border: 1px solid transparent;
+    min-height: 2.875rem;
+    padding: 0.625rem 1.5rem;
+    border: 1px solid var(--color-blue-700);
+    background: var(--color-blue-700);
+    color: #fff;
+    text-align: center;
     border-radius: var(--radius-cta);
     font-family: var(--font-sans);
     font-size: 0.9375rem;
@@ -379,14 +361,15 @@ details[open] > summary > .disclosure-icon {
     letter-spacing: -0.01em;
     line-height: 1.2;
     text-decoration: none;
-    white-space: nowrap;
+    white-space: normal;
     max-width: 100%;
     user-select: none;
     cursor: pointer;
-    transition:
-      background-color 160ms ease-out,
-      border-color 160ms ease-out,
-      color 160ms ease-out;
+    transition: 320ms var(--ease-premium);
+    transition-property: background-color, border-color, color, transform;
+  }
+  .btn:active {
+    transform: scale(0.98);
   }
   .btn:lang(km) {
     font-size: 0.9375rem;
@@ -400,49 +383,25 @@ details[open] > summary > .disclosure-icon {
     width: 100%;
   }
 
-  .btn-primary {
-    background: var(--color-blue-700);
-    border-color: transparent;
+  .btn-secondary,
+  .btn-inverse-outline,
+  .sk-btn--outline,
+  .sk-btn--ghost,
+  .pg-btn--ghost,
+  .pg-btn--outline,
+  .pg-acc__cta--outline {
+    background: color-mix(in srgb, var(--color-blue-700) 10%, #fff);
+    color: var(--color-blue-800);
+  }
+
+  :is(.btn, .sk-btn, .pg-btn, .pg-acc__cta, .pg-dl, .btn-lighten):is(:hover, :focus-visible),
+  .btn[data-copied] {
+    --pill-hover: color-mix(in srgb, var(--color-blue-700) 86%, white);
+    background: var(--pill-hover);
+    border-color: var(--pill-hover);
     color: #fff;
+    box-shadow: none;
   }
-  .btn-primary:hover {
-    background: var(--color-blue-800);
-  }
-
-  .btn-inverse {
-    background: #fff;
-    border-color: transparent;
-    color: var(--color-ink-900);
-  }
-  .btn-inverse:hover {
-    background: var(--color-surface-subtle);
-  }
-
-  .btn-secondary {
-    background: rgb(14 21 51 / 0.05);
-    color: var(--color-ink-900);
-    border-color: var(--color-line);
-  }
-  .btn-secondary:hover {
-    background: rgb(14 21 51 / 0.1);
-    border-color: var(--color-line-strong);
-  }
-
-  .btn-inverse-outline {
-    background: rgb(255 255 255 / 0.12);
-    color: #fff;
-    border-color: rgb(255 255 255 / 0.16);
-    backdrop-filter: blur(8px);
-  }
-  :root[data-lite] .btn-inverse-outline {
-    backdrop-filter: none;
-    background: rgb(11 27 48 / 0.52);
-  }
-  .btn-inverse-outline:hover {
-    background: rgb(255 255 255 / 0.2);
-    border-color: rgb(255 255 255 / 0.24);
-  }
-
   .btn[aria-disabled='true'],
   .btn:disabled {
     background: var(--color-surface-sunken);
@@ -750,6 +709,7 @@ details[open] > summary > .disclosure-icon {
     content: '';
     position: absolute;
     inset: 0;
+    z-index: 0;
     background: var(--lqip, none) center / cover;
     filter: blur(8px);
     transform: scale(1.08);
@@ -762,6 +722,7 @@ details[open] > summary > .disclosure-icon {
   }
   .blur-up > img {
     position: relative;
+    z-index: 1;
     transition: transform var(--duration-slow) var(--ease-premium);
   }
   /* A deferred image with no src yet would paint its alt text. */

@@ -76,15 +76,17 @@ const isSlideshow = slides.length > 1;
       </div>
       <div class="sk-wrap sk-hero__text">
         <div class="sk-hero__main">
-          {eyebrow && <p class="sk-eyebrow">{eyebrow}</p>}
-          <h1 class="sk-h1" lang={titleLang}>
-            {title}
-          </h1>
-          {intro && (
-            <p class="sk-lead inline-links" lang={introLang}>
-              <InlineLinks text={intro} />
-            </p>
-          )}
+          <div class="sk-hero__copy">
+            {eyebrow && <p class="sk-eyebrow">{eyebrow}</p>}
+            <h1 class="sk-h1" lang={titleLang}>
+              {title}
+            </h1>
+            {intro && (
+              <p class="sk-lead inline-links" lang={introLang}>
+                <InlineLinks text={intro} />
+              </p>
+            )}
+          </div>
           {actions && (
             <div class="sk-hero__cta">
               <SkButtons actions={actions} />

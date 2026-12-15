@@ -1,8 +1,9 @@
 ---
+import '~/styles/pages.css';
 import type { Locale } from '~/lib/i18n/config';
+import { PHNOM_PENH_DISTRICTS } from '~/data/phnom-penh-coverage';
 import { getImpactStats, getPage, getPrograms, getStories } from '~/lib/content';
-import { countsUp } from '~/lib/content/stats';
-import { langAttr, localizePath, pick } from '~/lib/i18n/utils';
+import { formatNumber, langAttr, localizePath, pick, t, tLang } from '~/lib/i18n/utils';
 import { resolveSeo } from '~/lib/seo';
 import { programRow, statItem, storyCard, tStrict } from '~/lib/skeleton-content';
 import BaseLayout from '~/layouts/BaseLayout.astro';
@@ -57,10 +58,34 @@ const splitSince = (item: ReturnType<typeof statItem>) => {
 
 const statItems = [...stats]
   .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-  .flatMap((stat) => {
+  .flatMap((raw) => {
+    const stat =
+      raw.value === 14
+        ? {
+            ...raw,
+            value: 5,
+            displayValue: '5',
+            label: { en: 'Districts of Phnom Penh', km: 'ខណ្ឌនៃរាជធានីភ្នំពេញ' },
+          }
+        : raw.value === 105
+          ? {
+              ...raw,
+              value: 25,
+              displayValue: '25',
+              label: { en: 'Communes reached', km: 'សង្កាត់ដែលបានទៅដល់' },
+            }
+          : raw;
     const item = splitSince(statItem(stat, lang));
-    return item.value ? [{ ...item, countTo: countsUp(stat) ? stat.value : null }] : [];
+    return item.value
+      ? [{ ...item, amount: stat.value }]
+      : [];
   });
+
+const districts = statItems.find((stat) => stat.amount === 5);
+const communes = statItems.find((stat) => stat.amount === 25);
+const since = statItems.find((stat) => stat.amount === 2007);
+const families = statItems.find((stat) => ![districts, communes, since].includes(stat));
+const familyCount = families?.amount ? formatNumber(families.amount, lang) : null;
 
 const programItems = programs.map((program, index) => programRow(program, index, lang));
 ---
@@ -73,68 +98,61 @@ const programItems = programs.map((program, index) => programRow(program, index,
   noindex={seo.noindex}
 >
   <PageSolo
-    full
-    class="pg-solo--impact"
     lang={lang}
     title={heading}
     titleLang={langAttr(title)}
-    intro={introText}
-    introLang={langAttr(intro)}
     trail={[{ label: heading }]}
-  />
+  >
+    {since && familyCount && districts && communes && (
+      <p slot="aside" class="pg-solo__lead impact__story">
+        {lang === 'km' ? (
+          <>តាំងពីឆ្នាំ <b>{since.value}</b> យើងបានធ្វើការជាមួយគ្រួសារនៅរាជធានីភ្នំពេញ។ បច្ចុប្បន្ន គ្រួសារប្រមាណ <b>{familyCount}</b> ទទួលបានការគាំទ្រ ក្នុង <b>{communes.value} សង្កាត់</b> នៃ <b>{districts.value} ខណ្ឌ</b>។</>
+        ) : (
+          <>Since <b>{since.value}</b> we have worked alongside families in Phnom Penh. Today about <b>{familyCount} families</b> receive support, across <b>{communes.value} communes</b> in <b>{districts.value} districts</b>.</>
+        )}
+      </p>
+    )}
+  </PageSolo>
 
-  {
-    statItems.length > 0 && (
-      <section class="pg-section pg-section--results" id="results">
-        <div class="pg-wrap">
-          <SectionHead heading={tStrict(lang, 'ourImpact')} />
-          <div class="pg-results">
-            <div class="pg-results__content">
-              <ul class="pg-results__grid">
-                {statItems.map((stat) => (
-                  <li class="pg-results__stat">
-                    <span class="pg-results__value">
-                      {stat.prefix && (
-                        <span class="pg-results__prefix" lang={stat.prefixLang}>
-                          {stat.prefix}
-                        </span>
-                      )}
-                      <b>
-                        {stat.countTo !== null ? (
-                          <span data-count-to={stat.countTo} data-count-once>
-                            {stat.value}
-                          </span>
-                        ) : (
-                          stat.value
-                        )}
-                        {stat.suffix && <small>{stat.suffix}</small>}
-                      </b>
-                    </span>
-                    {stat.context && (
-                      <span class="pg-results__context" lang={stat.contextLang}>
-                        ({stat.context})
-                      </span>
-                    )}
-                    {stat.label && (
-                      <span class="pg-results__label" lang={stat.labelLang}>
-                        {stat.label}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-              <a href={localizePath('/reports', lang)} class="pg-link pg-results__link">
-                {tStrict(lang, 'seeReports')}
-              </a>
-            </div>
-            <div class="pg-results__map">
-              <img src="/maps/cambodia-phnom-penh.svg" alt="" width="1000" height="896" />
-            </div>
-          </div>
-        </div>
-      </section>
-    )
-  }
+  <section class="impact pg-wrap" aria-labelledby="coverage-heading">
+    <div class="impact__map">
+      <img
+        src="/maps/phnom-penh-sko.svg?v=3"
+        alt={t(lang, 'mapCoverageBody')}
+        width="1050"
+        height="860"
+        fetchpriority="high"
+        draggable="false"
+      />
+      <div class="impact__legend" aria-hidden="true">
+        <span class="impact__legend-item">
+          <span class="impact__swatch impact__swatch--target"></span>
+          <span lang={tLang(lang, 'mapLegendTarget')}>{t(lang, 'mapLegendTarget')}</span>
+        </span>
+        <span class="impact__legend-item">
+          <span class="impact__swatch impact__swatch--active"></span>
+          <span lang={tLang(lang, 'mapLegendActive')}>{t(lang, 'mapLegendActive')}</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="impact__text">
+      <h2 id="coverage-heading" class="sr-only" lang={tLang(lang, 'mapWhereWorkHeading')}>
+        {t(lang, 'mapWhereWorkHeading')}
+      </h2>
+      <ul class="coverage">
+        {PHNOM_PENH_DISTRICTS.map((district) => (
+          <li>
+            <h3>{lang === 'km' ? `${district.km} (${district.en})` : district.en}</h3>
+            <p lang="en">{district.activeCommunes.join(', ')}</p>
+          </li>
+        ))}
+      </ul>
+      <a href={localizePath('/reports', lang)} class="pg-link impact__reports">
+        {tStrict(lang, 'seeReports')}
+      </a>
+    </div>
+  </section>
 
   <SectionedBody lang={lang} body={page?.body} pairLeadWithPhotos />
 
@@ -154,10 +172,9 @@ const programItems = programs.map((program, index) => programRow(program, index,
                     <a href={item.href}>{item.title}</a>
                   </h3>
                   {item.body && <p lang={item.bodyLang}>{item.body}</p>}
-                  <span class="pg-link pg-card__link" style="margin-top:auto" aria-hidden="true">
-                    {tStrict(lang, 'learnMore')}
-                    <span aria-hidden="true">→</span>
-                  </span>
+                  <a href={item.href} class="pg-link pg-card__link" style="margin-top:auto" tabindex="-1" aria-hidden="true">
+                    {t(lang, 'readMore')}
+                  </a>
                 </div>
               </article>
             ))}
@@ -196,10 +213,3 @@ const programItems = programs.map((program, index) => programRow(program, index,
     )
   }
 </BaseLayout>
-
-<script>
-  import { countUpOnEntry } from '~/lib/count-up';
-  import { onPageLoad } from '~/lib/page-load';
-
-  onPageLoad(() => countUpOnEntry());
-</script>

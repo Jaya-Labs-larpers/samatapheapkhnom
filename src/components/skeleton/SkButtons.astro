@@ -16,7 +16,7 @@ const { primary = 'Button label', secondary, href = '/contact', actions } = Astr
     actions.length > 0 && (
       <div class="sk-actions">
         {actions.map((action) => (
-          <a href={action.href} class:list={['sk-btn', action.outline && 'sk-btn--outline']}>
+          <a href={action.href} class:list={['sk-btn', action.outline ? 'sk-btn--outline' : 'btn-lighten']}>
             {action.label}
           </a>
         ))}

@@ -1,5 +1,6 @@
 ---
 import '~/styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 
 import { htmlLang, type Locale } from '~/lib/i18n/config';
 import { parsePath, t } from '~/lib/i18n/utils';
@@ -112,46 +113,21 @@ const preloadLogo =
     </style>
     <script is:inline>
       (() => {
-        const KEY = 'sko-menu-return';
         const root = document.documentElement;
+        const conn = navigator.connection;
+        const type = conn && conn.effectiveType;
+        const slow =
+          Boolean(conn && conn.saveData) ||
+          type === 'slow-2g' ||
+          type === '2g' ||
+          type === '3g' ||
+          (!type && typeof conn?.downlink === 'number' && conn.downlink > 0 && conn.downlink < 1.5);
+        root.dataset.connection = conn && conn.saveData ? 'save-data' : slow ? 'slow' : 'fast';
         // Low-end devices (data-lite) skip effects that cost every scroll frame.
         const cores = navigator.hardwareConcurrency || 8;
         const memory = navigator.deviceMemory || 8;
-        const saveData = navigator.connection && navigator.connection.saveData;
-        if (saveData || cores <= 2 || memory <= 2 || (cores <= 4 && memory <= 4))
+        if ((conn && conn.saveData) || cores <= 2 || memory <= 2 || (cores <= 4 && memory <= 4))
           root.setAttribute('data-lite', '');
-        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const consume = () => {
-          try {
-            const ts = Number(sessionStorage.getItem(KEY) || 0);
-            sessionStorage.removeItem(KEY);
-            return !reduced && ts > 0 && Date.now() - ts < 5000;
-          } catch {
-            return false;
-          }
-        };
-        if ('onpagereveal' in window) {
-          window.addEventListener('pagereveal', (event) => {
-            if (!consume() || !event.viewTransition) return;
-            root.setAttribute('data-menu-return', '');
-            event.viewTransition.finished.finally(() => root.removeAttribute('data-menu-return'));
-          });
-        } else if (consume()) {
-          root.setAttribute('data-menu-return-fallback', 'hold');
-          const lift = () => {
-            requestAnimationFrame(() =>
-              requestAnimationFrame(() => {
-                root.setAttribute('data-menu-return-fallback', 'lift');
-                setTimeout(() => root.removeAttribute('data-menu-return-fallback'), 520);
-              }),
-            );
-          };
-          if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', lift, { once: true });
-          } else {
-            lift();
-          }
-        }
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -177,9 +153,10 @@ const preloadLogo =
       ))
     }
     {hasSanity && <link rel="dns-prefetch" href="https://cdn.sanity.io" />}
+    <slot name="head" />
     <link rel="preload" as="image" type="image/svg+xml" href={preloadLogo} fetchpriority="low" />
+    <ClientRouter />
     <script is:inline type="speculationrules" set:html={speculationRules} />
-    <link rel="expect" href="#main" blocking="render" />
     <SeoHead
       lang={lang}
       pathname={pathname}
@@ -243,33 +220,6 @@ const preloadLogo =
           }),
         );
       });
-
-      if (!HTMLScriptElement.supports?.('speculationrules')) {
-        const prefetched = new Set<string>();
-        const canPrefetch = () => {
-          const connection = (
-            navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
-          ).connection;
-          if (connection?.saveData) return false;
-          return !connection?.effectiveType || !/^(slow-)?2g$/.test(connection.effectiveType);
-        };
-        const onIntent = (event: Event) => {
-          if (!canPrefetch()) return;
-          const anchor = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]');
-          if (!anchor || anchor.target || anchor.hasAttribute('download')) return;
-          if (anchor.origin !== location.origin || anchor.pathname === location.pathname) return;
-          if (anchor.pathname.startsWith('/api/') || prefetched.has(anchor.href)) return;
-          prefetched.add(anchor.href);
-          const link = document.createElement('link');
-          link.rel = 'prefetch';
-          link.as = 'document';
-          link.href = anchor.href;
-          document.head.append(link);
-        };
-        document.addEventListener('pointerenter', onIntent, { capture: true, passive: true });
-        document.addEventListener('touchstart', onIntent, { passive: true });
-        document.addEventListener('focusin', onIntent, { passive: true });
-      }
 
       const token = document.body.dataset.cfToken;
       if (token) {

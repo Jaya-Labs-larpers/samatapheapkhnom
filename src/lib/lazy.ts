@@ -130,4 +130,34 @@ export function revealWhenLoaded(root: ParentNode = document): void {
     image.addEventListener('load', reveal, { once: true });
     image.addEventListener('error', reveal, { once: true });
   }
+
+  const reduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const touch =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(pointer: coarse)').matches;
+  const lite =
+    typeof document !== 'undefined' &&
+    (document.documentElement?.hasAttribute?.('data-lite') ||
+      document.documentElement?.dataset?.connection === 'slow' ||
+      document.documentElement?.dataset?.connection === 'save-data');
+  if (reduced || touch || lite) return;
+
+  for (const image of Array.from(root.querySelectorAll<HTMLImageElement>('img[loading="lazy"]'))) {
+    if (typeof image.closest !== 'function' || image.closest('[data-blur-up]')) continue;
+    if (image.dataset.lazy || image.dataset.lazySrc) continue;
+    const src = image.getAttribute('src') ?? '';
+    if (!src || src.endsWith('.svg')) continue;
+    if (image.complete && image.naturalWidth > 0) continue;
+    image.dataset.imgFade = 'pending';
+    const done = () => {
+      image.dataset.imgFade = 'loaded';
+      setTimeout(() => {
+        if (image.dataset.imgFade === 'loaded') delete image.dataset.imgFade;
+      }, 320);
+    };
+    image.addEventListener('load', done, { once: true });
+    image.addEventListener('error', done, { once: true });
+  }
 }

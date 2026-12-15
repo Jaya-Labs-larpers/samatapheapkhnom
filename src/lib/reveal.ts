@@ -1,40 +1,37 @@
 /**
- * Content rises into place as it comes into view, once.
+ * Subtle, unhurried content arrival on both desktop and mobile, once per box.
  *
- * A box is only ever set aside while it is fully below the bottom edge of the
- * window, so the visitor never watches one disappear. Boxes already in view
- * at load are left alone. Phones animate only the boxes that opt in with
- * data-reveal-mobile. Without IntersectionObserver, or under reduced motion,
- * nothing is touched at all.
+ * Only boxes below the initial viewport are queued, so nothing already visible
+ * ever flashes out. Skips automatically under reduced motion, low-end devices
+ * (data-lite), slow/save-data connections, or without IntersectionObserver.
  */
 
 /** Must match --reveal-move in global.css. */
-export const REVEAL_MS = 560;
-/** Boxes arriving together are staggered by this much, up to STAGGER_CAP of them. */
-export const STAGGER_MS = 90;
+export const REVEAL_MS = 480;
+/** Boxes arriving together stagger softly, up to STAGGER_CAP of them. */
+export const STAGGER_MS = 70;
 const STAGGER_CAP = 4;
-const PHONE = '(width < 62rem)';
 const TARGETS = '.reveal';
 
 interface Options {
   root?: ParentNode;
   viewportHeight?: number;
   reducedMotion?: boolean;
-  phone?: boolean;
+  lite?: boolean;
 }
 
 export function revealOnEntry({
   root = document,
   viewportHeight = window.innerHeight,
   reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  phone = window.matchMedia(PHONE).matches,
+  lite = document.documentElement?.hasAttribute?.('data-lite') ||
+    document.documentElement?.dataset?.connection === 'slow' ||
+    document.documentElement?.dataset?.connection === 'save-data',
 }: Options = {}): void {
-  if (reducedMotion || typeof IntersectionObserver !== 'function') return;
+  if (reducedMotion || lite || typeof IntersectionObserver !== 'function') return;
 
   const boxes = Array.from(root.querySelectorAll<HTMLElement>(TARGETS)).filter(
-    (box) =>
-      (!phone || box.dataset.revealMobile === 'true') &&
-      !box.parentElement?.closest(TARGETS),
+    (box) => !box.parentElement?.closest(TARGETS),
   );
   if (boxes.length === 0) return;
 
@@ -63,9 +60,7 @@ export function revealOnEntry({
         );
       });
     },
-    // Starts once a box is properly on screen, not while it is still hidden
-    // behind the bottom edge, so the visitor actually sees it arrive.
-    { rootMargin: '0px 0px -10% 0px', threshold: 0 },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0 },
   );
 
   for (const box of boxes) {

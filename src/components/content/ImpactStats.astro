@@ -13,67 +13,109 @@ interface Props {
 }
 
 const { lang, stats, columns = 4, countUp = true } = Astro.props;
-// A lead-in ("Nearly") sits on its own line above the figure; when one card
-// has it, every card keeps that line so the figures stay level across the row.
-const hasPrefix = stats.some((stat) => pick(stat.prefix, lang).value);
+
+function cardCopy(stat: ImpactStat) {
+  const prefix = pick(stat.prefix, lang);
+  const label = pick(stat.label, lang);
+  const context = pick(stat.context, lang);
+  const display =
+    stat.displayValue ?? (typeof stat.value === 'number' ? formatNumber(stat.value, lang) : '');
+  const labelText = label.value ?? '';
+
+  if (prefix.value) {
+    return {
+      top: prefix.value,
+      topLang: prefix.isFallback ? prefix.lang : undefined,
+      bottom: labelText,
+      bottomLang: label.isFallback ? label.lang : undefined,
+      display,
+    };
+  }
+
+  if (stat.value === 2007 || /\bsince$/i.test(labelText) || labelText.endsWith('តាំងពីឆ្នាំ')) {
+    return {
+      top: labelText,
+      topLang: label.isFallback ? label.lang : undefined,
+      bottom:
+        lang === 'km'
+          ? 'ក្រសួងមហាផ្ទៃ លេខ ៤៥៧'
+          : 'MOI Permit No. 457',
+      bottomLang: undefined,
+      display,
+    };
+  }
+
+  if (stat.value === 5 || stat.value === 14 || /khan|district|commune/i.test(labelText)) {
+    const isDistrict = stat.value === 5 || stat.value === 14 || /khan/i.test(labelText);
+    if (isDistrict) {
+      return {
+        top: lang === 'km' ? 'យើងបានធ្វើការទូទាំង' : 'We have worked in',
+        topLang: undefined,
+        bottom: lang === 'km' ? 'ខណ្ឌនៃរាជធានីភ្នំពេញ' : 'Districts of Phnom Penh',
+        bottomLang: undefined,
+        display: formatNumber(5, lang),
+        countTo: 5,
+      };
+    }
+  }
+
+  if (stat.value === 25 || stat.value === 105 || /sangkat/i.test(labelText)) {
+    return {
+      top: lang === 'km' ? 'យើងបានទៅដល់' : 'We have reached',
+      topLang: undefined,
+      bottom: lang === 'km' ? 'សង្កាត់ទូទាំងរាជធានី' : 'Communes across the capital',
+      bottomLang: undefined,
+      display: formatNumber(25, lang),
+      countTo: 25,
+    };
+  }
+
+  if (stat.value === 2000 || /families/i.test(labelText) || labelText.includes('គ្រួសារ')) {
+    return {
+      top: lang === 'km' ? 'គាំទ្រដល់' : 'Supporting',
+      topLang: undefined,
+      bottom: lang === 'km' ? 'គ្រួសារទទួលបានសេវាគាំទ្រ' : 'Families with support services',
+      bottomLang: undefined,
+      display,
+    };
+  }
+
+  return {
+    top: context.value ?? '',
+    topLang: context.isFallback ? context.lang : undefined,
+    bottom: labelText,
+    bottomLang: label.isFallback ? label.lang : undefined,
+    display,
+  };
+}
 ---
 
 {
   stats.length > 0 && (
-    <div
-      class:list={[
-        'reveal grid auto-rows-fr gap-x-4 gap-y-8 sm:gap-x-8 sm:gap-y-10',
-        'grid-cols-2',
-        columns === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
-      ]}
-    >
+    <div class:list={['reveal impact-stats', columns === 3 ? 'impact-stats--3' : 'impact-stats--4']}>
       {stats.map((stat) => {
-        const label = pick(stat.label, lang);
-        const context = pick(stat.context, lang);
-        const prefix = pick(stat.prefix, lang);
         const suffix = pick(stat.suffix, lang);
-        const display =
-          stat.displayValue ??
-          (typeof stat.value === 'number' ? formatNumber(stat.value, lang) : '');
-        const labelText = label.value ?? '';
-        const longLabel = labelText.length > 35;
+        const copy = cardCopy(stat);
         return (
-          <div class="flex min-w-0 flex-col pt-5 sm:pt-6">
-            {hasPrefix && (
-              <span
-                class="mb-1.5 block h-6 truncate text-[15px] leading-6 font-semibold text-[color:var(--color-blue-700)]"
-                lang={prefix.isFallback ? prefix.lang : undefined}
-              >
-                {prefix.value}
+          <div class="impact-stats__card">
+            {copy.top && (
+              <span class="impact-stats__top" lang={copy.topLang}>
+                {copy.top}
               </span>
             )}
-            <b class="block text-[length:clamp(2.75rem,1rem+5.2vw,5.25rem)] leading-none font-semibold tracking-[-0.035em] text-[color:var(--color-ink-900)] tabular-nums">
+            <b class="impact-stats__number">
               {countUp && countsUp(stat) ? (
-                <span class="leading-none" data-count-to={stat.value} data-count-once>
-                  {display}
+                <span class="leading-none" data-count-to={copy.countTo ?? stat.value} data-count-once>
+                  {copy.display}
                 </span>
               ) : (
-                display
+                copy.display
               )}
               {suffix.value && <span class="text-[0.6em] leading-none">{suffix.value}</span>}
             </b>
-            <span
-              class:list={[
-                'stat-label mt-2.5 block leading-[1.35] font-medium text-[color:var(--color-ink-900)] sm:mt-4 sm:max-w-none sm:text-[17px] sm:tracking-normal',
-                longLabel
-                  ? ['stat-label--long text-[12.5px]', label.lang !== 'km' && 'tracking-[-0.02em]']
-                  : 'stat-label--short mx-auto max-w-[9.5em] text-[14px] text-balance',
-              ]}
-              lang={label.isFallback ? label.lang : undefined}
-            >
-              {label.value}
-            </span>
-            {context.value && (
-              <span
-                class="mt-1.5 hidden text-[13px] leading-[1.5] text-[color:var(--color-ink-400)] sm:block"
-                lang={context.isFallback ? context.lang : undefined}
-              >
-                {context.value}
+            {copy.bottom && (
+              <span class="impact-stats__bottom" lang={copy.bottomLang}>
+                {copy.bottom}
               </span>
             )}
           </div>
@@ -88,3 +130,61 @@ const hasPrefix = stats.some((stat) => pick(stat.prefix, lang).value);
   import { onPageLoad } from '~/lib/page-load';
   onPageLoad(() => countUpOnEntry());
 </script>
+
+<style>
+  .impact-stats {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .impact-stats__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-width: 0;
+    padding: clamp(1.75rem, 3vw, 2.25rem) 1.25rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    text-align: center;
+  }
+  .impact-stats__top,
+  .impact-stats__bottom {
+    display: block;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    font-weight: 500;
+    color: var(--color-ink-700);
+    text-wrap: balance;
+  }
+  .impact-stats__number {
+    display: block;
+    margin-block: 0.125rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 1.5rem + 2.2vw, 3.25rem);
+    line-height: 1.05;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-blue-700);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 40rem) {
+    .impact-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .impact-stats--4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .impact-stats--3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

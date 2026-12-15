@@ -210,17 +210,17 @@ export const impactStats: ImpactStat[] = [
   },
   {
     _id: 'stat-khans',
-    value: 14,
-    displayValue: '14',
-    label: { en: 'Khans of Phnom Penh', km: 'ខណ្ឌនៃរាជធានីភ្នំពេញ' },
+    value: 5,
+    displayValue: '5',
+    label: { en: 'Districts of Phnom Penh', km: 'ខណ្ឌនៃរាជធានីភ្នំពេញ' },
     countUp: true,
     order: 2,
   },
   {
     _id: 'stat-sangkats',
-    value: 105,
-    displayValue: '105',
-    label: { en: 'Sangkats reached', km: 'សង្កាត់ដែលបានទៅដល់' },
+    value: 25,
+    displayValue: '25',
+    label: { en: 'Communes reached', km: 'សង្កាត់ដែលបានទៅដល់' },
     context: {
       en: 'Urban poor communities across the capital',
       km: 'សហគមន៍ក្រីក្រតាមទីក្រុងទូទាំងរាជធានី',

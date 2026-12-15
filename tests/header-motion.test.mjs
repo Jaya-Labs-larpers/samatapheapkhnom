@@ -25,13 +25,19 @@ function fakeHeader() {
   };
 }
 
-function load({ y = 0, heroHeight = 800, selector: heroSelector = '[data-home-hero]' } = {}) {
+function load({
+  y = 0,
+  heroHeight = 800,
+  selector: heroSelector = '[data-home-hero]',
+  zones = [],
+} = {}) {
   const header = fakeHeader();
   const listeners = {};
   const context = {
     exports: {},
     window: {
       scrollY: y,
+      innerHeight: 800,
       addEventListener: (type, fn, options) => {
         (listeners[type] ??= new Map()).set(fn, options);
       },
@@ -45,6 +51,15 @@ function load({ y = 0, heroHeight = 800, selector: heroSelector = '[data-home-he
           getBoundingClientRect: () => ({ bottom: heroHeight - context.window.scrollY }),
         };
       },
+      querySelectorAll: () =>
+        zones.map((zone) => ({
+          tagName: zone.tagName ?? 'SECTION',
+          getBoundingClientRect: () => ({
+            top: zone.top - context.window.scrollY,
+            bottom: zone.top + zone.height - context.window.scrollY,
+            height: zone.height,
+          }),
+        })),
     },
   };
   vm.runInNewContext(compiled, context);
@@ -117,4 +132,24 @@ test('a navy subpage hero does not make the bar see-through', () => {
   const { motion, header } = load({ heroHeight: 500, selector: '#main > [data-hero-dark]' });
   motion.initHeaderMotion();
   assert.equal(header.attrs.has('data-solid'), true);
+});
+
+test('stays sticky while scrolling normal sections and hides only over map and footer areas', () => {
+  const { motion, header, scrollTo } = load({
+    zones: [
+      { tagName: 'SECTION', top: 1200, height: 600 },
+      { tagName: 'FOOTER', top: 2400, height: 500 },
+    ],
+  });
+  motion.initHeaderMotion();
+  scrollTo(500);
+  assert.equal(header.attrs.has('data-hidden'), false);
+  scrollTo(1150);
+  assert.equal(header.attrs.has('data-hidden'), true);
+  scrollTo(1850);
+  assert.equal(header.attrs.has('data-hidden'), false);
+  scrollTo(2100);
+  assert.equal(header.attrs.has('data-hidden'), true);
+  header.listeners.focusin();
+  assert.equal(header.attrs.has('data-hidden'), false);
 });

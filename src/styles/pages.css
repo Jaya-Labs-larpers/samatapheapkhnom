@@ -72,26 +72,48 @@
   }
 
   .pg-link {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    padding: 0 0 5px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-family: var(--font-sans);
     font-size: 0.9375rem;
-    font-weight: 600;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+    color: var(--color-ink-700);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 180ms ease-out;
+  }
+  .pg-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: rgb(14 21 51 / 0.34);
+    transition:
+      background-color 180ms ease-out,
+      box-shadow 180ms ease-out;
+  }
+  .pg-link:lang(km) {
+    font-family: var(--font-khmer);
+    letter-spacing: normal;
+  }
+  .pg-link:hover,
+  .pg-link:focus-visible {
     color: var(--color-blue-700);
     text-decoration: none;
-    text-underline-offset: 4px;
-    transition: color var(--duration-fast) var(--ease-out-soft);
   }
-  .pg-link span[aria-hidden='true'] {
-    transition: transform var(--duration-fast) var(--ease-out-soft);
-  }
-  .pg-link:hover {
-    color: var(--color-blue-800);
-    text-decoration: underline;
-    text-decoration-color: var(--color-blue-200);
-  }
-  .pg-link:hover span[aria-hidden='true'] {
-    transform: translateX(3px);
+  .pg-link:hover::after,
+  .pg-link:focus-visible::after {
+    background: var(--color-blue-600);
+    box-shadow: 0 0 8px rgb(74 107 219 / 0.45);
   }
 
   /* --- Split hero -------------------------------------------------------- */
@@ -115,7 +137,7 @@
     flex-direction: column;
     justify-content: center;
     box-sizing: border-box;
-    padding-block: clamp(3rem, 5.5vw, 5rem) clamp(3rem, 5vw, 4.75rem);
+    padding-block: clamp(2rem, 3vw, 3rem);
     padding-inline-end: var(--gutter-right);
     padding-inline-start: max(
       var(--gutter-left),
@@ -131,12 +153,25 @@
     max-width: 18ch;
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(2.5rem, 1.35rem + 3.4vw, 4.5rem);
-    line-height: 1.02;
+    font-size: clamp(2rem, 1.3rem + 1.7vw, 3rem);
+    line-height: 1.1;
     letter-spacing: -0.025em;
     font-weight: 500;
     color: #000;
     text-wrap: balance;
+  }
+  .pg-solo__title {
+    max-width: none;
+  }
+  :is(.pg-hero__title, .pg-solo__title).is-long {
+    max-width: 24ch;
+    font-size: clamp(1.75rem, 1.25rem + 1.1vw, 2.25rem);
+    line-height: 1.18;
+  }
+  .pg-solo__title.is-long {
+    max-width: none;
+    font-size: clamp(1.5rem, 1.05rem + 1vw, 2rem);
+    line-height: 1.15;
   }
   .pg-solo__eyebrow + .pg-solo__title {
     margin-top: 0.625rem;
@@ -218,8 +253,15 @@
   .pg-solo-wrap {
     background: var(--color-canvas);
   }
+  /* One height for every text header: long copy gets smaller type, not a taller
+     band. min-height rather than height, so nothing is ever clipped. */
   .pg-solo {
-    padding-block: clamp(2.25rem, 4vw, 3.75rem) clamp(2.75rem, 4.5vw, 4.25rem);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 14rem;
+    padding-block: 1.25rem;
     background:
       radial-gradient(
         ellipse 45% 55% at 92% 100%,
@@ -244,7 +286,18 @@
     margin-top: 0;
     max-width: 48ch;
   }
+  .pg-solo__lead.is-long {
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
   @media (min-width: 56rem) {
+    .pg-solo {
+      min-height: 10rem;
+      padding-block: 0.875rem;
+    }
+    .pg-solo__lead.is-long {
+      font-size: 0.9375rem;
+    }
     .pg-solo__grid--split {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       align-items: center;
@@ -258,14 +311,6 @@
   }
   .pg-solo__lead {
     max-width: 56ch;
-  }
-  .pg-solo--impact .pg-solo__title {
-    font-weight: 700;
-    letter-spacing: -0.032em;
-    color: var(--color-blue-900);
-  }
-  .pg-solo--impact .pg-solo__title:lang(km) {
-    letter-spacing: normal;
   }
   .pg-solo__eyebrow {
     display: block;
@@ -318,6 +363,8 @@
   }
   .pg-solo__media > img,
   .pg-solo__media > .blur-up {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -357,55 +404,11 @@
     margin-top: 1.5rem;
   }
 
-  .pg-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    min-height: 2.875rem;
-    padding: 0.75rem 1.5rem;
-    border: 1px solid transparent;
-    border-radius: var(--radius-cta);
-    background: var(--color-blue-700);
-    color: #fff;
-    font-family: var(--font-sans);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    line-height: 1.2;
-    text-decoration: none;
-    white-space: nowrap;
-    max-width: 100%;
-    box-sizing: border-box;
-    transition:
-      background-color 160ms ease-out,
-      border-color 160ms ease-out,
-      color 160ms ease-out;
-  }
   .pg-btn:lang(km) {
     font-family: var(--font-khmer);
     font-size: 0.9375rem;
     letter-spacing: normal;
   }
-  .pg-btn:hover {
-    background: var(--color-blue-800);
-  }
-
-  .pg-btn--ghost,
-  .pg-btn--outline {
-    border-color: var(--color-line);
-    background: rgb(14 21 51 / 0.05);
-    box-shadow: none;
-    color: var(--color-ink-900);
-  }
-  .pg-btn--ghost:hover,
-  .pg-btn--outline:hover {
-    border-color: var(--color-line-strong);
-    background: rgb(14 21 51 / 0.1);
-    box-shadow: none;
-    color: var(--color-ink-900);
-  }
-
   /* --- Glance bar -------------------------------------------------------- */
   .pg-glance {
     background: var(--color-surface);
@@ -473,6 +476,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
+    min-width: 0;
     overflow: hidden;
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
@@ -495,6 +499,8 @@
   .pg-card__media > img,
   .pg-card__media > .blur-up,
   .pg-card__media > .media-placeholder {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -527,6 +533,8 @@
     color: var(--color-ink-600);
   }
   .pg-card__link {
+    position: relative;
+    z-index: 2;
     margin-top: 0.5rem;
     align-self: flex-start;
   }
@@ -540,9 +548,6 @@
     }
     .pg-card:hover .pg-card__body h3 a {
       color: var(--color-blue-700);
-    }
-    .pg-card:hover .pg-link span[aria-hidden='true'] {
-      transform: translateX(3px);
     }
   }
 
@@ -610,6 +615,8 @@
   }
   .pg-row__media > img,
   .pg-row__media > .blur-up {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -913,17 +920,6 @@
     border: 1px solid var(--color-line);
     border-radius: var(--radius-xl);
     background: var(--color-surface);
-    transition:
-      border-color var(--duration-ui) var(--ease-premium),
-      transform var(--duration-ui) var(--ease-premium);
-  }
-  .pg-doc:hover {
-    border-color: var(--color-blue-200);
-    transform: translateY(-2px);
-  }
-  .pg-doc:hover .pg-dl {
-    background: var(--color-blue-700);
-    color: #fff;
   }
   .pg-doc__link {
     display: grid;
@@ -947,21 +943,6 @@
     margin-top: 0.375rem;
     font-size: 0.875rem;
     color: var(--color-ink-400);
-  }
-  .pg-dl {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.375rem;
-    border-radius: var(--radius-cta);
-    background: var(--color-blue-50);
-    color: var(--color-blue-700);
-    font-size: 0.9375rem;
-    font-weight: 600;
-    white-space: nowrap;
-    transition:
-      background-color var(--duration-fast) var(--ease-out-soft),
-      color var(--duration-fast) var(--ease-out-soft);
   }
   .pg-doc__summary {
     margin: 0;
@@ -1187,40 +1168,7 @@
     padding: 0 1.5rem 1.375rem;
   }
   .pg-acc__cta {
-    display: inline-flex;
     flex: 1 1 0;
-    align-items: center;
-    justify-content: center;
-    min-height: 2.75rem;
-    padding: 0.625rem 1.375rem;
-    border: 1px solid var(--color-blue-700);
-    border-radius: var(--radius-cta);
-    background: var(--color-blue-700);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    line-height: 1.2;
-    color: #fff;
-    text-decoration: none;
-    white-space: nowrap;
-    box-sizing: border-box;
-    transition:
-      background-color var(--duration-ui) var(--ease-premium),
-      border-color var(--duration-ui) var(--ease-premium),
-      color var(--duration-ui) var(--ease-premium);
-  }
-  .pg-acc__cta:hover {
-    background: var(--color-blue-800);
-    border-color: var(--color-blue-800);
-  }
-  .pg-acc__cta--outline {
-    background: transparent;
-    border-color: var(--color-line-strong);
-    color: var(--color-ink-900);
-  }
-  .pg-acc__cta--outline:hover {
-    background: var(--color-blue-50);
-    border-color: var(--color-blue-700);
-    color: var(--color-blue-800);
   }
   .pg-acc__cta:focus-visible {
     outline: 2px solid var(--color-blue-700);
@@ -1359,25 +1307,6 @@
     line-height: 1.55;
     color: var(--color-ink-600);
   }
-  .pg-band .pg-btn:not(.pg-btn--ghost):not(.pg-btn--outline) {
-    border-color: transparent;
-    background: var(--color-blue-700);
-    color: #fff;
-  }
-  .pg-band .pg-btn:not(.pg-btn--ghost):not(.pg-btn--outline):hover {
-    background: var(--color-blue-800);
-    color: #fff;
-  }
-  .pg-band .pg-btn--outline {
-    border-color: var(--color-line-strong);
-    background: #fff;
-    color: var(--color-ink-900);
-  }
-  .pg-band .pg-btn--outline:hover {
-    border-color: var(--color-line-strong);
-    background: var(--color-surface-subtle);
-    color: var(--color-ink-900);
-  }
   .pg-band__actions {
     display: flex;
     flex-wrap: wrap;
@@ -1437,158 +1366,161 @@
     margin-bottom: 0;
   }
 
-  .pg-section--results .pg-head {
-    margin-block-end: clamp(1.5rem, 2.5vw, 2.25rem);
-  }
-  .pg-section--results .pg-h2 {
-    font-weight: 700;
-    letter-spacing: -0.028em;
-    color: var(--color-blue-900);
-  }
-  .pg-section--results .pg-h2:lang(km) {
-    letter-spacing: normal;
-  }
-  .pg-results {
+  /* Full width in the SVG's own ground, so the file has no visible edge. */
+  .impact {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: clamp(2.25rem, 4vw, 3.25rem);
+    background: #f3f6fa;
+    border-top: 1px solid var(--color-line-subtle);
+    box-shadow: 0 0 0 100vmax #f3f6fa;
+    clip-path: inset(0 -100vmax);
+  }
+  .impact__map {
+    container-type: size;
+    position: relative;
+    height: min(100vw, 27rem);
+    margin-inline: calc(-1 * var(--gutter-left)) calc(-1 * var(--gutter-right));
+    overflow: hidden;
+  }
+  /* Centres the city, not the file: its borders sit left of the SVG's middle.
+     The mask hides where the file's own ground ends. */
+  .impact__map img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(118cqh, 118cqw);
+    max-width: none;
+    height: auto;
+    translate: -43% -50%;
+    user-select: none;
+    mask-image:
+      linear-gradient(to right, transparent, #000 3%, #000 88%, transparent),
+      linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
+    mask-composite: intersect;
+  }
+  .impact__legend {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 50%;
+    translate: -50% 0;
+    display: inline-flex;
+    flex-wrap: nowrap;
     align-items: center;
+    gap: 1.125rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-ink-600);
+    white-space: nowrap;
   }
-  .pg-results__content {
-    container: results-stats / inline-size;
-    min-inline-size: 0;
+  .impact__legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
   }
-  .pg-results__grid {
+  .impact__swatch {
+    width: 0.6875rem;
+    height: 0.6875rem;
+    border-radius: 0.15rem;
+    flex-shrink: 0;
+  }
+  .impact__swatch--target {
+    background: #cfe6fb;
+    border: 1px solid #8cbde8;
+  }
+  .impact__swatch--active {
+    background: #95ccf6;
+    border: 1px solid #4a8fd0;
+  }
+  .impact__text {
+    min-width: 0;
+    padding-block: 1.25rem 2.5rem;
+  }
+  .impact__story b {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-blue-700);
+    white-space: nowrap;
+  }
+  .coverage {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.75rem;
-    margin: 0;
+    gap: 1rem;
+    max-width: none;
+    margin: 0 0 1.5rem;
     padding: 0;
     list-style: none;
   }
-  .pg-results__stat {
-    position: relative;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: baseline;
-    column-gap: 0.625rem;
-    row-gap: 0.5rem;
-    min-inline-size: 0;
-    padding-block-start: 1.625rem;
-  }
-  .pg-results__value {
-    position: relative;
-    grid-column: 1;
-    grid-row: 1;
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.35rem 0.625rem;
-    margin-block-end: 0;
-  }
-  .pg-results__prefix {
-    position: absolute;
-    bottom: calc(100% + 0.25rem);
-    left: 0;
-    font-size: clamp(0.8125rem, 0.78rem + 0.2vw, 0.9375rem);
+  .coverage h3 {
+    margin: 0 0 0.1rem;
+    font-size: clamp(1.1875rem, 1rem + 0.6vw, 1.4375rem);
     font-weight: 600;
-    line-height: 1.2;
-    color: var(--color-ink-400);
-    white-space: nowrap;
-  }
-  .pg-results__value b {
-    font-family: var(--font-display);
-    font-size: clamp(2.75rem, 1.75rem + 3.4vw, 5.25rem);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-blue-700);
-  }
-  .pg-results__value b small {
-    margin-inline-start: 0.125rem;
-    font-size: 0.5em;
-    font-weight: 600;
-    letter-spacing: 0;
-    color: inherit;
-  }
-  .pg-results__label {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.375rem);
-    font-weight: 600;
-    line-height: 1.35;
+    line-height: 1.22;
+    letter-spacing: -0.015em;
     color: var(--color-ink-900);
   }
-  .pg-results__context {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: center;
-    margin-block-start: 0;
-    max-inline-size: 26ch;
-    font-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.875rem);
-    font-weight: 400;
-    line-height: 1.35;
+  .coverage p {
+    margin: 0;
+    font-size: clamp(0.9375rem, 0.875rem + 0.25vw, 1.0625rem);
+    line-height: 1.45;
     color: var(--color-ink-400);
   }
-  @container results-stats (inline-size >= 26rem) {
-    .pg-results__grid {
+  .impact__reports {
+    padding-bottom: 0;
+    font-size: clamp(1rem, 0.925rem + 0.25vw, 1.125rem);
+    font-weight: 600;
+    color: var(--color-blue-700);
+  }
+  .impact__reports::after {
+    content: none;
+  }
+  .impact__reports:hover,
+  .impact__reports:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  /* Title band, then columns that line up with it, all on the first screen. */
+  @media (width >= 64rem) {
+    .impact {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: clamp(1.75rem, 2.6vw, 2.5rem) clamp(1.5rem, 2.5vw, 2.5rem);
-      align-items: start;
+      column-gap: clamp(2rem, 4vw, 4.5rem);
+      align-items: center;
     }
-    .pg-results__stat {
-      grid-template-columns: minmax(0, 1fr);
-      row-gap: 0.5rem;
-    }
-    .pg-results__value {
+    .impact__text {
       grid-column: 1;
       grid-row: 1;
+      padding-block: 1.25rem;
     }
-    .pg-results__label {
-      grid-column: 1;
-      grid-row: 2;
+    .impact__map {
+      grid-column: 2;
+      grid-row: 1;
+      height: calc(100svh - var(--header-h) - 13rem);
+      min-height: max(22rem, calc(100svh - var(--header-h) - 10rem));
+      /* Out to the screen edge, so the map is never cut mid-river. The 1rem
+         leaves room for a scrollbar, which 100vw counts. */
+      margin-inline: 0
+        calc(
+          -1 *
+            (var(--gutter-right) + max(0px, (100vw - var(--container-page)) / 2 - 1rem))
+        );
     }
-    .pg-results__context {
-      grid-column: 1;
-      grid-row: 3;
-      align-self: start;
-      max-inline-size: 32ch;
+    .impact__map img {
+      left: 0;
+      width: min(114cqh, 110cqw);
+      translate: -2% -50%;
+    }
+    .impact__legend {
+      bottom: 1.35rem;
+      left: auto;
+      right: calc(
+        var(--gutter-right) + max(0px, (100vw - var(--container-page)) / 2 - 1rem)
+      );
+      translate: 0 0;
     }
   }
-  .pg-results__link {
-    margin-block-start: clamp(1.5rem, 2.2vw, 2.25rem);
-    font-size: 1.0625rem;
-  }
-  .pg-results__map {
-    display: grid;
-    place-items: center;
-    min-inline-size: 0;
-  }
-  .pg-results__map img {
-    display: block;
-    inline-size: 100%;
-    max-inline-size: 24rem;
-    block-size: auto;
-    aspect-ratio: 1000 / 896;
-    margin-inline: auto;
-  }
-  :lang(km) .pg-results__value b {
-    letter-spacing: normal;
-  }
-  :lang(km) .pg-results__label {
-    line-height: 1.65;
-  }
-  :lang(km) .pg-results__context {
-    line-height: 1.75;
-  }
-  @media (min-width: 64rem) {
-    .pg-results {
-      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-      gap: clamp(2.5rem, 4vw, 4.25rem);
-    }
-    .pg-results__map img {
-      max-inline-size: 42rem;
+
+  @media (width >= 64rem) and (height < 48rem) {
+    .coverage {
+      gap: 0.5rem;
+      margin-bottom: 1rem;
     }
   }
 
@@ -1605,6 +1537,7 @@
     gap: 1.75rem;
   }
   .pg-article__media {
+    position: relative;
     aspect-ratio: 16 / 9;
     overflow: hidden;
     border-radius: var(--radius-xl);
@@ -1612,6 +1545,8 @@
   }
   .pg-article__media > img,
   .pg-article__media > .blur-up {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -1695,8 +1630,12 @@
       grid-template-columns: minmax(0, 1fr);
     }
     .pg-hero__panel {
+      min-height: 23rem;
       padding-inline: var(--gutter-left) var(--gutter-right);
       padding-block: 2rem 2.5rem;
+    }
+    .pg-hero__lead {
+      font-size: 0.875rem;
     }
     .pg-hero__media {
       min-height: 0;
@@ -2239,8 +2178,6 @@
   @media (prefers-reduced-motion: reduce) {
     .pg-chip,
     .pg-btn,
-    .pg-doc,
-    .pg-dl,
     .pg-card,
     .pg-card__media img,
     .pg-feature,
