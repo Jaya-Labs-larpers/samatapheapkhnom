@@ -99,26 +99,6 @@ const messageHints = {
           </div>
 
           <div class="form-field">
-            <label class="form-label" for={`${id}-email`}>
-              {t(lang, 'formEmail')}
-            </label>
-            <div class="form-control">
-              <input
-                placeholder={t(lang, 'formEmail')}
-                class="field"
-                id={`${id}-email`}
-                name="email"
-                type="email"
-                autocomplete="email"
-                required
-                maxlength="200"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div class="form-pair">
-          <div class="form-field">
             <label class="form-label" for={`${id}-country`}>{t(lang, 'formCountry')}</label>
             <div class="form-control">
               <div class="country-picker" data-country-picker>
@@ -189,6 +169,26 @@ const messageHints = {
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-pair">
+          <div class="form-field">
+            <label class="form-label" for={`${id}-email`}>
+              {t(lang, 'formEmail')}
+            </label>
+            <div class="form-control">
+              <input
+                placeholder={t(lang, 'formEmail')}
+                class="field"
+                id={`${id}-email`}
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                maxlength="200"
+              />
             </div>
           </div>
 

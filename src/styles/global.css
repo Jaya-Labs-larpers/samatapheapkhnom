@@ -72,11 +72,18 @@
   }
 }
 
+::view-transition {
+  background: var(--color-canvas);
+}
 ::view-transition-group(root) {
   animation: none;
 }
+/* Keep the outgoing frame opaque underneath while the incoming frame fades
+   in on top: combined alpha stays 1.0 on every frame, eliminating white flashes
+   and keeping shared photos, maps and layouts completely still. */
 ::view-transition-old(root) {
-  animation: page-fade-out 110ms ease-out both;
+  animation: none;
+  opacity: 1;
   mix-blend-mode: normal;
 }
 ::view-transition-new(root) {

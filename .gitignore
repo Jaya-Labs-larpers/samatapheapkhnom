@@ -40,6 +40,8 @@ graphify-out/
 # Temporary local design/brainstorm artifacts
 .superpowers/
 redesign-handoff/
+reports/
+research_notes/
 
 # Internal to SKO and its developers; kept out of the public repository
 PRODUCT.md

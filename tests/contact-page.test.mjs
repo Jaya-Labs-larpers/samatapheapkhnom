@@ -46,7 +46,7 @@ test('the form shows both email and phone alongside country, with a dial-code to
   );
   assert.deepEqual(
     [...new Set(names)],
-    ['formType', 'name', 'email', 'country', 'phone', 'helpWith', 'message', 'company_website'],
+    ['formType', 'name', 'country', 'email', 'phone', 'helpWith', 'message', 'company_website'],
   );
   assert.doesNotMatch(form, /data-topic-fields|preferredContact|data-contact-field/);
   assert.doesNotMatch(css, /preferredContact|contact-field-slot/);
@@ -54,8 +54,8 @@ test('the form shows both email and phone alongside country, with a dial-code to
   assert.match(form, /data-phone-code>\+855</);
   const [, firstPair, secondPair] = form.split('<div class="form-pair">');
   assert.ok(firstPair && secondPair);
-  assert.match(firstPair, /name="name"[\s\S]*name="email"/);
-  assert.match(secondPair, /name="country"[\s\S]*name="phone"[\s\S]*name="helpWith"/);
+  assert.match(firstPair, /name="name"[\s\S]*name="country"/);
+  assert.match(secondPair, /name="email"[\s\S]*name="phone"[\s\S]*name="helpWith"/);
 });
 
 test('the Donate link shows only when the donate page is live', () => {

@@ -43,7 +43,6 @@ const departmentTab = (lead: TeamMember) => {
 const firstVacancy = vacancies[0] ? pick(vacancies[0].name, lang) : null;
 const volunteerTitle = firstVacancy?.value || tStrict(lang, 'teamVolunteerTitle');
 const volunteerTitleLang = firstVacancy?.isFallback ? firstVacancy.lang : undefined;
-const volunteerSub = tStrict(lang, 'teamVolunteerSub');
 const volunteerHref = localizePath('/contact?topic=volunteer', lang);
 const showTabs = columns.length > 1;
 ---
@@ -191,17 +190,11 @@ const showTabs = columns.length > 1;
 
   {
     vacancies.length > 0 && (
-      <a class="ts-join" href={volunteerHref}>
-        <span>
-          <span class="ts-join__title" lang={volunteerTitleLang}>
-            {volunteerTitle}
-          </span>
-          <span class="ts-join__sub">{volunteerSub}</span>
-        </span>
-        <span class="ts-join__arrow" aria-hidden="true">
-          &rarr;
-        </span>
-      </a>
+      <div class="ts-join">
+        <a class="pg-btn btn-lighten" href={volunteerHref} lang={volunteerTitleLang}>
+          {volunteerTitle}
+        </a>
+      </div>
     )
   }
 </div>
