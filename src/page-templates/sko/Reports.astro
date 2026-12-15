@@ -1,0 +1,81 @@
+---
+import type { Locale } from '~/lib/i18n/config';
+import { getReports } from '~/lib/content';
+import { stripInlineLinks } from '~/lib/inline-links';
+import { collectionPageJsonLd } from '~/lib/seo/page-schema';
+import { tStrict } from '~/lib/skeleton-content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import EmptyState from '~/components/content/EmptyState.astro';
+import PageSolo from '~/components/page/PageSolo.astro';
+import SectionHead from '~/components/page/SectionHead.astro';
+import DocumentList from '~/components/page/DocumentList.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+const reports = await getReports();
+const years = [...new Set(reports.map((report) => report.year ?? 0))].sort((a, b) => b - a);
+const heading = tStrict(lang, 'pageReports');
+const title = tStrict(lang, 'seoReports') || heading;
+const description = tStrict(lang, 'metaReports') || stripInlineLinks(tStrict(lang, 'introReports'));
+const collection = collectionPageJsonLd({ pathname: Astro.url.pathname, name: title, description });
+
+const pillars = [
+  { title: tStrict(lang, 'reportsItem1Title'), body: tStrict(lang, 'reportsItem1Body') },
+  { title: tStrict(lang, 'reportsItem2Title'), body: tStrict(lang, 'reportsItem2Body') },
+  { title: tStrict(lang, 'reportsItem3Title'), body: tStrict(lang, 'reportsItem3Body') },
+];
+---
+
+<BaseLayout lang={lang} title={title} description={description} jsonLd={collection}>
+  <PageSolo
+    full
+    lang={lang}
+    title={heading}
+    intro={tStrict(lang, 'introReports')}
+    trail={[{ label: heading }]}
+  />
+
+  <section class="pg-section">
+    <div class="pg-wrap">
+      <div class="pg-editorial">
+        <SectionHead heading={tStrict(lang, 'reportsOverviewTitle')} />
+        <p class="pg-editorial__lead">{tStrict(lang, 'reportsOverviewLead')}</p>
+        <ul class="pg-editorial__grid">
+          {
+            pillars.map((item) => (
+              <li class="pg-editorial__item">
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="pg-docs-section">
+        <SectionHead heading={tStrict(lang, 'reportsDocumentsTitle')} />
+        {
+          reports.length === 0 ? (
+            <EmptyState message={tStrict(lang, 'emptyReports')} />
+          ) : (
+            <div class="pg-doc-groups">
+              {years.map((year) => (
+                <div class="pg-doc-group">
+                  {year > 0 && <h3 class="pg-doc-year">{year}</h3>}
+                  <DocumentList
+                    lang={lang}
+                    reports={reports.filter((report) => (report.year ?? 0) === year)}
+                  />
+                </div>
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -7,14 +7,14 @@
  * heading. Nothing here writes or rewrites copy: every word shown still comes
  * from the CMS block it was typed into.
  */
-import type { PortableBlock, PortableTextBlock } from './types';
+import type { PortableBlock, PortableImageBlock, PortableTextBlock } from './types';
 
 /**
  * - statement: one short paragraph, set large beside its heading
  * - terms: three or more paragraphs that each open "Term. …", as numbered rows
  * - points: three or more bullets that each open "Term: …", as numbered rows
  * - facts: nothing but bullets, set as ruled lines
- * - prose: anything else, as running text beside a sticky heading
+ * - prose: anything else, as running text under its heading
  */
 export type SectionLayout = 'statement' | 'terms' | 'points' | 'facts' | 'prose';
 
@@ -149,6 +149,33 @@ export function layoutFor(
   return 'prose';
 }
 
+export interface Chapter {
+  heading: string;
+  blocks: PortableBlock[];
+}
+
+/**
+ * A long prose section that staff broke up with "### " headings, as chapters
+ * a page can set side by side. Fewer than two "### " headings is no chapters.
+ */
+export function splitChapters(blocks: PortableBlock[]): {
+  intro: PortableBlock[];
+  chapters: Chapter[];
+} {
+  const intro: PortableBlock[] = [];
+  const chapters: Chapter[] = [];
+  for (const block of blocks) {
+    if (isTextBlock(block) && block.style === 'h3') {
+      chapters.push({ heading: blockText(block), blocks: [] });
+    } else if (chapters.length > 0) {
+      chapters[chapters.length - 1]!.blocks.push(block);
+    } else {
+      intro.push(block);
+    }
+  }
+  return chapters.length >= 2 ? { intro, chapters } : { intro: blocks, chapters: [] };
+}
+
 export function splitBody(
   blocks: PortableBlock[] | null | undefined,
   limits: TermLimits = TERM_LIMITS,
@@ -175,4 +202,21 @@ export function splitBody(
         layout: layoutFor(section.blocks, limits),
       })),
   };
+}
+
+export function pairLeadWithImages(
+  split: SplitBody,
+  hasAsset: (block: PortableImageBlock) => boolean,
+): { heading: string; images: PortableImageBlock[] } | null {
+  if (split.lead.length === 0 || split.sections.length === 0) return null;
+  const first = split.sections[0]!;
+  if (
+    first.blocks.length === 0 ||
+    !first.blocks.every((block): block is PortableImageBlock => block._type === 'image')
+  ) {
+    return null;
+  }
+  const images = first.blocks.filter(hasAsset);
+  if (images.length === 0) return null;
+  return { heading: first.heading, images };
 }

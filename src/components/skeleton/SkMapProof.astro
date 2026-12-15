@@ -1,0 +1,159 @@
+---
+import type { Locale } from '~/lib/i18n/config';
+import { PHNOM_PENH_DISTRICTS } from '~/data/phnom-penh-coverage';
+import { t, tLang } from '~/lib/i18n/utils';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const communeWord = (n: number) =>
+  lang === 'km' ? `${n} សង្កាត់` : `${n} ${n === 1 ? 'commune' : 'communes'}`;
+---
+
+<section class="sk-proof" aria-labelledby="where-heading">
+  <h2 id="where-heading" class="sk-h2 proof__heading" lang={tLang(lang, 'mapWhereWorkHeading')}>
+    {t(lang, 'mapWhereWorkHeading')}
+  </h2>
+  <div class="proof__canvas">
+    <img
+      class="proof__map"
+      src="/maps/phnom-penh-sko.svg?v=3"
+      alt=""
+      width="1050"
+      height="860"
+      decoding="async"
+      draggable="false"
+    />
+  </div>
+  <div class="proof__card">
+    <h3 lang={tLang(lang, 'mapCoverageTitle')}>{t(lang, 'mapCoverageTitle')}</h3>
+    <p class="proof__body" lang={tLang(lang, 'mapCoverageBody')}>{t(lang, 'mapCoverageBody')}</p>
+  </div>
+  <dl class="proof__directory" aria-label={t(lang, 'mapCoverageTitle')}>
+    {PHNOM_PENH_DISTRICTS.map((district) => (
+      <div class="proof__district">
+        <dt>
+          {lang === 'km' ? `${district.km} (${district.en})` : district.en}{' '}
+          <span class="proof__count">({communeWord(district.communeCount)})</span>
+        </dt>
+        <dd>{district.activeCommunes.join(', ')}</dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<style>
+  .sk-proof {
+    position: relative;
+    isolation: isolate;
+    margin-inline: clamp(0.75rem, 4vw, 6rem);
+    overflow: hidden;
+    border: 1px solid var(--color-line-strong);
+    border-radius: clamp(1rem, 1.5vw, 1.5rem);
+    background: #f3f6fa;
+    font-family: var(--font-sans);
+    color: var(--color-ink-900);
+    --inset: clamp(0.75rem, 2.2vw, 2rem);
+  }
+  .proof__heading {
+    margin: var(--inset) var(--inset) 0;
+    position: relative;
+    z-index: 2;
+  }
+  .proof__canvas {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1050 / 860;
+  }
+  .proof__map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: 50% 50%;
+    pointer-events: none;
+    user-select: none;
+  }
+  .proof__card {
+    position: relative;
+    z-index: 2;
+    margin: 0.25rem var(--inset) var(--inset);
+    padding: clamp(0.75rem, 1.3vw, 1.05rem) clamp(0.875rem, 1.5vw, 1.2rem);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: rgb(255 255 255 / 0.96);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 20px rgb(14 21 51 / 0.08);
+  }
+  h3 {
+    margin: 0;
+    font-size: clamp(0.95rem, 1.2vw, 1.125rem);
+    line-height: 1.25;
+    font-weight: 650;
+    color: var(--color-ink-900);
+  }
+  .proof__body {
+    margin: 0.35rem 0 0;
+    font-size: clamp(0.75rem, 0.88vw, 0.85rem);
+    line-height: 1.5;
+    color: var(--color-ink-700);
+  }
+  .proof__directory {
+    display: none;
+  }
+  .proof__district {
+    margin: 0;
+  }
+  .proof__directory dt {
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+  .proof__count {
+    font-weight: 500;
+    color: var(--color-ink-400);
+  }
+  .proof__directory dd {
+    margin: 0.1rem 0 0;
+  }
+  @media (width >= 48rem) {
+    .proof__heading {
+      position: absolute;
+      top: var(--inset);
+      left: var(--inset);
+      margin: 0;
+    }
+    .proof__canvas {
+      aspect-ratio: auto;
+      height: clamp(30rem, 74svh, 48rem);
+    }
+    .proof__card {
+      position: absolute;
+      right: var(--inset);
+      bottom: var(--inset);
+      margin: 0;
+      width: clamp(16rem, 24vw, 20rem);
+    }
+  }
+  @media (width >= 64rem) {
+    .proof__map {
+      object-position: 56% 50%;
+    }
+    .proof__directory {
+      position: absolute;
+      top: calc(var(--inset) + 4rem);
+      left: var(--inset);
+      width: clamp(14rem, 21vw, 18.5rem);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--color-ink-400);
+    }
+  }
+</style>

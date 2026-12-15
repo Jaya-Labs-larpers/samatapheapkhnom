@@ -27,6 +27,25 @@ import type {
   TeamMember,
 } from './types';
 
+const queryCache = new Map<string, { result: Promise<unknown>; expires: number }>();
+
+function readPublished<T>(query: string, params: Record<string, unknown>): Promise<T> {
+  const now = Date.now();
+  for (const [key, entry] of queryCache) {
+    if (entry.expires <= now) queryCache.delete(key);
+  }
+  const key = JSON.stringify([query, params]);
+  const cached = queryCache.get(key);
+  if (cached) return cached.result as Promise<T>;
+
+  const result = sanityClient!.fetch<T>(query, params).catch((error: unknown) => {
+    if (queryCache.get(key)?.result === result) queryCache.delete(key);
+    throw error;
+  });
+  queryCache.set(key, { result, expires: now + 15_000 });
+  return result;
+}
+
 /**
  * Every read passes through `stripPlaceholders`, so an unfinished marker cannot
  * reach a page whichever source it came from — a local fixture or a draft a
@@ -39,7 +58,7 @@ async function fetchOr<T>(query: string, params: Record<string, unknown>, fallba
     return stripPlaceholders(fallback);
   }
   try {
-    const result = await sanityClient.fetch<T>(query, params);
+    const result = await readPublished<T>(query, params);
     if (isProductionDeployment && result == null) {
       throw new Error('[readiness] Required published CMS document is missing');
     }
@@ -124,6 +143,12 @@ export async function getStories(): Promise<Story[]> {
   return stories.filter((story) => titled(story.quote));
 }
 
+export async function getStory(slug: string): Promise<Story | null> {
+  const fallback = fixtures.stories.find((story) => (story.slug ?? story._id) === slug) ?? null;
+  const story = await fetchOr(q.storyBySlugQuery, { slug }, fallback);
+  return story && titled(story.quote) ? story : null;
+}
+
 export async function getPartners(): Promise<Partner[]> {
   const partners = await fetchOr(q.partnersQuery, {}, fixtures.partners);
   return partners.filter((partner) => partner.name?.trim());
@@ -139,9 +164,22 @@ export async function getTeam(): Promise<TeamMember[]> {
   return team.filter((member) => titled(member.name));
 }
 
+const normalizeStatLabel = (en?: string) =>
+  en
+    ?.replace(/\bKhans\b/g, 'Communes')
+    .replace(/\bKhan\b/g, 'Commune')
+    .replace(/\bSangkats\b/g, 'Districts')
+    .replace(/\bSangkat\b/g, 'District');
+
 export async function getImpactStats(): Promise<ImpactStat[]> {
   const stats = await fetchOr(q.impactStatsQuery, {}, fixtures.impactStats);
-  return stats.filter((stat) => titled(stat.label));
+  return stats
+    .filter((stat) => titled(stat.label))
+    .map((stat) =>
+      stat.label?.en
+        ? { ...stat, label: { ...stat.label, en: normalizeStatLabel(stat.label.en) } }
+        : stat,
+    );
 }
 
 export type * from './types';

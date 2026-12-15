@@ -1,13 +1,10 @@
-import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import test from "node:test";
-import vm from "node:vm";
-import ts from "typescript";
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import vm from 'node:vm';
+import ts from 'typescript';
 
-const source = await readFile(
-  new URL("../src/lib/reveal.ts", import.meta.url),
-  "utf8",
-);
+const source = await readFile(new URL('../src/lib/reveal.ts', import.meta.url), 'utf8');
 const compiled = ts.transpileModule(source, {
   compilerOptions: {
     target: ts.ScriptTarget.ES2022,
@@ -19,11 +16,16 @@ const compiled = ts.transpileModule(source, {
 function load({ observer = true } = {}) {
   const observers = [];
   const timers = [];
+  const delays = [];
   const context = {
     exports: {},
     window: { innerHeight: 800, matchMedia: () => ({ matches: false }) },
     document: {},
-    setTimeout: (work) => timers.push(work),
+    setTimeout: (work, ms) => {
+      timers.push(work);
+      delays.push(ms);
+      return timers.length;
+    },
     clearTimeout: (id) => id && (timers[id - 1] = () => {}),
     IntersectionObserver: observer
       ? class {
@@ -39,9 +41,7 @@ function load({ observer = true } = {}) {
             this.watching.delete(box);
           }
           enter(...boxes) {
-            this.callback(
-              boxes.map((target) => ({ target, isIntersecting: true })),
-            );
+            this.callback(boxes.map((target) => ({ target, isIntersecting: true })));
           }
           leave(top, ...boxes) {
             this.callback(
@@ -57,14 +57,16 @@ function load({ observer = true } = {}) {
       : undefined,
   };
   vm.runInNewContext(compiled, context);
-  return { reveal: context.exports, observers, timers };
+  return { reveal: context.exports, observers, timers, delays };
 }
 
-function box(top) {
+function box(top, { dataset = {}, classes = [], insideReveal = false } = {}) {
   const props = {};
   return {
     top,
-    dataset: {},
+    dataset,
+    parentElement: { closest: () => (insideReveal ? {} : null) },
+    classList: { contains: (name) => classes.includes(name) },
     props,
     style: {
       setProperty: (name, value) => (props[name] = value),
@@ -76,7 +78,7 @@ function box(top) {
 
 const rootOf = (...boxes) => ({ querySelectorAll: () => boxes });
 
-test("boxes already on screen, or above it, are never hidden", () => {
+test('boxes already on screen, or above it, are never hidden', () => {
   const { reveal } = load();
   const inView = box(300);
   const above = box(-900);
@@ -88,10 +90,10 @@ test("boxes already on screen, or above it, are never hidden", () => {
   });
   assert.equal(inView.dataset.reveal, undefined);
   assert.equal(above.dataset.reveal, undefined);
-  assert.equal(below.dataset.reveal, "pending");
+  assert.equal(below.dataset.reveal, 'pending');
 });
 
-test("a box shows on entry, staggered with its row, then hands its styles back", () => {
+test('a box shows on entry, staggered with its row, then hands its styles back', () => {
   const { reveal, observers, timers } = load();
   const boxes = [box(1200), box(1200), box(1200)];
   reveal.revealOnEntry({
@@ -102,49 +104,63 @@ test("a box shows on entry, staggered with its row, then hands its styles back",
   observers[0].enter(...boxes);
   assert.deepEqual(
     boxes.map((b) => b.dataset.reveal),
-    ["shown", "shown", "shown"],
+    ['shown', 'shown', 'shown'],
   );
   assert.deepEqual(
-    boxes.map((b) => b.props["--reveal-delay"]),
-    ["0ms", "90ms", "180ms"],
+    boxes.map((b) => b.props['--reveal-delay']),
+    ['0ms', '70ms', '140ms'],
   );
-  assert.equal(observers[0].watching.size, 0, "a shown box stops waiting to arrive");
+  assert.equal(observers[0].watching.size, 0, 'a shown box stops waiting to arrive');
   timers.forEach((run) => run());
   assert.ok(boxes.every((b) => b.dataset.reveal === undefined));
 });
 
-test("a box that scrolls off the bottom is set aside and reveals again", () => {
+test('plays once: a shown box is never set aside again', () => {
   const { reveal, observers } = load();
-  const onScreen = box(300);
-  reveal.revealOnEntry({
-    root: rootOf(onScreen),
-    viewportHeight: 800,
-    reducedMotion: false,
-  });
-  const [arrival, departure] = observers;
-  assert.equal(onScreen.dataset.reveal, undefined);
-
-  departure.leave(900, onScreen);
-  assert.equal(onScreen.dataset.reveal, "pending");
-  assert.ok(arrival.watching.has(onScreen));
-
-  arrival.enter(onScreen);
-  assert.equal(onScreen.dataset.reveal, "shown");
+  const below = box(1200);
+  reveal.revealOnEntry({ root: rootOf(below), viewportHeight: 800, reducedMotion: false });
+  assert.equal(observers.length, 1, 'only the arrival observer');
+  observers[0].enter(below);
+  assert.equal(below.dataset.reveal, 'shown');
+  assert.equal(observers[0].watching.size, 0);
 });
 
-test("a box that scrolls off the top stays as it is", () => {
+test('an explicit data-reveal-delay replaces the row stagger', () => {
   const { reveal, observers } = load();
-  const onScreen = box(300);
-  reveal.revealOnEntry({
-    root: rootOf(onScreen),
-    viewportHeight: 800,
-    reducedMotion: false,
-  });
-  observers[1].leave(-400, onScreen);
-  assert.equal(onScreen.dataset.reveal, undefined);
+  const first = box(1200, { dataset: { revealDelay: '450' } });
+  const second = box(1200);
+  reveal.revealOnEntry({ root: rootOf(first, second), viewportHeight: 800, reducedMotion: false });
+  observers[0].enter(first, second);
+  assert.equal(first.props['--reveal-delay'], '450ms');
+  assert.equal(second.props['--reveal-delay'], '70ms');
 });
 
-test("reduced motion, or no IntersectionObserver, leaves every box alone", () => {
+test('low-end or slow-connection devices skip reveals cleanly', () => {
+  const { reveal } = load();
+  const plain = box(1200);
+  reveal.revealOnEntry({
+    root: rootOf(plain),
+    viewportHeight: 800,
+    reducedMotion: false,
+    lite: true,
+  });
+  assert.equal(plain.dataset.reveal, undefined);
+});
+
+test('section headings stay still', () => {
+  const { reveal } = load();
+  let selector = '';
+  const root = {
+    querySelectorAll: (query) => {
+      selector = query;
+      return [];
+    },
+  };
+  reveal.revealOnEntry({ root, viewportHeight: 800, reducedMotion: false });
+  assert.doesNotMatch(selector, /h2/);
+});
+
+test('reduced motion, or no IntersectionObserver, leaves every box alone', () => {
   const below = box(1200);
   load().reveal.revealOnEntry({
     root: rootOf(below),

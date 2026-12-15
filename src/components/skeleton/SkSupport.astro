@@ -1,0 +1,133 @@
+---
+import type { Locale } from '~/lib/i18n/config';
+import { localizePath, t, tLang } from '~/lib/i18n/utils';
+import { localCmsImage } from '~/lib/sanity/image';
+import { donateHref } from '~/lib/skeleton-content';
+import ResponsiveImage from '~/components/media/ResponsiveImage.astro';
+import SkSection from './SkSection.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const items = [
+  {
+    label: 'supportGive',
+    body: 'supportGiveBody',
+    action: 'donate',
+    image: 'home-hero-supplies',
+    href: donateHref(lang),
+  },
+  {
+    label: 'supportVolunteer',
+    body: 'supportVolunteerBody',
+    action: 'navVolunteer',
+    image: 'tfcf2-cover',
+    href: localizePath('/contact?topic=volunteer', lang),
+  },
+  {
+    label: 'supportPartner',
+    body: 'supportPartnerBody',
+    action: 'navPartnerWithUs',
+    image: 'home-hero',
+    href: localizePath('/contact?topic=partner', lang),
+  },
+] as const;
+---
+
+<SkSection class="sk-support">
+  <div class="support__head">
+    <h2 class="sk-h2" lang={tLang(lang, 'supportHeading')}>{t(lang, 'supportHeading')}</h2>
+  </div>
+  <ul class="support">
+    {items.map((item) => (
+      <li>
+        <div class="support__photo">
+          <ResponsiveImage
+            image={localCmsImage(item.image)}
+            lang={lang}
+            alt=""
+            aspect="4/3"
+            sizes="(min-width: 48rem) 33vw, 100vw"
+          />
+        </div>
+        <div class="support__copy">
+          <h3 lang={tLang(lang, item.label)}>{t(lang, item.label)}</h3>
+          <p lang={tLang(lang, item.body)}>{t(lang, item.body)}</p>
+          <a class="sk-btn btn-lighten" href={item.href}>{t(lang, item.action)}</a>
+        </div>
+      </li>
+    ))}
+  </ul>
+</SkSection>
+
+<style>
+  .support__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px 32px;
+  }
+  .support {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .support li {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: 0 2px 10px rgb(14 21 51 / 0.06);
+  }
+  .support__photo {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+  .support__photo > :global(:first-child) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .support__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1;
+    gap: 0.625rem;
+    padding: clamp(1rem, 1.4vw, 1.25rem);
+  }
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    color: #0e1533;
+    font-size: clamp(1.0625rem, 0.9rem + 0.5vw, 1.3rem);
+    line-height: 1.24;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  p {
+    margin: 0 0 0.75rem;
+    color: var(--color-ink-600);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .support__copy a {
+    margin-top: auto;
+  }
+  @media (width < 48rem) {
+    .support {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

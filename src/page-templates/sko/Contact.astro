@@ -1,0 +1,108 @@
+---
+import OfficeMap from '~/components/OfficeMap.astro';
+import type { Locale } from '~/lib/i18n/config';
+import { getSiteSettings } from '~/lib/content';
+import { langAttr, pick } from '~/lib/i18n/utils';
+import { stripInlineLinks } from '~/lib/inline-links';
+import { contactPageJsonLd, officeOpeningHours } from '~/lib/seo/page-schema';
+import { donateHref, tStrict } from '~/lib/skeleton-content';
+import { donatePageLive } from '~/config/donation';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Breadcrumbs from '~/components/layout/Breadcrumbs.astro';
+import ContactForm from '~/components/forms/ContactForm.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+
+const settings = await getSiteSettings();
+const emailParts = settings.email?.includes('@') ? settings.email.split('@') : null;
+const hours = pick(settings.officeHours, lang);
+const heading = tStrict(lang, 'pageContact');
+const tel = (phone: string) => `tel:${phone.replace(/[^+\d]/g, '')}`;
+const withContact = (value: string) =>
+  value.replace('{phone}', settings.phone ?? '').replace('{email}', settings.email ?? '');
+const intro = withContact(tStrict(lang, 'introContact'));
+const title = tStrict(lang, 'seoContact') || heading;
+const description = withContact(tStrict(lang, 'metaContact')) || stripInlineLinks(intro);
+const contactPage = contactPageJsonLd({ pathname: Astro.url.pathname, name: title, description });
+---
+
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={description}
+  jsonLd={contactPage}
+  orgJsonLd={{ openingHoursSpecification: officeOpeningHours }}
+  noFooter
+>
+  <Fragment slot="head">
+    <link rel="preconnect" href="https://www.google.com" crossorigin />
+    <link rel="preconnect" href="https://maps.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://maps.googleapis.com" crossorigin />
+    <link rel="dns-prefetch" href="https://www.google.com" />
+    <link rel="dns-prefetch" href="https://maps.gstatic.com" />
+    <link rel="dns-prefetch" href="https://maps.googleapis.com" />
+  </Fragment>
+
+  <div class="contact-split contact-desk">
+    <div class="contact-split__title">
+      <Breadcrumbs lang={lang} trail={[{ label: tStrict(lang, 'contactUs') }]} />
+      <h1 class="contact-split__heading">
+        {tStrict(lang, 'contactUs')}
+      </h1>
+    </div>
+
+    <div class="contact-split__form">
+      <ContactForm lang={lang} id="form-contact" />
+    </div>
+
+    <div class="contact-split__info">
+      <ul class="contact-info">
+        {
+          settings.email && (
+            <li>
+              <span class="contact-info__label">{tStrict(lang, 'contactEmail')}</span>
+              <a href={`mailto:${settings.email}`} class="contact-info__value contact-info__email">
+                {emailParts ? (
+                  <>
+                    <span>{emailParts[0]}@</span>
+                    <wbr />
+                    <span>{emailParts[1]}</span>
+                  </>
+                ) : (
+                  settings.email
+                )}
+              </a>
+            </li>
+          )
+        }
+        {
+          settings.phone && (
+            <li>
+              <span class="contact-info__label">{tStrict(lang, 'contactCall')}</span>
+              <a href={tel(settings.phone)} class="contact-info__value contact-info__phone">
+                {settings.phone}
+              </a>
+              {hours.value && <small lang={langAttr(hours)}>{hours.value}</small>}
+            </li>
+          )
+        }
+      </ul>
+
+      <div class="contact-split__map">
+        <OfficeMap title={tStrict(lang, 'mapWhereHeading')} />
+      </div>
+
+      {
+        donatePageLive && (
+          <a href={donateHref(lang)} class="contact-split__donate">
+            {tStrict(lang, 'donate')}
+          </a>
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>

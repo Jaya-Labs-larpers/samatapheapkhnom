@@ -147,3 +147,65 @@ test("the running text after a lead-in keeps its link", () => {
   assert.equal(after.children.map((child) => child.text).join(""), "We are honest with families.");
   assert.deepEqual(plain(after.children.filter((child) => child.marks).map((child) => child.text)), ["honest"]);
 });
+
+function withH3(lines) {
+  return blocks(lines.map((line) => line.replace(/^### /, "## "))).map((block, index) =>
+    lines[index].startsWith("### ") ? { ...block, style: "h3" } : block,
+  );
+}
+
+test("a prose section with two or more ### headings splits into chapters", () => {
+  const body = withH3(["Intro.", "### Health", "Clinics.", "- Referrals", "### Housing", "Homes."]);
+  const { intro, chapters } = plain(sections.splitChapters(body));
+  assert.deepEqual(intro.map((block) => block.children[0].text), ["Intro."]);
+  assert.deepEqual(chapters.map((chapter) => chapter.heading), ["Health", "Housing"]);
+  assert.deepEqual(chapters.map((chapter) => chapter.blocks.length), [2, 1]);
+});
+
+test("a single ### heading stays running prose", () => {
+  const body = withH3(["### Only one", "Text."]);
+  const { intro, chapters } = plain(sections.splitChapters(body));
+  assert.equal(chapters.length, 0);
+  assert.equal(intro.length, 2);
+});
+
+const img = (key) => ({ _type: "image", _key: key, asset: { _ref: key } });
+
+test("a lead followed by a photo-only section pairs with those photos", () => {
+  const body = [
+    ...blocks(["Para one.", "Para two.", "## Our family support programme"]),
+    img("p1"),
+    img("p2"),
+  ];
+  const pair = sections.pairLeadWithImages(sections.splitBody(body), (b) => Boolean(b.asset));
+  assert.equal(pair.heading, "Our family support programme");
+  assert.deepEqual(
+    plain(pair.images.map((b) => b._key)),
+    ["p1", "p2"],
+  );
+});
+
+test("no pairing when the section after the lead also has text", () => {
+  const body = [...blocks(["Para one.", "## Heading", "Some text."]), img("p1")];
+  assert.equal(
+    sections.pairLeadWithImages(sections.splitBody(body), () => true),
+    null,
+  );
+});
+
+test("no pairing without a lead, without sections, or without an uploaded photo", () => {
+  const noLead = [...blocks(["## Heading"]), img("p1")];
+  assert.equal(
+    sections.pairLeadWithImages(sections.splitBody(noLead), () => true),
+    null,
+  );
+  assert.equal(
+    sections.pairLeadWithImages(sections.splitBody(blocks(["Para."])), () => true),
+    null,
+  );
+  const noAsset = [...blocks(["Para.", "## Heading"]), img("p1")];
+  assert.equal(
+    sections.pairLeadWithImages(sections.splitBody(noAsset), () => false),
+    null,
+  );
+});

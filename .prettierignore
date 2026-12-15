@@ -1,3 +1,4 @@
-.claude/worktrees/
+.claude/
+.superpowers/
 docs/prompts/
 graphify-out/

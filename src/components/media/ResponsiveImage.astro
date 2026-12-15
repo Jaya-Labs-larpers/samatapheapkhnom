@@ -51,25 +51,35 @@ const {
  * real photograph lands, and it is hidden from assistive tech, which has no use
  * for an image that does not exist.
  */
+const parseFixedPx = (value: string): number | null => {
+  const match = /^(\d+)px$/.exec(value.trim());
+  return match ? Number(match[1]) : null;
+};
+const fixedPx = parseFixedPx(sizes);
+const defaultWidth = fixedPx ? Math.min(1200, Math.max(320, fixedPx * 2)) : 1200;
 const present = hasImage(image);
 const altText = alt ?? (image ? text(image.alt, lang) : '');
 const { width, height } = imageDimensions(image);
-const src = present && image ? imageUrl(image, { width: 1200 }) : null;
+const src = present && image ? imageUrl(image, { width: defaultWidth }) : null;
 const srcset = present && image ? imageSrcSet(image) : null;
 const lqip = image?.lqip ?? null;
 
 const deferred = defer && !eager ? defer : null;
 const imageClass = ['block w-full h-full object-cover', className];
 /**
- * Eager images are the LCP and must paint the moment they arrive, so they keep
- * the plain LQIP background and never fade. Everything else is blur-up: the
- * LQIP, blurred, fills the frame until the photo loads and fades in over it
- * (see .blur-up in global.css and revealWhenLoaded in ~/lib/lazy).
+ * Eager images are the LCP, so they keep the plain LQIP background. Everything
+ * else sits in a blur-up frame: the LQIP, blurred, fills it until the photo
+ * paints (see .blur-up in global.css and revealWhenLoaded in ~/lib/lazy).
  */
 const lqipStyle = lqip
   ? `background-image:url(${lqip});background-size:cover;background-position:center`
   : undefined;
 const frameStyle = lqip ? `--lqip:url(${lqip})` : undefined;
+const hotspot = image?.hotspot;
+const focusStyle = hotspot
+  ? `object-position:${Math.round(hotspot.x * 100)}% ${Math.round(hotspot.y * 100)}%`
+  : undefined;
+const imgStyle = [eager ? lqipStyle : undefined, focusStyle].filter(Boolean).join(';') || undefined;
 ---
 
 {
@@ -86,7 +96,7 @@ const frameStyle = lqip ? `--lqip:url(${lqip})` : undefined;
         decoding={eager ? 'sync' : 'async'}
         fetchpriority={eager ? 'high' : undefined}
         class:list={imageClass}
-        style={eager ? lqipStyle : undefined}
+        style={imgStyle}
       />
     ) : (
       <span class="blur-up" data-blur-up style={frameStyle}>
@@ -103,6 +113,7 @@ const frameStyle = lqip ? `--lqip:url(${lqip})` : undefined;
               loading="lazy"
               decoding="async"
               class:list={imageClass}
+              style={focusStyle}
             />
             <noscript>
               <img
@@ -115,6 +126,7 @@ const frameStyle = lqip ? `--lqip:url(${lqip})` : undefined;
                 loading="lazy"
                 decoding="async"
                 class:list={imageClass}
+                style={focusStyle}
               />
             </noscript>
           </>
@@ -129,6 +141,7 @@ const frameStyle = lqip ? `--lqip:url(${lqip})` : undefined;
             loading="lazy"
             decoding="async"
             class:list={imageClass}
+            style={focusStyle}
           />
         )}
       </span>
@@ -138,13 +151,20 @@ const frameStyle = lqip ? `--lqip:url(${lqip})` : undefined;
       class:list={['media-placeholder h-full w-full', className]}
       style={`aspect-ratio:${aspect}`}
       aria-hidden="true"
-    />
+    >
+      <svg
+        class="media-placeholder__icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <circle cx="9" cy="10" r="1.75" />
+        <path d="m21 16-5-5-9 9" />
+      </svg>
+    </div>
   )
 }
-
-<script>
-  import { hydrateDeferredImages, revealWhenLoaded } from '~/lib/lazy';
-
-  revealWhenLoaded();
-  hydrateDeferredImages();
-</script>

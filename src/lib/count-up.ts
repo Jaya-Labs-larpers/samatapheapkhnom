@@ -124,20 +124,35 @@ export function countUpOnEntry(root: ParentNode = document): void {
     (entries) => {
       for (const entry of entries) {
         const figure = entry.target as HTMLElement;
-        if (entry.intersectionRatio >= 0.6) {
-          if (armed.has(figure) && !waiting.has(figure)) startOnceShown(figure);
+        const once = 'countOnce' in figure.dataset;
+        if (entry.intersectionRatio >= 0.1) {
+          if (armed.has(figure) && !waiting.has(figure)) {
+            startOnceShown(figure);
+            if (once) observer.unobserve?.(figure);
+          }
           continue;
         }
+        // If scrolled past off the top before the observer fired 0.1, snap to the final value so it never stays stuck at 0.
+        if (!entry.isIntersecting && entry.boundingClientRect.top < 0 && armed.has(figure)) {
+          armed.delete(figure);
+          waiting.delete(figure);
+          figure.textContent = figure.dataset.countTemplate ?? figure.textContent;
+          if (once) observer.unobserve?.(figure);
+          continue;
+        }
+        if (once) continue;
         const bottom = entry.rootBounds?.bottom ?? window.innerHeight;
         if (!entry.isIntersecting && entry.boundingClientRect.top >= bottom) reset(figure);
       }
     },
-    { threshold: [0, 0.6] },
+    { threshold: [0, 0.1] },
   );
 
   for (const figure of root.querySelectorAll<HTMLElement>('[data-count-to]')) {
-    const template = figure.textContent ?? '';
+    if (figure.dataset.countBound === 'true') continue;
+    const template = figure.dataset.countTemplate || (figure.textContent ?? '');
     if (!Number.isFinite(Number(figure.dataset.countTo)) || !DIGITS.test(template)) continue;
+    figure.dataset.countBound = 'true';
     figure.dataset.countTemplate = template;
     reset(figure);
     observer.observe(figure);
