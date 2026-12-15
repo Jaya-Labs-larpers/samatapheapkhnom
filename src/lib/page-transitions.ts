@@ -1,3 +1,6 @@
+import { consumeLanguageScroll, hasPendingLanguageScroll } from './lang-choice';
+import { readCachedLanguageHtml } from './lang-prefetch';
+
 /**
  * Coordinates Astro's <ClientRouter /> + built-in prefetch with connection awareness
  * and a subtle top progress bar (shown only when navigation takes >120ms).
@@ -78,8 +81,53 @@ function finishProgress(): void {
 syncConnection();
 getConnection()?.addEventListener?.('change', syncConnection);
 
-document.addEventListener('astro:before-preparation', startProgress);
+type BeforePreparationEvent = Event & {
+  to: URL;
+  formData?: FormData;
+  newDocument: Document;
+  loader: () => Promise<void>;
+};
+
+let domParser: DOMParser | undefined;
+
+document.addEventListener('astro:before-preparation', (rawEvent) => {
+  startProgress();
+  const event = rawEvent as BeforePreparationEvent;
+  if (event.formData || !event.to) return;
+  const cached = readCachedLanguageHtml(event.to.href);
+  if (!cached) return;
+  const originalLoader = event.loader;
+  event.loader = async () => {
+    const html = await cached;
+    if (!html) return originalLoader();
+    domParser ??= new DOMParser();
+    const doc = domParser.parseFromString(html, 'text/html');
+    doc.querySelectorAll('noscript').forEach((el) => el.remove());
+    if (!doc.querySelector('[name="astro-view-transitions-enabled"]')) {
+      return originalLoader();
+    }
+    event.newDocument = doc;
+  };
+});
+document.addEventListener('astro:before-swap', (rawEvent) => {
+  const event = rawEvent as Event & { newDocument?: Document };
+  const incomingHeader = event.newDocument?.querySelector<HTMLElement>('[data-header]');
+  if (!incomingHeader) return;
+  incomingHeader.setAttribute('data-skip-intro', '');
+  if (hasPendingLanguageScroll()) {
+    const currentHeader = document.querySelector<HTMLElement>('[data-header]');
+    if (currentHeader) {
+      incomingHeader.toggleAttribute('data-solid', currentHeader.hasAttribute('data-solid'));
+      incomingHeader.toggleAttribute('data-hidden', currentHeader.hasAttribute('data-hidden'));
+    }
+  }
+});
+
 document.addEventListener('astro:after-swap', () => {
+  const savedScroll = consumeLanguageScroll();
+  if (savedScroll) {
+    window.scrollTo({ left: savedScroll.x, top: savedScroll.y, behavior: 'instant' });
+  }
   syncConnection();
   finishProgress();
 });

@@ -588,10 +588,10 @@
 
   .contact-desk .form-panel {
     --form-panel-pad: 0;
-    padding: 1.25rem;
+    padding: 0;
     background: var(--color-surface);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-xl);
+    border: 0;
+    border-radius: 0;
     box-shadow: none;
   }
   .contact-desk :is(.form-panel-head, .form-section, .form-panel-foot) {
@@ -599,9 +599,8 @@
     background: none;
   }
   .contact-desk .form-panel-head {
-    padding: 0 0 0.875rem;
-    margin-bottom: 1rem;
-    border-bottom: 1px solid var(--color-line-subtle);
+    padding: 0 0 0.5rem;
+    margin-bottom: 0.875rem;
   }
   .contact-desk .form-panel-title {
     font-size: clamp(1.3125rem, 1.1rem + 0.5vw, 1.5rem);
@@ -666,7 +665,7 @@
     grid-template-areas: 'title' 'form' 'info';
     align-content: start;
     min-height: calc(100svh - var(--header-h));
-    background: var(--color-canvas);
+    background: var(--color-surface);
     color: var(--color-ink-900);
   }
   .contact-split__title {
@@ -695,10 +694,9 @@
     grid-area: info;
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
+    gap: 1.125rem;
     padding: 1.5rem var(--gutter-right) 2rem var(--gutter-left);
-    background: var(--color-blue-50);
-    border-top: 1px solid var(--color-line);
+    background: var(--color-surface);
     color: var(--color-ink-900);
   }
   .contact-split__map {
@@ -736,7 +734,7 @@
     .contact-split {
       box-sizing: border-box;
       min-height: calc(100svh - var(--header-h));
-      background: var(--color-blue-50);
+      background: var(--color-surface);
       grid-template-columns: minmax(23.5rem, 37%) minmax(0, 1fr);
       grid-template-rows: auto 1fr;
       grid-template-areas:
@@ -746,15 +744,12 @@
     .contact-split__title {
       padding: clamp(1.25rem, 2.5vh, 2.25rem) clamp(1.5rem, 2.5vw, 2.5rem) 0.875rem
         var(--gutter-left);
-      border-inline-end: 1px solid var(--color-line);
     }
     .contact-split__heading {
       font-size: clamp(1.75rem, 1.25rem + 1.5vw, 2.375rem);
     }
     .contact-split__info {
-      padding: 0 clamp(1.5rem, 2.5vw, 2.5rem) clamp(1.25rem, 2.5vh, 2.25rem) var(--gutter-left);
-      border-top: 0;
-      border-inline-end: 1px solid var(--color-line);
+      padding: 0.5rem clamp(1.5rem, 2.5vw, 2.5rem) clamp(1.25rem, 2.5vh, 2.25rem) var(--gutter-left);
     }
     .contact-split__map {
       flex: 1 1 0;
@@ -811,7 +806,7 @@
   }
   @media (horizontal-viewport-segments: 2) {
     .contact-split {
-      background: var(--color-blue-50);
+      background: var(--color-surface);
       grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
       column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
       grid-template-rows: auto 1fr;
@@ -822,12 +817,9 @@
     .contact-split__title {
       padding: clamp(1.25rem, 2.5vh, 2.25rem) clamp(1.5rem, 2.5vw, 2.25rem) 0.875rem
         var(--gutter-left);
-      border-inline-end: 1px solid var(--color-line);
     }
     .contact-split__info {
-      padding: 0 clamp(1.5rem, 2.5vw, 2.25rem) clamp(1.25rem, 2.5vh, 2.25rem) var(--gutter-left);
-      border-top: 0;
-      border-inline-end: 1px solid var(--color-line);
+      padding: 0.5rem clamp(1.5rem, 2.5vw, 2.25rem) clamp(1.25rem, 2.5vh, 2.25rem) var(--gutter-left);
     }
     .contact-split__map {
       flex: 1 1 0;
@@ -853,6 +845,7 @@
   }
   .contact-info {
     display: grid;
+    gap: 1rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -861,8 +854,6 @@
     display: grid;
     gap: 0.125rem;
     min-width: 0;
-    padding-block: 0.625rem;
-    border-top: 1px solid var(--color-line);
   }
   .contact-info__label {
     font-size: 0.75rem;

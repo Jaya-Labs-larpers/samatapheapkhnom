@@ -53,6 +53,7 @@ const isSlideshow = slides.length > 1;
     <section class="sk-hero--home" data-home-hero data-hero-dark>
       <div
         class="sk-hero__media"
+        transition:persist="home-hero-media"
         data-hero-slideshow={isSlideshow ? '' : undefined}
         data-interval={isSlideshow ? String(intervalMs) : undefined}
       >

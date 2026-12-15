@@ -1991,57 +1991,13 @@
 
   .ts-join {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-top: 0.875rem;
-    padding: 0.8125rem 0.9375rem;
-    border-radius: 0.875rem;
-    background: var(--color-blue-50);
-    border: 1px solid var(--color-blue-200);
-    text-decoration: none;
-    color: var(--color-ink-900);
-    transition:
-      background-color 160ms ease,
-      border-color 160ms ease;
+    justify-content: center;
+    margin-top: 1.5rem;
   }
-  .ts-join:hover {
-    background: var(--color-surface);
-    border-color: var(--color-blue-700);
-  }
-  .ts-join:focus-visible {
-    outline: 2px solid var(--color-blue-700);
-    outline-offset: 2px;
-  }
-  .ts-join__title {
-    display: block;
-    font-size: 0.84375rem;
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--color-blue-800);
-  }
-  .ts-join__sub {
-    display: block;
-    margin-top: 0.125rem;
-    font-size: 0.75rem;
-    line-height: 1.35;
-    color: var(--color-ink-600);
-  }
-  .ts-join__arrow {
-    flex: none;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 999px;
-    background: var(--color-blue-700);
-    color: #fff;
-    display: grid;
-    place-items: center;
-    font-size: 0.875rem;
-    font-weight: 600;
-    transition: transform 160ms ease;
-  }
-  .ts-join:hover .ts-join__arrow {
-    transform: translateX(2px);
+
+  #team .pg-head {
+    justify-content: center;
+    text-align: center;
   }
 
   @media (min-width: 40rem) {
@@ -2096,7 +2052,10 @@
     .ts-branch[data-active='true'],
     .ts-branch[data-active='false'] {
       grid-area: auto;
-      display: block;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
       position: static;
       z-index: auto;
       visibility: visible;
@@ -2110,7 +2069,10 @@
     }
 
     .ts-lead {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
       padding: 0;
       margin: 0;
       border: 0;
@@ -2134,15 +2096,17 @@
 
     .ts-staff {
       grid-template-columns: minmax(0, 1fr);
-      gap: 1rem;
+      justify-items: center;
+      gap: 1.25rem;
+      width: 100%;
       margin-top: 1.25rem;
       padding-top: 1.25rem;
     }
     .ts-member {
-      flex-direction: row;
+      flex-direction: column;
       align-items: center;
-      text-align: left;
-      gap: 0.75rem;
+      text-align: center;
+      gap: 0.5rem;
       padding: 0;
       border-radius: 0;
       background: transparent;
@@ -2164,8 +2128,6 @@
 
     .ts-join {
       margin-top: 2.5rem;
-      max-width: 26rem;
-      margin-inline: auto;
     }
   }
 
@@ -2193,8 +2155,6 @@
     .pg-link span[aria-hidden='true'],
     .ts-tab,
     .ts-branch,
-    .ts-join,
-    .ts-join__arrow,
     .pg-bento__stat,
     .pg-bento__bar i {
       transition: none;

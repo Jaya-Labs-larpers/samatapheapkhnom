@@ -1094,7 +1094,7 @@ export const pages: Page[] = [
     slug: 'impact',
     title: {
       en: "Our impact on women's empowerment and family resilience",
-      km: 'លទ្ធផល និងផលប្រយោជន៍',
+      km: 'លទ្ធផល',
     },
     intro: {
       en: "SKO measures its impact in women's empowerment, family resilience and child protection. In the HALI programme, 89% of households report more equitable decision-making, 75% of women surveyed make the household's financial decisions, and 94% know where to seek help for [gender-based violence](/programs/housing-and-living-conditions-hali/).",

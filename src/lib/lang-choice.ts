@@ -4,6 +4,17 @@ export const LANG_COOKIE = 'sko-lang';
 const ONE_YEAR_S = 31_536_000;
 
 let initialized = false;
+let pendingScroll: { x: number; y: number } | null = null;
+
+export function hasPendingLanguageScroll(): boolean {
+  return pendingScroll !== null;
+}
+
+export function consumeLanguageScroll(): { x: number; y: number } | null {
+  const saved = pendingScroll;
+  pendingScroll = null;
+  return saved;
+}
 
 export function applyCurrentLocation(link: HTMLAnchorElement): void {
   const raw = link.getAttribute('href');
@@ -31,10 +42,13 @@ export function initLanguageMemory(): void {
     applyCurrentLocation(link);
     const lang = link.getAttribute('hreflang') ?? '';
     if (!isLocale(lang)) return;
+    if (event.type === 'click' && typeof window !== 'undefined') {
+      pendingScroll = { x: window.scrollX, y: window.scrollY };
+    }
     const secure = location.protocol === 'https:' ? '; Secure' : '';
     document.cookie = `${LANG_COOKIE}=${lang}; Max-Age=${ONE_YEAR_S}; path=/; SameSite=Lax${secure}`;
   };
 
-  document.addEventListener('click', remember);
-  document.addEventListener('auxclick', remember);
+  document.addEventListener('click', remember, true);
+  document.addEventListener('auxclick', remember, true);
 }

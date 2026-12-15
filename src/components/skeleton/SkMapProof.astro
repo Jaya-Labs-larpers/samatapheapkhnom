@@ -35,10 +35,10 @@ const communeWord = (n: number) =>
     {PHNOM_PENH_DISTRICTS.map((district) => (
       <div class="proof__district">
         <dt>
-          {lang === 'km' ? `${district.km} (${district.en})` : district.en}{' '}
+          {lang === 'km' ? district.km : district.en}{' '}
           <span class="proof__count">({communeWord(district.communeCount)})</span>
         </dt>
-        <dd>{district.activeCommunes.join(', ')}</dd>
+        <dd>{(lang === 'km' ? district.activeCommunesKm : district.activeCommunes).join(', ')}</dd>
       </div>
     ))}
   </dl>

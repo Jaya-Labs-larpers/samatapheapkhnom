@@ -63,6 +63,7 @@ const label = (locale: Locale) =>
               aria-label={label(locale)}
               title={label(locale)}
               data-lang-link=""
+              data-astro-prefetch="load"
               class="lang-toggle__link"
             >
               {localeShort[locale]}
@@ -108,6 +109,9 @@ const label = (locale: Locale) =>
   /* Overrides [lang|='km'] { line-height: 1.9 } so both scripts centre evenly. */
   .lang-toggle__link:lang(km) {
     line-height: 1.35;
+  }
+  .lang-toggle--header .lang-toggle__link:lang(km) {
+    font-size: 15.5px;
   }
   .lang-toggle__link.is-current {
     font-weight: 600;

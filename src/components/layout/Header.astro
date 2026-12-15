@@ -55,6 +55,7 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
             <a
               href={localizePath(item.path, lang)}
               class="hdr__link"
+              data-nav={item.key}
               aria-current={isCurrent(item.path) ? 'page' : undefined}
             >
               <span class="hdr__label" lang={htmlLang[lang]}>
@@ -243,6 +244,7 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
     position: relative;
     display: flex;
     align-items: center;
+    justify-content: center;
     height: var(--hdr-control-h);
     padding-inline: 0.75rem;
     margin-inline: -0.5rem;
@@ -252,29 +254,17 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
     text-decoration: none;
     transition: color 160ms ease;
   }
-  .hdr__link::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0.75rem;
-    bottom: 7px;
-    height: 2px;
-    border-radius: 999px;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: center;
-    transition: transform 180ms var(--ease-premium);
-  }
   .hdr__link:hover {
     color: var(--hdr-ink-hover);
   }
-  .hdr__link:hover::after {
+  .hdr__link:hover .hdr__label::after {
     transform: scaleX(1);
   }
   .hdr__link[aria-current] {
     color: var(--hdr-ink-hover);
     font-weight: 600;
   }
-  .hdr__link[aria-current]::after {
+  .hdr__link[aria-current] .hdr__label::after {
     transform: scaleX(1);
   }
   .hdr__label {
@@ -282,6 +272,23 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
     display: inline-block;
     font-size: 16px;
     line-height: 1.2;
+  }
+  .hdr__label::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -6px;
+    height: 2px;
+    border-radius: 999px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 180ms var(--ease-premium);
+  }
+  /* Khmer labels that sit narrower than their English counterparts step up
+     optically so they fill the same slot; already-wide labels stay at 16px. */
+  .hdr__link:is([data-nav='navImpact'], [data-nav='navActivities']) .hdr__label:lang(km) {
+    font-size: 17.5px;
   }
   /* --- Tools: language switch, call to action, menu button ---------------- */
   .hdr__tools {
@@ -573,6 +580,20 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
       align-items: center;
       gap: clamp(1.5rem, 2.4vw, 2.75rem);
     }
+    /* Lock each desktop nav slot to max(EN, KM) width so switching languages
+       never shifts neighbouring links or the language toggle under the cursor. */
+    .hdr__link[data-nav='navAbout'] {
+      min-width: 78px;
+    }
+    .hdr__link[data-nav='navWork'] {
+      min-width: 128px;
+    }
+    .hdr__link[data-nav='navImpact'] {
+      min-width: 82px;
+    }
+    .hdr__link[data-nav='navActivities'] {
+      min-width: 96px;
+    }
     .hdr__tools {
       gap: clamp(1.125rem, 1.8vw, 1.75rem);
     }
@@ -584,6 +605,7 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
     /* Desktop: Contact is a plain link like the rest of the nav. */
     .hdr__pill {
       position: relative;
+      min-width: 124px;
       height: var(--hdr-control-h);
       padding-inline: 0.75rem;
       margin-inline: -0.5rem;

@@ -1,6 +1,7 @@
 ---
 import type { Locale } from '~/lib/i18n/config';
 import { getDirectorMessage, getOrgChart, getPage, getTeam } from '~/lib/content';
+import { splitBody } from '~/lib/content/sections';
 import { langAttr, localizePath, pick } from '~/lib/i18n/utils';
 import { resolveSeo } from '~/lib/seo';
 import { aboutPageJsonLd } from '~/lib/seo/page-schema';
@@ -53,6 +54,8 @@ const hasDirector = Boolean(
 
 const faqs = faqItems(page?.faqs, lang);
 const faqMore = tStrict(lang, 'faqMore');
+const bodySections = splitBody(pick(page?.body, lang).value).sections;
+const restSectionIndices = bodySections.map((_, index) => index).slice(1);
 ---
 
 <BaseLayout
@@ -73,7 +76,23 @@ const faqMore = tStrict(lang, 'faqMore');
     trail={[{ label: heading }]}
   />
 
-  <SectionedBody lang={lang} body={page?.body} />
+  <SectionedBody lang={lang} body={page?.body} only={[0]} />
+
+  {
+    (hasOrgChart || team.length > 0) && (
+      <section class="pg-section" id="team">
+        <div class="pg-wrap">
+          <SectionHead heading={tStrict(lang, 'ourTeam')} />
+          {hasOrgChart && <OrgChart lang={lang} chart={chart} />}
+          {team.length > 0 && (
+            <div class={hasOrgChart ? 'mt-8' : undefined}>
+              <TeamStructure lang={lang} team={team} />
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
 
   {
     hasDirector && (
@@ -87,18 +106,8 @@ const faqMore = tStrict(lang, 'faqMore');
   }
 
   {
-    (hasOrgChart || team.length > 0) && (
-      <section class="pg-section" id="team">
-        <div class="pg-wrap">
-          <SectionHead eyebrow={tStrict(lang, 'ourTeam')} heading={tStrict(lang, 'orgStructure')} />
-          {hasOrgChart && <OrgChart lang={lang} chart={chart} />}
-          {team.length > 0 && (
-            <div class={hasOrgChart ? 'mt-8' : undefined}>
-              <TeamStructure lang={lang} team={team} />
-            </div>
-          )}
-        </div>
-      </section>
+    restSectionIndices.length > 0 && (
+      <SectionedBody lang={lang} body={page?.body} only={restSectionIndices} showLead={false} />
     )
   }
 
