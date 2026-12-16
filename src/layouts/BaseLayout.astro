@@ -1,6 +1,5 @@
 ---
 import '~/styles/global.css';
-import { ClientRouter } from 'astro:transitions';
 
 import { htmlLang, type Locale } from '~/lib/i18n/config';
 import { parsePath, t } from '~/lib/i18n/utils';
@@ -152,10 +151,16 @@ const preloadLogo =
         />
       ))
     }
-    {hasSanity && <link rel="dns-prefetch" href="https://cdn.sanity.io" />}
+    {
+      hasSanity && (
+        <>
+          <link rel="preconnect" href="https://cdn.sanity.io" crossorigin />
+          <link rel="dns-prefetch" href="https://cdn.sanity.io" />
+        </>
+      )
+    }
     <slot name="head" />
     <link rel="preload" as="image" type="image/svg+xml" href={preloadLogo} fetchpriority="low" />
-    <ClientRouter />
     <script is:inline type="speculationrules" set:html={speculationRules} />
     <SeoHead
       lang={lang}
@@ -204,7 +209,6 @@ const preloadLogo =
 
     <script>
       import { revealOnEntry } from '~/lib/reveal';
-      import { initScrollMotion } from '~/lib/scroll-motion';
       import { onPageLoad } from '~/lib/page-load';
       import { hydrateDeferredImages, revealWhenLoaded, whenSettled } from '~/lib/lazy';
       import '~/lib/page-transitions';
@@ -216,7 +220,6 @@ const preloadLogo =
           requestAnimationFrame(() => {
             if (signal.aborted) return;
             revealOnEntry();
-            initScrollMotion(signal);
           }),
         );
       });

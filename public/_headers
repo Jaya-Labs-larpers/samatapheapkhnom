@@ -1,18 +1,21 @@
 # Applied to static asset responses by Cloudflare Workers. Responses generated
 # by worker/index.ts (the /api/* routes) set their own headers.
 #
-# The page-level Content-Security-Policy lives in each HTML file's <meta> tag,
-# written per page by scripts/csp.mjs. Only frame-ancestors is here, because a
-# meta-delivered policy cannot express it.
+# scripts/csp.mjs appends per-page Content-Security-Policy HTTP headers into
+# dist/_headers at build time alongside each HTML file's <meta> CSP.
 
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
+  X-Permitted-Cross-Domain-Policies: none
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+  Permissions-Policy: accelerometer=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), publickey-credentials-get=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
-  Strict-Transport-Security: max-age=31536000
+  Cross-Origin-Resource-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Reporting-Endpoints: csp-endpoint="/api/csp-report"
   Content-Security-Policy: frame-ancestors 'none'
+  Content-Security-Policy-Report-Only: require-trusted-types-for 'script'; report-to csp-endpoint
 
 # Astro content-hashes everything under /_astro/, so it is safe to cache forever.
 /_astro/*

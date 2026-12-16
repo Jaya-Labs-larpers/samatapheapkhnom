@@ -3,28 +3,21 @@ export function accordionStorageKey(pathname: string, index: number): string {
   return `sko-acc:${cleanPath}:${index}`;
 }
 
+const supportsDetailsName = (): boolean =>
+  typeof HTMLDetailsElement !== 'undefined' && Object.hasOwn(HTMLDetailsElement.prototype, 'name');
+
 export function initAccordions(signal: AbortSignal): void {
   const roots = Array.from(document.querySelectorAll<HTMLElement>('[data-accordion]'));
+  const needsExclusiveFallback = !supportsDetailsName();
 
   roots.forEach((root, accIndex) => {
-    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-acc-item]'));
+    const items = Array.from(root.querySelectorAll<HTMLDetailsElement>('[data-acc-item]'));
     if (items.length === 0) return;
     const key = accordionStorageKey(window.location.pathname, accIndex);
 
-    const setOpen = (item: HTMLElement, open: boolean) => {
-      item.dataset.open = open ? 'true' : 'false';
-      const trigger = item.querySelector<HTMLButtonElement>('[data-acc-trigger]');
-      const panel = item.querySelector<HTMLElement>('[data-acc-panel]');
-      if (trigger) trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (panel) {
-        if (open) panel.removeAttribute('aria-hidden');
-        else panel.setAttribute('aria-hidden', 'true');
-      }
-    };
-
     const persist = () => {
       try {
-        const openItem = items.find((item) => item.dataset.open === 'true');
+        const openItem = items.find((item) => item.open);
         if (openItem) {
           const itemKey = openItem.dataset.accKey || openItem.id;
           if (itemKey) window.sessionStorage.setItem(key, itemKey);
@@ -34,9 +27,9 @@ export function initAccordions(signal: AbortSignal): void {
       } catch {}
     };
 
-    const openOnly = (target: HTMLElement | null) => {
+    const openOnly = (target: HTMLDetailsElement | null) => {
       for (const item of items) {
-        setOpen(item, item === target);
+        item.open = item === target;
       }
     };
 
@@ -61,13 +54,14 @@ export function initAccordions(signal: AbortSignal): void {
     }
 
     for (const item of items) {
-      const trigger = item.querySelector<HTMLButtonElement>('[data-acc-trigger]');
-      if (!trigger) continue;
-      trigger.addEventListener(
-        'click',
+      item.addEventListener(
+        'toggle',
         () => {
-          const isOpen = item.dataset.open === 'true';
-          openOnly(isOpen ? null : item);
+          if (item.open && needsExclusiveFallback) {
+            for (const other of items) {
+              if (other !== item && other.open) other.open = false;
+            }
+          }
           persist();
         },
         { signal },

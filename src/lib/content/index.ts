@@ -67,7 +67,9 @@ async function fetchOr<T>(query: string, params: Record<string, unknown>, fallba
     // Fail the build loudly. A silently empty section discovered in production
     // is far worse than a build that stops here.
     const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`[sko] GROQ query failed — ${message}\nQuery: ${query.slice(0, 120)}…`);
+    throw new Error(`[sko] GROQ query failed — ${message}\nQuery: ${query.slice(0, 120)}…`, {
+      cause: error,
+    });
   }
 }
 

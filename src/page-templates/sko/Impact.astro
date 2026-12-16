@@ -56,8 +56,8 @@ const splitSince = (item: ReturnType<typeof statItem>) => {
   return item;
 };
 
-const statItems = [...stats]
-  .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+const statItems = stats
+  .toSorted((a, b) => (a.order ?? 0) - (b.order ?? 0))
   .flatMap((raw) => {
     const stat =
       raw.value === 14

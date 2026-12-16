@@ -57,6 +57,7 @@ export function serviceJsonLd(input: {
   pathname: string;
   name: string;
   description?: string;
+  inLanguage?: string;
 }): Record<string, unknown> | null {
   const profile = serviceProfiles[input.slug];
   if (!profile) return null;
@@ -66,6 +67,7 @@ export function serviceJsonLd(input: {
     '@id': `${canonicalUrl(input.pathname)}#service`,
     name: input.name,
     ...(input.description ? { description: input.description } : {}),
+    ...(input.inLanguage ? { inLanguage: input.inLanguage } : {}),
     provider: organization,
     areaServed: profile.areaServed
       ? { '@type': 'AdministrativeArea', name: profile.areaServed }
@@ -84,6 +86,7 @@ export function aboutPageJsonLd(input: {
   pathname: string;
   name: string;
   description?: string;
+  inLanguage?: string;
 }): Record<string, unknown> {
   return {
     '@context': context,
@@ -92,6 +95,7 @@ export function aboutPageJsonLd(input: {
     url: canonicalUrl(input.pathname),
     name: input.name,
     ...(input.description ? { description: input.description } : {}),
+    ...(input.inLanguage ? { inLanguage: input.inLanguage } : {}),
     mainEntity: organization,
   };
 }
@@ -100,6 +104,7 @@ export function contactPageJsonLd(input: {
   pathname: string;
   name: string;
   description?: string;
+  inLanguage?: string;
 }): Record<string, unknown> {
   return {
     '@context': context,
@@ -108,6 +113,7 @@ export function contactPageJsonLd(input: {
     url: canonicalUrl(input.pathname),
     name: input.name,
     ...(input.description ? { description: input.description } : {}),
+    ...(input.inLanguage ? { inLanguage: input.inLanguage } : {}),
     mainEntity: organization,
   };
 }
@@ -123,8 +129,10 @@ export function collectionPageJsonLd(input: {
   pathname: string;
   name: string;
   description?: string;
+  inLanguage?: string;
   items?: { name: string; url: string }[];
   parts?: { name: string; url: string }[];
+  documents?: { name: string; url: string; datePublished?: string; description?: string }[];
 }): Record<string, unknown> {
   return {
     '@context': context,
@@ -133,6 +141,7 @@ export function collectionPageJsonLd(input: {
     url: canonicalUrl(input.pathname),
     name: input.name,
     ...(input.description ? { description: input.description } : {}),
+    ...(input.inLanguage ? { inLanguage: input.inLanguage } : {}),
     ...(input.items && input.items.length > 0
       ? {
           mainEntity: {
@@ -145,7 +154,26 @@ export function collectionPageJsonLd(input: {
             })),
           },
         }
-      : {}),
+      : input.documents && input.documents.length > 0
+        ? {
+            mainEntity: {
+              '@type': 'ItemList',
+              itemListElement: input.documents.map((doc, index) => ({
+                '@type': 'ListItem',
+                position: index + 1,
+                item: {
+                  '@type': 'DigitalDocument',
+                  name: doc.name,
+                  url: doc.url,
+                  encodingFormat: 'application/pdf',
+                  publisher: organization,
+                  ...(doc.datePublished ? { datePublished: doc.datePublished } : {}),
+                  ...(doc.description ? { description: doc.description } : {}),
+                },
+              })),
+            },
+          }
+        : {}),
     ...(input.parts && input.parts.length > 0
       ? {
           hasPart: input.parts.map((part) => ({

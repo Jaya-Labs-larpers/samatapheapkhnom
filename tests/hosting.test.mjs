@@ -99,8 +99,12 @@ test("_headers carries the security and cache policy, with immutable only on has
   assert.equal(all["x-content-type-options"], "nosniff");
   assert.equal(all["referrer-policy"], "strict-origin-when-cross-origin");
   assert.equal(all["cross-origin-opener-policy"], "same-origin");
+  assert.equal(all["cross-origin-resource-policy"], "same-origin");
   assert.match(all["permissions-policy"], /camera=\(\)/);
-  assert.equal(all["strict-transport-security"], "max-age=31536000");
+  assert.equal(
+    all["strict-transport-security"],
+    "max-age=31536000; includeSubDomains; preload",
+  );
   assert.equal(all["content-security-policy"], "frame-ancestors 'none'");
   assert.equal(
     all["cache-control"],

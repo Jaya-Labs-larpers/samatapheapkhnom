@@ -21,43 +21,34 @@ async function loadModule(relPath, extraContext = {}) {
   return context.exports;
 }
 
-function makeNode(initialAttrs = {}) {
-  const attrs = new Map(Object.entries(initialAttrs));
+function makeDetailsItem(id) {
   const listeners = new Map();
-  return {
-    getAttribute: (name) => (attrs.has(name) ? attrs.get(name) : null),
-    setAttribute: (name, value) => attrs.set(name, String(value)),
-    removeAttribute: (name) => attrs.delete(name),
+  let isOpen = false;
+  const item = {
+    id,
+    dataset: { accKey: id },
+    get open() {
+      return isOpen;
+    },
+    set open(value) {
+      isOpen = Boolean(value);
+    },
     addEventListener(type, fn) {
       const list = listeners.get(type) ?? [];
       list.push(fn);
       listeners.set(type, list);
     },
-    click() {
-      for (const fn of listeners.get('click') ?? []) fn();
+    toggleTo(nextOpen) {
+      isOpen = nextOpen;
+      for (const fn of listeners.get('toggle') ?? []) fn();
     },
   };
-}
-
-function makeAccItem(id) {
-  const trigger = makeNode({ 'aria-expanded': 'false' });
-  const panel = makeNode({ 'aria-hidden': 'true' });
-  return {
-    id,
-    dataset: { accKey: id, open: 'false' },
-    trigger,
-    panel,
-    querySelector(selector) {
-      if (selector === '[data-acc-trigger]') return trigger;
-      if (selector === '[data-acc-panel]') return panel;
-      return null;
-    },
-  };
+  return item;
 }
 
 function createEnv({ pathname = '/about/', hash = '', storageData = {} } = {}) {
   const store = new Map(Object.entries(storageData));
-  const items = [makeAccItem('q1'), makeAccItem('q2'), makeAccItem('q3')];
+  const items = [makeDetailsItem('q1'), makeDetailsItem('q2'), makeDetailsItem('q3')];
   const root = {
     querySelectorAll(selector) {
       return selector === '[data-acc-item]' ? items : [];
@@ -80,7 +71,7 @@ function createEnv({ pathname = '/about/', hash = '', storageData = {} } = {}) {
   return { items, store, win, doc };
 }
 
-test('initAccordions starts all closed on first visit, toggles exclusively, and persists to sessionStorage', async () => {
+test('initAccordions starts all closed on first visit, enforces exclusivity fallback, and persists to sessionStorage', async () => {
   const { items, store, win, doc } = createEnv();
   const { initAccordions, accordionStorageKey } = await loadModule('../src/lib/accordion.ts', {
     window: win,
@@ -89,33 +80,29 @@ test('initAccordions starts all closed on first visit, toggles exclusively, and 
 
   initAccordions(new AbortController().signal);
   assert.deepEqual(
-    items.map((d) => d.dataset.open),
-    ['false', 'false', 'false'],
+    items.map((d) => d.open),
+    [false, false, false],
   );
 
   const key = accordionStorageKey('/about/', 0);
-  items[0].trigger.click();
+  items[0].toggleTo(true);
   assert.deepEqual(
-    items.map((d) => d.dataset.open),
-    ['true', 'false', 'false'],
+    items.map((d) => d.open),
+    [true, false, false],
   );
-  assert.equal(items[0].trigger.getAttribute('aria-expanded'), 'true');
-  assert.equal(items[0].panel.getAttribute('aria-hidden'), null);
   assert.equal(store.get(key), 'q1');
 
-  items[1].trigger.click();
+  items[1].toggleTo(true);
   assert.deepEqual(
-    items.map((d) => d.dataset.open),
-    ['false', 'true', 'false'],
+    items.map((d) => d.open),
+    [false, true, false],
   );
-  assert.equal(items[0].trigger.getAttribute('aria-expanded'), 'false');
-  assert.equal(items[0].panel.getAttribute('aria-hidden'), 'true');
   assert.equal(store.get(key), 'q2');
 
-  items[1].trigger.click();
+  items[1].toggleTo(false);
   assert.deepEqual(
-    items.map((d) => d.dataset.open),
-    ['false', 'false', 'false'],
+    items.map((d) => d.open),
+    [false, false, false],
   );
   assert.equal(store.has(key), false);
 });
@@ -132,19 +119,19 @@ test('initAccordions restores the previously open item after a page refresh', as
 
   initAccordions(new AbortController().signal);
   assert.deepEqual(
-    items.map((d) => d.dataset.open),
-    ['false', 'true', 'false'],
+    items.map((d) => d.open),
+    [false, true, false],
   );
-  assert.equal(items[1].trigger.getAttribute('aria-expanded'), 'true');
-  assert.equal(items[1].panel.getAttribute('aria-hidden'), null);
 });
 
-test('SectionedBody renders all sections open without mobile toggles and Q&A uses smooth grid transitions', async () => {
-  const [sectioned, css] = await Promise.all([
+test('SectionedBody renders all sections open without mobile toggles and Q&A uses native details with details-content transitions', async () => {
+  const [sectioned, accordion, globalCss] = await Promise.all([
     readFile(new URL('../src/components/content/SectionedBody.astro', import.meta.url), 'utf8'),
-    readFile(new URL('../src/styles/pages.css', import.meta.url), 'utf8'),
+    readFile(new URL('../src/components/page/Accordion.astro', import.meta.url), 'utf8'),
+    readFile(new URL('../src/styles/global.css', import.meta.url), 'utf8'),
   ]);
   assert.equal(sectioned.includes('data-mobile-accordion'), false);
   assert.equal(sectioned.includes('about-section__toggle'), false);
-  assert.match(css, /\.pg-acc__panel\s*\{[\s\S]*grid-template-rows:\s*0fr/);
+  assert.match(accordion, /<details\b[^>]*name=/);
+  assert.match(globalCss, /details::details-content\s*\{[\s\S]*contain:\s*layout/);
 });

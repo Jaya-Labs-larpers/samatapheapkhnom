@@ -9,7 +9,7 @@ import {
   getSiteSettings,
   getStories,
 } from '~/lib/content';
-import { localCmsImage } from '~/lib/sanity/image';
+import { imageSrcSet, imageUrl, localCmsImage } from '~/lib/sanity/image';
 import { programCard, tStrict } from '~/lib/skeleton-content';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import '~/styles/skeleton.css';
@@ -65,6 +65,9 @@ const heroImages = [
     hotspot: { x: 0.5, y: 0.55 },
   },
 ];
+const firstHero = heroImages[0];
+const lcpHeroSrc = firstHero ? imageUrl(firstHero, { width: 1200 }) : null;
+const lcpHeroSrcSet = firstHero ? imageSrcSet(firstHero) : null;
 ---
 
 <BaseLayout
@@ -75,6 +78,19 @@ const heroImages = [
   ogImage={settings.ogImage}
   darkHero
 >
+  {
+    lcpHeroSrc && (
+      <link
+        slot="head"
+        rel="preload"
+        as="image"
+        href={lcpHeroSrc}
+        imagesrcset={lcpHeroSrcSet ?? undefined}
+        imagesizes="100vw"
+        fetchpriority="high"
+      />
+    )
+  }
   <SkHero
     home
     lang={lang}

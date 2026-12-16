@@ -23,14 +23,20 @@ interface KVNamespaceLike {
   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
 }
 
+interface RateLimiterLike {
+  limit(options: { key: string }): Promise<{ success: boolean }>;
+}
+
 interface Env {
   PUBLIC_DEPLOYMENT_ENV?: string;
   TURNSTILE_SECRET_KEY?: string;
+  RATE_LIMIT_SECRET?: string;
   RESEND_API_KEY?: string;
   MAIL_FROM?: string;
   CONTACT_TO_EMAIL?: string;
   PARTNER_TO_EMAIL?: string;
   RATE_LIMIT_KV?: KVNamespaceLike;
+  RATE_LIMITER?: RateLimiterLike;
   RATE_LIMIT_WAF_ENABLED?: string;
   SITE_URL?: string;
 }
@@ -49,7 +55,7 @@ function productionSite(env: Env): URL | null {
 function productionConfigured(env: Env): boolean {
   if (env.PUBLIC_DEPLOYMENT_ENV !== 'production') return true;
   if (
-    (!env.RATE_LIMIT_KV && env.RATE_LIMIT_WAF_ENABLED !== 'true') ||
+    (!env.RATE_LIMIT_KV && !env.RATE_LIMITER && env.RATE_LIMIT_WAF_ENABLED !== 'true') ||
     !env.RESEND_API_KEY?.startsWith('re_') ||
     !env.TURNSTILE_SECRET_KEY?.startsWith('0x') ||
     !productionSite(env)
@@ -227,9 +233,12 @@ function json(body: unknown, status = 200): Response {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
-      'Strict-Transport-Security': 'max-age=31536000',
+      'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
       'Cross-Origin-Resource-Policy': 'same-origin',
       'X-Frame-Options': 'DENY',
+      'X-Permitted-Cross-Domain-Policies': 'none',
+      'Referrer-Policy': 'no-referrer',
+      'Vary': 'Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site',
       'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
     },
   });
@@ -265,7 +274,7 @@ async function hashIp(env: Env, ip: string): Promise<string> {
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
     'raw',
-    encoder.encode(env.TURNSTILE_SECRET_KEY || 'sko-dev-rate-limit'),
+    encoder.encode(env.RATE_LIMIT_SECRET || env.TURNSTILE_SECRET_KEY || 'sko-dev-rate-limit'),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
     ['sign'],
@@ -309,8 +318,19 @@ function rateLimitingConfigured(env: Env): env is Env & { RATE_LIMIT_KV: KVNames
 
 /** Read-only check. Never consumes quota, so unverified requests cannot exhaust a shared IP. */
 async function isRateLimited(env: Env, ip: string): Promise<boolean> {
+  if (env.RATE_LIMITER && ip) {
+    try {
+      const { success } = await bounded(
+        env.RATE_LIMITER.limit({ key: await hashIp(env, ip) }),
+        KV_TIMEOUT_MS,
+      );
+      if (!success) return true;
+    } catch {
+      console.warn('[contact] rate_limiter_unavailable');
+    }
+  }
   if (!rateLimitingConfigured(env)) {
-    if (env.RATE_LIMIT_WAF_ENABLED !== 'true') {
+    if (!env.RATE_LIMITER && env.RATE_LIMIT_WAF_ENABLED !== 'true') {
       console.warn('[contact] RATE_LIMIT_KV binding is not configured — rate limiting is disabled');
     }
     return false;
@@ -422,9 +442,16 @@ async function handlePost(context: FunctionContext): Promise<Response> {
     return json({ ok: false, error: 'unsupported_media_type' }, 415);
   }
 
+  // Fetch Metadata isolation: immediately reject cross-site browser requests before reading body.
+  const fetchSite = request.headers.get('Sec-Fetch-Site')?.toLowerCase();
+  if (fetchSite && fetchSite !== 'same-origin') {
+    return json({ ok: false, error: 'forbidden_origin' }, 403);
+  }
+
   if (env.PUBLIC_DEPLOYMENT_ENV === 'production') {
+    const site = productionSite(env);
     const origin = request.headers.get('Origin');
-    if (origin !== null && origin !== productionSite(env)?.origin) {
+    if (site && (!origin || origin !== site.origin)) {
       return json({ ok: false, error: 'forbidden_origin' }, 403);
     }
   }

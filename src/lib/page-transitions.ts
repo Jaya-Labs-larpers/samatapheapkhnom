@@ -1,15 +1,16 @@
-import { consumeLanguageScroll, hasPendingLanguageScroll } from './lang-choice';
-import { readCachedLanguageHtml } from './lang-prefetch';
+import { consumeLanguageScroll } from './lang-choice';
 
 /**
- * Coordinates Astro's <ClientRouter /> + built-in prefetch with connection awareness
- * and a subtle top progress bar (shown only when navigation takes >120ms).
+ * Coordinates native MPA @view-transition + Speculation Rules with connection awareness,
+ * <link rel="prefetch"> fallback for non-Speculation-Rules browsers, language scroll
+ * restoration, and a subtle top progress bar (shown only when navigation takes >120ms).
  */
 const SHOW_AFTER_MS = 120;
 const COMPLETE_MS = 250;
 
 let showTimer: number | undefined;
 let hideTimer: number | undefined;
+const prefetched = new Set<string>();
 
 type Connection = {
   saveData?: boolean;
@@ -78,63 +79,73 @@ function finishProgress(): void {
   }
 }
 
+function isInternalPageLink(anchor: HTMLAnchorElement | null): anchor is HTMLAnchorElement {
+  if (!anchor || !anchor.href) return false;
+  if (anchor.hasAttribute('download')) return false;
+  if (anchor.target && anchor.target !== '_self') return false;
+  try {
+    const url = new URL(anchor.href, location.origin);
+    if (url.origin !== location.origin) return false;
+    if (url.pathname.startsWith('/api/')) return false;
+    if (url.pathname === location.pathname && url.search === location.search && url.hash) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function prefetchDocument(anchor: HTMLAnchorElement): void {
+  if (syncConnection() || document.documentElement.hasAttribute('data-lite')) return;
+  if (HTMLScriptElement.supports?.('speculationrules')) return;
+  const href = anchor.href;
+  if (prefetched.has(href)) return;
+  prefetched.add(href);
+  const link = document.createElement('link');
+  link.rel = 'prefetch';
+  link.as = 'document';
+  link.href = href;
+  document.head.append(link);
+}
+
 syncConnection();
 getConnection()?.addEventListener?.('change', syncConnection);
 
-type BeforePreparationEvent = Event & {
-  to: URL;
-  formData?: FormData;
-  newDocument: Document;
-  loader: () => Promise<void>;
+const savedScroll = consumeLanguageScroll();
+if (savedScroll) {
+  window.scrollTo({ left: savedScroll.x, top: savedScroll.y, behavior: 'instant' });
+}
+
+document.addEventListener('click', (event) => {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return;
+  }
+  const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]') ?? null;
+  if (!isInternalPageLink(anchor)) return;
+  if (anchor.pathname === location.pathname && anchor.search === location.search) return;
+  startProgress();
+});
+
+const warmOnIntent = (event: Event) => {
+  const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]') ?? null;
+  if (isInternalPageLink(anchor)) prefetchDocument(anchor);
 };
 
-let domParser: DOMParser | undefined;
-
-document.addEventListener('astro:before-preparation', (rawEvent) => {
-  startProgress();
-  const event = rawEvent as BeforePreparationEvent;
-  if (event.formData || !event.to) return;
-  const cached = readCachedLanguageHtml(event.to.href);
-  if (!cached) return;
-  const originalLoader = event.loader;
-  event.loader = async () => {
-    const html = await cached;
-    if (!html) return originalLoader();
-    domParser ??= new DOMParser();
-    const doc = domParser.parseFromString(html, 'text/html');
-    doc.querySelectorAll('noscript').forEach((el) => el.remove());
-    if (!doc.querySelector('[name="astro-view-transitions-enabled"]')) {
-      return originalLoader();
-    }
-    event.newDocument = doc;
-  };
-});
-document.addEventListener('astro:before-swap', (rawEvent) => {
-  const event = rawEvent as Event & { newDocument?: Document };
-  const incomingHeader = event.newDocument?.querySelector<HTMLElement>('[data-header]');
-  if (!incomingHeader) return;
-  incomingHeader.setAttribute('data-skip-intro', '');
-  if (hasPendingLanguageScroll()) {
-    const currentHeader = document.querySelector<HTMLElement>('[data-header]');
-    if (currentHeader) {
-      incomingHeader.toggleAttribute('data-solid', currentHeader.hasAttribute('data-solid'));
-      incomingHeader.toggleAttribute('data-hidden', currentHeader.hasAttribute('data-hidden'));
-    }
-  }
-});
-
-document.addEventListener('astro:after-swap', () => {
-  const savedScroll = consumeLanguageScroll();
-  if (savedScroll) {
-    window.scrollTo({ left: savedScroll.x, top: savedScroll.y, behavior: 'instant' });
-  }
-  syncConnection();
-  finishProgress();
-});
-document.addEventListener('astro:page-load', finishProgress);
+document.addEventListener('pointerenter', warmOnIntent, { capture: true, passive: true });
+document.addEventListener('touchstart', warmOnIntent, { capture: true, passive: true });
+document.addEventListener('focusin', warmOnIntent, { capture: true });
 
 window.addEventListener('pageswap', (event) => {
   if (event.viewTransition && syncConnection()) event.viewTransition.skipTransition();
+  finishProgress();
 });
 
 window.addEventListener('pagereveal', (event) => {

@@ -13,8 +13,6 @@ export function onPageLoad(init: (signal: AbortSignal) => void): void {
   window.addEventListener('pagehide', (event) => {
     if (!event.persisted) teardown();
   });
-  document.addEventListener('astro:before-swap', teardown);
-  document.addEventListener('astro:page-load', run);
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', run, { once: true });
   } else {

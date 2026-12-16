@@ -1,8 +1,10 @@
 ---
 import type { Locale } from '~/lib/i18n/config';
 import { getReports } from '~/lib/content';
+import { text } from '~/lib/i18n/utils';
+import { safeHref } from '~/lib/safe-href';
 import { stripInlineLinks } from '~/lib/inline-links';
-import { collectionPageJsonLd } from '~/lib/seo/page-schema';
+import { canonicalUrl, collectionPageJsonLd } from '~/lib/seo/page-schema';
 import { tStrict } from '~/lib/skeleton-content';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import EmptyState from '~/components/content/EmptyState.astro';
@@ -21,7 +23,18 @@ const years = [...new Set(reports.map((report) => report.year ?? 0))].sort((a, b
 const heading = tStrict(lang, 'pageReports');
 const title = tStrict(lang, 'seoReports') || heading;
 const description = tStrict(lang, 'metaReports') || stripInlineLinks(tStrict(lang, 'introReports'));
-const collection = collectionPageJsonLd({ pathname: Astro.url.pathname, name: title, description });
+const collection = collectionPageJsonLd({
+  pathname: Astro.url.pathname,
+  name: title,
+  description,
+  inLanguage: lang,
+  documents: reports.map((report) => ({
+    name: text(report.title, lang) || 'Report',
+    url: safeHref(report.file?.url) ?? canonicalUrl(Astro.url.pathname),
+    datePublished: report.year ? `${report.year}-01-01` : undefined,
+    description: text(report.summary, lang) || undefined,
+  })),
+});
 
 const pillars = [
   { title: tStrict(lang, 'reportsItem1Title'), body: tStrict(lang, 'reportsItem1Body') },

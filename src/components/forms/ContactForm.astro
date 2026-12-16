@@ -118,7 +118,7 @@ const messageHints = {
                     {t(lang, 'formCountry')}
                   </span>
                 </button>
-                <div class="country-picker__panel" data-country-panel hidden>
+                <div class="country-picker__panel" data-country-panel popover="auto">
                   <div class="country-picker__search-wrap">
                     <input
                       type="search"
@@ -214,7 +214,11 @@ const messageHints = {
                 >
                   <span class="dial-picker__code" data-phone-code>+855</span>
                 </button>
-                <div class="country-picker__panel dial-picker__panel" data-dial-panel hidden>
+                <div
+                  class="country-picker__panel dial-picker__panel"
+                  data-dial-panel
+                  popover="auto"
+                >
                   <div class="country-picker__search-wrap">
                     <input
                       type="search"

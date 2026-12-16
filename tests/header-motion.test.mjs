@@ -134,7 +134,7 @@ test('a navy subpage hero does not make the bar see-through', () => {
   assert.equal(header.attrs.has('data-solid'), true);
 });
 
-test('stays sticky while scrolling normal sections and hides only over map and footer areas', () => {
+test('stays sticky across all sections including map and hides only when hitting the footer', () => {
   const { motion, header, scrollTo } = load({
     zones: [
       { tagName: 'SECTION', top: 1200, height: 600 },
@@ -145,10 +145,12 @@ test('stays sticky while scrolling normal sections and hides only over map and f
   scrollTo(500);
   assert.equal(header.attrs.has('data-hidden'), false);
   scrollTo(1150);
-  assert.equal(header.attrs.has('data-hidden'), true);
+  assert.equal(header.attrs.has('data-hidden'), false);
   scrollTo(1850);
   assert.equal(header.attrs.has('data-hidden'), false);
-  scrollTo(2100);
+  scrollTo(2309);
+  assert.equal(header.attrs.has('data-hidden'), false);
+  scrollTo(2310);
   assert.equal(header.attrs.has('data-hidden'), true);
   header.listeners.focusin();
   assert.equal(header.attrs.has('data-hidden'), false);

@@ -1,3 +1,28 @@
+const supportsAnchorPositioning = (): boolean =>
+  typeof CSS !== 'undefined' &&
+  typeof CSS.supports === 'function' &&
+  CSS.supports('position-area: block-end');
+
+function tetherPopover(trigger: HTMLElement, panel: HTMLElement, minWidthPx = 256): void {
+  if (typeof window === 'undefined' || typeof trigger.getBoundingClientRect !== 'function') return;
+  const rect = trigger.getBoundingClientRect();
+  const gap = 4;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const width = Math.min(Math.max(rect.width, minWidthPx), vw - 16);
+  const left = Math.max(8, Math.min(rect.left, vw - width - 8));
+  const estHeight = Math.min(panel.offsetHeight || 296, 320);
+  const spaceBelow = vh - rect.bottom - gap;
+  const top =
+    spaceBelow >= estHeight || spaceBelow >= rect.top
+      ? rect.bottom + gap
+      : Math.max(8, rect.top - estHeight - gap);
+  panel.dataset.anchored = '';
+  panel.style.left = `${Math.round(left)}px`;
+  panel.style.top = `${Math.round(top)}px`;
+  panel.style.width = `${Math.round(width)}px`;
+}
+
 interface DialController {
   setByCountry(code: string, dial: string): void;
   close(restoreFocus?: boolean): void;
@@ -99,9 +124,19 @@ function initDialPicker(
     setActive(needle && matches > 0 ? 0 : -1);
   };
 
-  const open = () => {
-    if (!panel.hidden) return;
-    panel.hidden = false;
+  const usePopover =
+    typeof panel.showPopover === 'function' && panel.getAttribute('popover') !== null;
+  if (!usePopover) panel.hidden = true;
+
+  const isOpen = () => (usePopover ? panel.matches(':popover-open') : !panel.hidden);
+
+  const needsJsTether = usePopover && !supportsAnchorPositioning();
+  const syncTether = () => {
+    if (needsJsTether && isOpen()) tetherPopover(trigger, panel, 288);
+  };
+
+  const onOpened = () => {
+    syncTether();
     trigger.setAttribute('aria-expanded', 'true');
     searchInput.value = '';
     filter('');
@@ -110,13 +145,47 @@ function initDialPicker(
     searchInput.focus();
   };
 
-  const close = (restoreFocus = false) => {
-    if (panel.hidden) return;
-    panel.hidden = true;
+  const onClosed = (restoreFocus = false) => {
     trigger.setAttribute('aria-expanded', 'false');
     setActive(-1);
     if (restoreFocus) trigger.focus();
   };
+
+  const open = () => {
+    if (isOpen()) return;
+    if (usePopover) {
+      panel.showPopover();
+    } else {
+      panel.hidden = false;
+      onOpened();
+    }
+  };
+
+  const close = (restoreFocus = false) => {
+    if (!isOpen()) return;
+    if (usePopover) {
+      panel.hidePopover();
+      if (restoreFocus) trigger.focus();
+    } else {
+      panel.hidden = true;
+      onClosed(restoreFocus);
+    }
+  };
+
+  if (usePopover) {
+    panel.addEventListener(
+      'toggle',
+      (event) => {
+        if ((event as ToggleEvent).newState === 'open') onOpened();
+        else onClosed(false);
+      },
+      { signal },
+    );
+    if (needsJsTether && typeof window !== 'undefined') {
+      window.addEventListener('resize', syncTether, { passive: true, signal });
+      window.addEventListener('scroll', syncTether, { passive: true, capture: true, signal });
+    }
+  }
 
   const applySelection = (code: string, dial: string) => {
     codeLabel.textContent = dial || defaultDial;
@@ -141,7 +210,7 @@ function initDialPicker(
   trigger.addEventListener(
     'click',
     () => {
-      if (panel.hidden) open();
+      if (!isOpen()) open();
       else close(false);
     },
     { signal },
@@ -197,13 +266,15 @@ function initDialPicker(
     { signal },
   );
 
-  document.addEventListener(
-    'pointerdown',
-    (event) => {
-      if (!panel.hidden && !dialPicker.contains(event.target as Node)) close(false);
-    },
-    { signal },
-  );
+  if (!usePopover) {
+    document.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (!panel.hidden && !dialPicker.contains(event.target as Node)) close(false);
+      },
+      { signal },
+    );
+  }
 
   return {
     setByCountry: applySelection,
@@ -266,10 +337,19 @@ export function initCountryPicker(
     setActive(needle && matches > 0 ? 0 : -1);
   };
 
-  const open = () => {
-    if (!panel.hidden) return;
-    dialController?.close(false);
-    panel.hidden = false;
+  const usePopover =
+    typeof panel.showPopover === 'function' && panel.getAttribute('popover') !== null;
+  if (!usePopover) panel.hidden = true;
+
+  const isOpen = () => (usePopover ? panel.matches(':popover-open') : !panel.hidden);
+
+  const needsJsTether = usePopover && !supportsAnchorPositioning();
+  const syncTether = () => {
+    if (needsJsTether && isOpen()) tetherPopover(trigger, panel, 288);
+  };
+
+  const onOpened = () => {
+    syncTether();
     trigger.setAttribute('aria-expanded', 'true');
     searchInput.value = '';
     filter('');
@@ -278,13 +358,48 @@ export function initCountryPicker(
     searchInput.focus();
   };
 
-  const close = (restoreFocus = false) => {
-    if (panel.hidden) return;
-    panel.hidden = true;
+  const onClosed = (restoreFocus = false) => {
     trigger.setAttribute('aria-expanded', 'false');
     setActive(-1);
     if (restoreFocus) trigger.focus();
   };
+
+  const open = () => {
+    if (isOpen()) return;
+    dialController?.close(false);
+    if (usePopover) {
+      panel.showPopover();
+    } else {
+      panel.hidden = false;
+      onOpened();
+    }
+  };
+
+  const close = (restoreFocus = false) => {
+    if (!isOpen()) return;
+    if (usePopover) {
+      panel.hidePopover();
+      if (restoreFocus) trigger.focus();
+    } else {
+      panel.hidden = true;
+      onClosed(restoreFocus);
+    }
+  };
+
+  if (usePopover) {
+    panel.addEventListener(
+      'toggle',
+      (event) => {
+        if ((event as ToggleEvent).newState === 'open') onOpened();
+        else onClosed(false);
+      },
+      { signal },
+    );
+    if (needsJsTether && typeof window !== 'undefined') {
+      window.addEventListener('resize', syncTether, { passive: true, signal });
+      window.addEventListener('scroll', syncTether, { passive: true, capture: true, signal });
+    }
+  }
 
   const select = (option: HTMLButtonElement) => {
     hiddenInput.value = option.dataset.value ?? '';
@@ -309,7 +424,7 @@ export function initCountryPicker(
   trigger.addEventListener(
     'click',
     () => {
-      if (panel.hidden) open();
+      if (!isOpen()) open();
       else close(false);
     },
     { signal },
@@ -365,13 +480,15 @@ export function initCountryPicker(
     { signal },
   );
 
-  document.addEventListener(
-    'pointerdown',
-    (event) => {
-      if (!panel.hidden && !picker.contains(event.target as Node)) close(false);
-    },
-    { signal },
-  );
+  if (!usePopover) {
+    document.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (!panel.hidden && !picker.contains(event.target as Node)) close(false);
+      },
+      { signal },
+    );
+  }
 
   form.addEventListener('reset', reset, { signal });
 }

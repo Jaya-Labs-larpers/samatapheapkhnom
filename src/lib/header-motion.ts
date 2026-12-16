@@ -1,10 +1,10 @@
-const HIDE_ZONES = '.sk-proof, footer';
+const HIDE_ZONES = 'footer';
 
 export function initHeaderMotion(signal?: AbortSignal): void {
   const header = document.querySelector<HTMLElement>('[data-header]');
   if (!header) return;
   const hero = document.querySelector<HTMLElement>('[data-home-hero], [data-page-hero]');
-  const hideZones = Array.from(document.querySelectorAll?.<HTMLElement>(HIDE_ZONES) ?? []);
+  const footers = Array.from(document.querySelectorAll?.<HTMLElement>(HIDE_ZONES) ?? []);
   const finishIntro = () => header.setAttribute('data-skip-intro', '');
 
   let hidden = false;
@@ -50,19 +50,61 @@ export function initHeaderMotion(signal?: AbortSignal): void {
       return;
     }
 
-    const viewportHeight = window.innerHeight || 0;
-    const inQuietZone = hideZones.some((zone) => {
-      const rect = zone.getBoundingClientRect();
-      if (rect.height <= 0) return false;
-      if (zone.tagName === 'FOOTER') {
-        return rect.top <= Math.max(headerHeight, viewportHeight * 0.45) && rect.bottom > 0;
-      }
-      return rect.top <= headerHeight && rect.bottom > headerHeight;
+    const hitFooter = footers.some((footer) => {
+      if (footer.tagName !== 'FOOTER') return false;
+      const rect = footer.getBoundingClientRect();
+      return rect.height > 0 && rect.top <= headerHeight && rect.bottom > 0;
     });
-    setHidden(inQuietZone);
+    setHidden(hitFooter);
   };
 
-  window.addEventListener('scroll', sync, { passive: true, signal });
-  window.addEventListener('resize', sync, { passive: true, signal });
+  if (typeof IntersectionObserver === 'function') {
+    let observers: IntersectionObserver[] = [];
+
+    const connectObservers = () => {
+      for (const observer of observers) observer.disconnect();
+      observers = [];
+      const headerHeight = header.offsetHeight;
+
+      if (hero) {
+        const heroObserver = new IntersectionObserver(() => sync(), {
+          rootMargin: `-${headerHeight}px 0px 0px 0px`,
+          threshold: [0, 1],
+        });
+        heroObserver.observe(hero);
+        observers.push(heroObserver);
+      }
+
+      if (footers.length > 0) {
+        const bottomInset = Math.max(0, (window.innerHeight || 0) - headerHeight);
+        const footerObserver = new IntersectionObserver(() => sync(), {
+          rootMargin: `0px 0px -${bottomInset}px 0px`,
+          threshold: 0,
+        });
+        for (const footer of footers) footerObserver.observe(footer);
+        observers.push(footerObserver);
+      }
+    };
+
+    connectObservers();
+    window.addEventListener(
+      'resize',
+      () => {
+        connectObservers();
+        sync();
+      },
+      { passive: true, signal },
+    );
+    signal?.addEventListener(
+      'abort',
+      () => {
+        for (const observer of observers) observer.disconnect();
+      },
+      { once: true },
+    );
+  } else {
+    window.addEventListener('scroll', sync, { passive: true, signal });
+    window.addEventListener('resize', sync, { passive: true, signal });
+  }
   sync();
 }

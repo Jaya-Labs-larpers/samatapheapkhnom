@@ -118,6 +118,7 @@ const hasTextVersion = Object.values(chart.textVersion ?? {}).some(
   hasChartImage && (
     <dialog
       id="orgchart-dialog"
+      closedby="any"
       class="m-auto max-h-[92dvh] max-w-[96vw] rounded-[var(--radius-lg)] border-0 p-0 shadow-[var(--shadow-overlay)] backdrop:bg-[rgb(17_26_43/0.72)]"
     >
       <div class="flex items-center justify-between gap-4 border-b border-[color:var(--color-line)] px-4 py-3">
@@ -127,6 +128,8 @@ const hasTextVersion = Object.values(chart.textVersion ?? {}).some(
         <button
           type="button"
           id="orgchart-close"
+          commandfor="orgchart-dialog"
+          command="close"
           class="grid h-10 w-10 flex-none place-items-center rounded-[var(--radius-md)] border border-[color:var(--color-line-strong)] bg-white text-[color:var(--color-ink-900)]"
           aria-label={t(lang, 'closeMenu')}
         >
@@ -180,12 +183,27 @@ const hasTextVersion = Object.values(chart.textVersion ?? {}).some(
         load();
         dialog.showModal();
       });
-      closeButton.addEventListener('click', () => dialog.close());
-      // Click on the backdrop closes it; clicks inside the panel do not.
-      dialog.addEventListener('click', (event) => {
-        if (event.target === dialog) dialog.close();
-      });
-      // Native <dialog> restores focus to the trigger on close.
+      if (!('commandForElement' in HTMLButtonElement.prototype)) {
+        closeButton.addEventListener('click', () => dialog.close());
+      }
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (event: PointerEvent) => {
+          const rect = dialog.getBoundingClientRect();
+          return (
+            event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom
+          );
+        };
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', (event) => {
+          pressedOutside = outside(event);
+        });
+        dialog.addEventListener('pointerup', (event) => {
+          if (pressedOutside && outside(event)) dialog.close();
+        });
+      }
     }
   });
 </script>

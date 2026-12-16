@@ -2,18 +2,21 @@ import { isLocale } from './i18n/config';
 
 export const LANG_COOKIE = 'sko-lang';
 const ONE_YEAR_S = 31_536_000;
+const SCROLL_STORAGE_KEY = 'sko-lang-scroll';
 
 let initialized = false;
-let pendingScroll: { x: number; y: number } | null = null;
-
-export function hasPendingLanguageScroll(): boolean {
-  return pendingScroll !== null;
-}
 
 export function consumeLanguageScroll(): { x: number; y: number } | null {
-  const saved = pendingScroll;
-  pendingScroll = null;
-  return saved;
+  try {
+    const raw = window.sessionStorage.getItem(SCROLL_STORAGE_KEY);
+    if (!raw) return null;
+    window.sessionStorage.removeItem(SCROLL_STORAGE_KEY);
+    const parsed = JSON.parse(raw) as { x?: unknown; y?: unknown };
+    if (typeof parsed.x === 'number' && typeof parsed.y === 'number') {
+      return { x: parsed.x, y: parsed.y };
+    }
+  } catch {}
+  return null;
 }
 
 export function applyCurrentLocation(link: HTMLAnchorElement): void {
@@ -43,7 +46,12 @@ export function initLanguageMemory(): void {
     const lang = link.getAttribute('hreflang') ?? '';
     if (!isLocale(lang)) return;
     if (event.type === 'click' && typeof window !== 'undefined') {
-      pendingScroll = { x: window.scrollX, y: window.scrollY };
+      try {
+        window.sessionStorage.setItem(
+          SCROLL_STORAGE_KEY,
+          JSON.stringify({ x: window.scrollX, y: window.scrollY }),
+        );
+      } catch {}
     }
     const secure = location.protocol === 'https:' ? '; Secure' : '';
     document.cookie = `${LANG_COOKIE}=${lang}; Max-Age=${ONE_YEAR_S}; path=/; SameSite=Lax${secure}`;
