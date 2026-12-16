@@ -154,9 +154,14 @@ const headline = pick(settings.tagline, lang);
   .hero__btn--outline {
     color: var(--color-blue-700);
   }
-  .hero__btn:hover {
-    background: var(--color-blue-800);
-    border-color: var(--color-blue-800);
+  .hero__btn--solid:is(:hover, :focus-visible) {
+    background: #fff;
+    border-color: var(--color-blue-700);
+    color: var(--color-blue-700);
+  }
+  .hero__btn--outline:is(:hover, :focus-visible) {
+    background: var(--color-blue-700);
+    border-color: var(--color-blue-700);
     color: #fff;
   }
   .hero__meta {
