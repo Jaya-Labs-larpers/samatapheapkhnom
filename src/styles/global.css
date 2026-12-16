@@ -390,6 +390,14 @@ details[open] > summary > .disclosure-icon {
     width: 100%;
   }
 
+  :is(.btn, .sk-btn, .pg-btn, .pg-acc__cta, .pg-dl, .btn-lighten):is(:hover, :focus-visible),
+  .pg-doc__link:is(:hover, :focus-visible) .pg-dl {
+    background: #fff;
+    border-color: var(--color-blue-700);
+    color: var(--color-blue-700);
+    box-shadow: none;
+  }
+
   .btn-secondary,
   .btn-inverse-outline,
   .sk-btn--outline,
@@ -401,11 +409,18 @@ details[open] > summary > .disclosure-icon {
     color: var(--color-blue-800);
   }
 
-  :is(.btn, .sk-btn, .pg-btn, .pg-acc__cta, .pg-dl, .btn-lighten):is(:hover, :focus-visible),
+  :is(
+    .btn-secondary,
+    .btn-inverse-outline,
+    .sk-btn--outline,
+    .sk-btn--ghost,
+    .pg-btn--ghost,
+    .pg-btn--outline,
+    .pg-acc__cta--outline
+  ):is(:hover, :focus-visible),
   .btn[data-copied] {
-    --pill-hover: color-mix(in srgb, var(--color-blue-700) 86%, white);
-    background: var(--pill-hover);
-    border-color: var(--pill-hover);
+    background: var(--color-blue-700);
+    border-color: var(--color-blue-700);
     color: #fff;
     box-shadow: none;
   }

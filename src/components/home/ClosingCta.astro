@@ -99,9 +99,14 @@ const { lang } = Astro.props;
   .cta__btn--outline {
     color: var(--color-blue-700);
   }
-  .cta__btn:hover {
-    background: var(--color-blue-800);
-    border-color: var(--color-blue-800);
+  .cta__btn--solid:is(:hover, :focus-visible) {
+    background: #fff;
+    border-color: var(--color-blue-700);
+    color: var(--color-blue-700);
+  }
+  .cta__btn--outline:is(:hover, :focus-visible) {
+    background: var(--color-blue-700);
+    border-color: var(--color-blue-700);
     color: #fff;
   }
   :global(:lang(km)) .cta__title {

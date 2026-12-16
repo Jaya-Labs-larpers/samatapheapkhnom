@@ -327,8 +327,8 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
     transition: 320ms var(--ease-premium);
     transition-property: background-color, border-color, color;
   }
-  .hdr__pill:hover {
-    background: transparent;
+  .hdr__pill:is(:hover, :focus-visible) {
+    background: #fff;
     color: var(--color-blue-700);
   }
 
@@ -630,7 +630,7 @@ const isCurrent = (path: string) => current === path || current.startsWith(`${pa
       transform: scaleX(0);
       transition: transform 180ms var(--ease-premium);
     }
-    .hdr__pill:hover {
+    .hdr__pill:is(:hover, :focus-visible) {
       background: none;
       color: var(--hdr-ink-hover);
     }
