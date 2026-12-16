@@ -257,7 +257,7 @@ test('production rejects test secrets and incomplete inbox/KV configuration befo
     { ...configured, SITE_URL: 'not a url' },
   ]) {
     const response = await onRequest({
-      request: request(JSON.stringify(valid)),
+      request: request(JSON.stringify(valid), { Origin: 'https://www.ngo.org' }),
       env: { ...production, PUBLIC_DEPLOYMENT_ENV: 'production' },
     });
     assert.equal(response.status, 500);
@@ -317,7 +317,10 @@ test('production rejects Turnstile tokens minted on another hostname or for anot
       sent = true;
       return Response.json({ id: 'mail-id' });
     });
-    const response = await onRequest({ request: request(JSON.stringify(valid)), env: production });
+    const response = await onRequest({
+      request: request(JSON.stringify(valid), { Origin: 'https://www.ngo.org' }),
+      env: production,
+    });
     assert.equal(response.status, 403, JSON.stringify(verdict));
     assert.equal((await response.json()).error, 'verification_failed');
     assert.equal(sent, false);

@@ -100,6 +100,15 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     ...reportLines.map((line) => entry(base, line)),
     '',
+    '## Full knowledge dossier',
+    '',
+    entry(base, {
+      title: `${shortName} Full Dossier (llms-full.txt)`,
+      path: '/llms-full.txt',
+      description:
+        'Complete structured Markdown reference covering SKO profile, impact metrics, programmes, safeguarding, reports, partners, and FAQs.',
+    }),
+    '',
     '## Khmer',
     '',
     entry(base, {

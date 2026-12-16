@@ -4,7 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
 
-for (const component of ['seo/SeoHead', 'content/FaqSection', 'layout/Breadcrumbs']) {
+for (const component of ['seo/SeoHead', 'page/Accordion', 'layout/Breadcrumbs']) {
   test(`${component} keeps CMS values inside every JSON-LD script`, async () => {
     const source = await readFile(new URL(`../src/components/${component}.astro`, import.meta.url), 'utf8');
     const context = { JSON };

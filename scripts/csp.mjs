@@ -9,9 +9,10 @@ const PLACEHOLDER = '__CSP_POLICY__';
 
 const BASE_DIRECTIVES = [
   "default-src 'self'",
-  "base-uri 'self'",
+  "base-uri 'none'",
   "object-src 'none'",
   "form-action 'self'",
+  "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://cdn.sanity.io",
   "font-src 'self'",
@@ -37,6 +38,7 @@ async function* htmlFiles(dir) {
 let pages = 0;
 let hashCount = 0;
 let missing = 0;
+const allHashes = new Set();
 
 const hashOf = (body) => `'sha256-${createHash('sha256').update(body, 'utf8').digest('base64')}'`;
 
@@ -51,15 +53,40 @@ for await (const file of htmlFiles(DIST)) {
   for (const match of html.matchAll(INLINE_SCRIPT)) {
     const body = match[2];
     if (body === undefined || body === '') continue;
-    hashes.add(hashOf(body));
+    const h = hashOf(body);
+    hashes.add(h);
+    allHashes.add(h);
   }
 
-  const scriptSrc = ["script-src 'self'", ...SCRIPT_HOSTS, ...hashes].join(' ');
+  const scriptSrc = ["script-src 'self' 'report-sample'", ...SCRIPT_HOSTS, ...hashes].join(' ');
   const policy = [...BASE_DIRECTIVES, scriptSrc].join('; ');
 
   await writeFile(file, html.replaceAll(PLACEHOLDER, policy), 'utf8');
   pages += 1;
   hashCount += hashes.size;
+}
+
+// Also enforce HTTP-level CSP with frame-ancestors + report-to in dist/_headers so
+// violation reporting works (meta CSP ignores report-to and frame-ancestors).
+const headersFile = join(DIST, '_headers');
+try {
+  const existing = await readFile(headersFile, 'utf8');
+  const httpCsp = [
+    ...BASE_DIRECTIVES,
+    "frame-ancestors 'none'",
+    "script-src 'self' 'report-sample' " + [...SCRIPT_HOSTS, ...allHashes].join(' '),
+    'report-to csp-endpoint',
+  ].join('; ');
+  // Keep _headers well under Cloudflare's 2,000-byte per-line header limit by falling back to frame-ancestors only if hash list grows too large.
+  if (httpCsp.length < 1800) {
+    const updated = existing.replace(
+      "  Content-Security-Policy: frame-ancestors 'none'",
+      `  Content-Security-Policy: ${httpCsp}`,
+    );
+    await writeFile(headersFile, updated, 'utf8');
+  }
+} catch {
+  // dist/_headers absent in custom test runs
 }
 
 console.log(

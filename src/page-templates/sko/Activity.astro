@@ -37,7 +37,10 @@ const articleJsonLd = {
   headline: heading,
   ...(seo.description ? { description: seo.description } : {}),
   ...(activity.publishedAt ? { datePublished: activity.publishedAt } : {}),
-  ...(activity.author ? { author: { '@type': 'Organization', name: activity.author } } : {}),
+  author: activity.author
+    ? { '@type': 'Organization', name: activity.author }
+    : { '@id': `${siteUrl}/#organization` },
+  publisher: { '@id': `${siteUrl}/#organization` },
   ...(activity.coverImage && hasImage(activity.coverImage)
     ? { image: imageUrl(activity.coverImage, { width: 1200 }) }
     : {}),

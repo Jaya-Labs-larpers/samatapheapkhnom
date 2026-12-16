@@ -267,7 +267,12 @@ dialog[open] {
   }
 }
 
+dialog:modal {
+  overscroll-behavior: contain;
+}
 dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
   background: rgb(14 21 51 / 0);
   transition:
     background var(--duration-base) var(--ease-out-soft),
@@ -286,7 +291,8 @@ dialog[open]::backdrop {
 /* --- Accordion ------------------------------------------------------------ */
 details::details-content {
   block-size: 0;
-  overflow: hidden;
+  overflow: clip;
+  contain: layout;
   transition:
     block-size var(--duration-base) var(--ease-out-soft),
     content-visibility var(--duration-base) allow-discrete;

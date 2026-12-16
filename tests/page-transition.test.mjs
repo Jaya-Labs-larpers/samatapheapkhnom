@@ -21,7 +21,7 @@ test('header snapshots hold their end state until the transition ends', () => {
   assert.match(pair, /animation-fill-mode:\s*both/);
 });
 
-test('page transitions pair Astro ClientRouter + prefetch with a crisp 140ms crossfade and progress bar', async () => {
+test('page transitions pair native MPA @view-transition + Speculation Rules with a crisp 140ms crossfade and progress bar', async () => {
   assert.match(css, /--page-fade:\s*140ms/);
   assert.match(css, /html\[data-connection='slow'\]\s+::view-transition-group\(\*\)/);
   assert.match(css, /\.nav-progress\[data-state='complete'\]/);
@@ -29,15 +29,15 @@ test('page transitions pair Astro ClientRouter + prefetch with a crisp 140ms cro
     new URL('../src/lib/page-transitions.ts', import.meta.url),
     'utf8',
   );
-  assert.match(transitions, /'astro:before-preparation'/);
-  assert.match(transitions, /'astro:after-swap'/);
+  assert.match(transitions, /'pageswap'/);
+  assert.match(transitions, /'pagereveal'/);
   const layout = await readFile(
     new URL('../src/layouts/BaseLayout.astro', import.meta.url),
     'utf8',
   );
-  assert.match(layout, /ClientRouter/);
-  const config = await readFile(new URL('../astro.config.mjs', import.meta.url), 'utf8');
-  assert.match(config, /prefetchAll:\s*true/);
+  assert.doesNotMatch(layout, /ClientRouter/);
+  assert.match(layout, /@view-transition/);
+  assert.match(layout, /type="speculationrules"/);
 });
 
 // The home header's slide-down intro is for landing on the site. Arriving at

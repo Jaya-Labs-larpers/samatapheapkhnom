@@ -53,7 +53,6 @@ const isSlideshow = slides.length > 1;
     <section class="sk-hero--home" data-home-hero data-hero-dark>
       <div
         class="sk-hero__media"
-        transition:persist="home-hero-media"
         data-hero-slideshow={isSlideshow ? '' : undefined}
         data-interval={isSlideshow ? String(intervalMs) : undefined}
       >
@@ -68,6 +67,7 @@ const isSlideshow = slides.length > 1;
                   image={slide}
                   lang={lang}
                   eager={index === 0}
+                  fetchpriority={index === 0 ? 'high' : 'low'}
                   defer={index === 0 ? false : 'idle'}
                   sizes="100vw"
                 />

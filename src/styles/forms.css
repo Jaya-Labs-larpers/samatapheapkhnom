@@ -28,12 +28,18 @@
     border-color: var(--color-blue-700);
     box-shadow: 0 0 0 3px var(--color-sky-200);
   }
-  .field[aria-invalid='true'] {
+  :is(.field[aria-invalid='true'], .field:user-invalid) {
     border-color: var(--color-danger-700);
     background: var(--color-danger-50);
   }
-  .field[aria-invalid='true']:focus {
+  :is(.field[aria-invalid='true'], .field:user-invalid):focus {
     box-shadow: 0 0 0 3px rgb(180 35 24 / 0.15);
+  }
+  textarea.field {
+    field-sizing: content;
+    height: auto;
+    min-block-size: 5lh;
+    max-block-size: 16lh;
   }
   .field--select {
     appearance: none;
@@ -52,6 +58,10 @@
     display: flex;
     align-items: center;
     text-align: left;
+    anchor-name: --country-trigger;
+  }
+  .dial-picker__trigger {
+    anchor-name: --dial-trigger;
   }
   .country-picker__value {
     overflow: hidden;
@@ -71,6 +81,43 @@
     border-radius: var(--radius-md);
     box-shadow: 0 12px 32px rgb(11 27 48 / 0.12);
     overflow: hidden;
+  }
+  .country-picker__panel[popover] {
+    padding: 0;
+    width: min(22rem, calc(100vw - 2rem));
+  }
+  @supports not selector(:popover-open) {
+    .country-picker__panel[popover][hidden] {
+      display: none;
+    }
+  }
+  @supports (position-area: block-end) {
+    .country-picker__panel[popover] {
+      position: fixed;
+      inset: auto;
+      margin: 4px 0 0;
+      position-anchor: --country-trigger;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+      width: max(anchor-size(width), 16rem);
+      max-width: calc(100vw - 2rem);
+    }
+    .dial-picker__panel[popover] {
+      position-anchor: --dial-trigger;
+      width: min(20rem, calc(100vw - 2rem));
+    }
+  }
+  @supports not (position-area: block-end) {
+    .country-picker__panel[popover] {
+      position: fixed;
+      inset: 0;
+      margin: auto;
+      height: fit-content;
+    }
+    .country-picker__panel[popover][data-anchored] {
+      inset: auto;
+      margin: 0;
+    }
   }
   .country-picker__panel[hidden] {
     display: none;

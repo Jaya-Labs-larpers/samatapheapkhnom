@@ -80,7 +80,10 @@ test("every /api/ response carries the API security headers", async () => {
     ["/api/contact", { method: "POST", body: "{}" }],
   ]) {
     const response = await handler.fetch(request(path, init), env());
-    assert.equal(response.headers.get("Strict-Transport-Security"), "max-age=31536000");
+    assert.equal(
+      response.headers.get("Strict-Transport-Security"),
+      "max-age=31536000; includeSubDomains; preload",
+    );
     assert.equal(response.headers.get("Cross-Origin-Resource-Policy"), "same-origin");
     assert.equal(response.headers.get("X-Frame-Options"), "DENY");
     assert.equal(

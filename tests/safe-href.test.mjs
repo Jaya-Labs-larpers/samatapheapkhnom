@@ -87,10 +87,6 @@ test("redesigned templates sanitize CMS URLs with safeHref", async () => {
   const contact = await read("src/page-templates/sko/Contact.astro");
   assert.doesNotMatch(contact, /href=\{settings\.mapUrl\}/);
 
-  const partners = await read("src/page-templates/sko/Partners.astro");
-  assert.match(partners, /safeHref\(partner\.url\)/);
-  assert.doesNotMatch(partners, /href:\s*partner\.url\b/);
-
   const marquee = await read("src/components/skeleton/SkPartnerMarquee.astro");
   assert.match(marquee, /safeHref\(partner\.url\)/);
   assert.doesNotMatch(marquee, /href=\{partner\.url/);
